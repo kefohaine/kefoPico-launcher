@@ -9,10 +9,8 @@ enum class RomBrowserState
     Launching,
     DisplaySettings,
     GoingToSettingsScreen,
-    Recents,
-    Favorites,
-    Statistics,
-    Menu,
+    Library,
+    Filters,
     About,
     SavePicker
 };

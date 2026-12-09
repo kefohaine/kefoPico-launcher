@@ -195,8 +195,8 @@ u16 RomBrowserController::FindSaveSlotsOnCard(const char* romFileName) const
 
 void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* gameCode)
 {
-    // the path makes the entry navigable from the favorites panel even for
-    // games that were marked but never launched
+    // store the path on the entry, as launch tracking does, for tools that read
+    // the game data file
     TCHAR fullPath[256];
     BuildCurrentFolderFilePath(fileInfo.GetFileName(), fullPath,
         sizeof(fullPath) / sizeof(fullPath[0]));
@@ -223,10 +223,12 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
     }
 }
 
-void RomBrowserController::SetFilters(bool favoritesOnly, CompletedFilter completedFilter)
+void RomBrowserController::SetFilters(bool favoritesOnly, CompletedFilter completedFilter,
+    PlayedFilter playedFilter)
 {
     _favoritesFilter = favoritesOnly;
     _completedFilter = completedFilter;
+    _playedFilter = playedFilter;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }
 
@@ -246,29 +248,10 @@ void RomBrowserController::ShowDisplaySettings()
     _stateMachine.Fire(RomBrowserStateTrigger::ShowDisplaySettings);
 }
 
-void RomBrowserController::ShowRecents()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowRecents);
-}
 
-void RomBrowserController::ShowFavorites()
+void RomBrowserController::ShowLibrary()
 {
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowFavorites);
-}
-
-void RomBrowserController::HideFavorites()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideFavorites);
-}
-
-void RomBrowserController::HideRecents()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideRecents);
-}
-
-void RomBrowserController::ShowStatistics()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowStatistics);
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowLibrary);
 }
 
 void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const
@@ -281,19 +264,19 @@ void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) co
         dateTime.time.hour, dateTime.time.minute);
 }
 
-void RomBrowserController::HideStatistics()
+void RomBrowserController::HideLibrary()
 {
-    _stateMachine.Fire(RomBrowserStateTrigger::HideStatistics);
+    _stateMachine.Fire(RomBrowserStateTrigger::HideLibrary);
 }
 
-void RomBrowserController::ShowMenu()
+void RomBrowserController::ShowFilters()
 {
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowMenu);
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowFilters);
 }
 
-void RomBrowserController::HideMenu()
+void RomBrowserController::HideFilters()
 {
-    _stateMachine.Fire(RomBrowserStateTrigger::HideMenu);
+    _stateMachine.Fire(RomBrowserStateTrigger::HideFilters);
 }
 
 void RomBrowserController::ShowAbout()
@@ -337,7 +320,8 @@ void RomBrowserController::SetBacklightLevel(int level)
 {
     if (level < 0 || level > 4)
         return;
-    // apply immediately and keep it in memory only
+    // apply immediately and keep it in memory only; no browser rebuild is
+    // needed for this
     backlight_setLevel(level);
 }
 
@@ -346,14 +330,19 @@ int RomBrowserController::GetBacklightLevel() const
     return backlight_getLevel();
 }
 
+bool RomBrowserController::HasBacklightLevels() const
+{
+    return backlight_hasLevels();
+}
+
 int RomBrowserController::GetBacklightLevelCount() const
 {
     return backlight_getLevelCount();
 }
 
-bool RomBrowserController::HasBacklightLevels() const
+bool RomBrowserController::IsGameFile(const char* fileName) const
 {
-    return backlight_hasLevels();
+    return _fileTypeProvider.GetFileType(fileName)->GetClassification() == FileTypeClassification::Game;
 }
 
 void RomBrowserController::Update()

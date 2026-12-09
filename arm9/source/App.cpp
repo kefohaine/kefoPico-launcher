@@ -25,9 +25,8 @@
 #include "romBrowser/Theme/Material/MaterialThemeFileIconFactory.h"
 #include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
-#include "romBrowser/views/recents/RecentsBottomSheetView.h"
-#include "romBrowser/views/statistics/StatisticsBottomSheetView.h"
-#include "romBrowser/views/menu/MenuBottomSheetView.h"
+#include "romBrowser/views/library/LibraryBottomSheetView.h"
+#include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
@@ -363,10 +362,11 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         }
         case RomBrowserStateTrigger::Launch:
         {
-            // the picker or the menu goes with the launch: a refused one comes back to the
-            // browser, and the sheet must not stay up over it
+            // the save picker or the filters sheet goes with the launch: a
+            // refused one comes back to the browser, and the sheet must not
+            // stay up over it
             auto previousState = _romBrowserController.GetStateMachine().GetPreviousState();
-            if (previousState == RomBrowserState::SavePicker || previousState == RomBrowserState::Menu)
+            if (previousState == RomBrowserState::SavePicker || previousState == RomBrowserState::Filters)
                 _dialogPresenter.CloseDialog();
             break;
         }
@@ -397,44 +397,24 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideDisplaySettingsTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowRecents:
+        case RomBrowserStateTrigger::ShowLibrary:
         {
-            HandleShowRecentsTrigger();
+            HandleShowLibraryTrigger();
             break;
         }
-        case RomBrowserStateTrigger::HideRecents:
+        case RomBrowserStateTrigger::HideLibrary:
         {
-            HandleHideRecentsTrigger();
+            HandleHideLibraryTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowFavorites:
+        case RomBrowserStateTrigger::ShowFilters:
         {
-            HandleShowFavoritesTrigger();
+            HandleShowFiltersTrigger();
             break;
         }
-        case RomBrowserStateTrigger::HideFavorites:
+        case RomBrowserStateTrigger::HideFilters:
         {
-            HandleHideFavoritesTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::ShowStatistics:
-        {
-            HandleShowStatisticsTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideStatistics:
-        {
-            HandleHideStatisticsTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::ShowMenu:
-        {
-            HandleShowMenuTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideMenu:
-        {
-            HandleHideMenuTrigger();
+            HandleHideFiltersTrigger();
             break;
         }
         case RomBrowserStateTrigger::ShowAbout:
@@ -469,9 +449,9 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         }
         case RomBrowserStateTrigger::ChangeDisplayMode:
         {
-            // a filter changed in the menu: the browser rebuilds and the
-            // menu's sheet goes, in that order (see Update)
-            CloseSheetIfLeavingMenu();
+            // a filter changed in the sheet: the browser rebuilds and the
+            // sheet goes, in that order (see Update)
+            CloseSheetIfLeavingFilters();
             _changeDisplayMode = true;
             break;
         }
@@ -513,68 +493,32 @@ void App::HandleHideDisplaySettingsTrigger()
         _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-void App::HandleShowRecentsTrigger()
+void App::HandleShowLibraryTrigger()
 {
-    CloseSheetIfLeavingMenu();
-    auto recentsViewModel = SharedPtr<RecentsViewModel>::MakeShared(
-        &_romBrowserController, GameListKind::Recents);
-    auto recentsDialog = RecentsBottomSheetView::CreateShared(
-        std::move(recentsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
-    _dialogPresenter.ShowDialog(std::move(recentsDialog));
+    auto libraryViewModel = SharedPtr<LibraryViewModel>::MakeShared(&_romBrowserController);
+    auto libraryDialog = LibraryBottomSheetView::CreateShared(
+        std::move(libraryViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(),
+        &_focusManager);
+    _dialogPresenter.ShowDialog(std::move(libraryDialog));
 }
 
-void App::HandleHideRecentsTrigger()
+void App::HandleHideLibraryTrigger()
 {
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())
         _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-void App::HandleShowFavoritesTrigger()
+void App::HandleShowFiltersTrigger()
 {
-    CloseSheetIfLeavingMenu();
-    auto favoritesViewModel = SharedPtr<RecentsViewModel>::MakeShared(
-        &_romBrowserController, GameListKind::Favorites);
-    auto favoritesDialog = RecentsBottomSheetView::CreateShared(
-        std::move(favoritesViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
-    _dialogPresenter.ShowDialog(std::move(favoritesDialog));
-}
-
-void App::HandleHideFavoritesTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
-void App::HandleShowStatisticsTrigger()
-{
-    CloseSheetIfLeavingMenu();
-    auto statisticsViewModel = SharedPtr<StatisticsViewModel>::MakeShared(&_romBrowserController);
-    auto statisticsDialog = StatisticsBottomSheetView::CreateShared(
-        std::move(statisticsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(statisticsDialog));
-}
-
-void App::HandleHideStatisticsTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
-void App::HandleShowMenuTrigger()
-{
-    auto menuViewModel = SharedPtr<MenuViewModel>::MakeShared(&_romBrowserController);
-    auto menuDialog = MenuBottomSheetView::CreateShared(
-        std::move(menuViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    menuDialog->SetGraphics(_iconButtonViewVram);
-    _dialogPresenter.ShowDialog(std::move(menuDialog));
+    auto filtersViewModel = SharedPtr<FiltersViewModel>::MakeShared(&_romBrowserController);
+    auto filtersDialog = FiltersBottomSheetView::CreateShared(
+        std::move(filtersViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(filtersDialog));
 }
 
 void App::HandleShowAboutTrigger()
 {
-    CloseSheetIfLeavingMenu();
     auto aboutViewModel = SharedPtr<AboutViewModel>::MakeShared(&_romBrowserController);
     auto aboutDialog = AboutBottomSheetView::CreateShared(
         std::move(aboutViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
@@ -588,7 +532,7 @@ void App::HandleHideAboutTrigger()
         _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-void App::HandleHideMenuTrigger()
+void App::HandleHideFiltersTrigger()
 {
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())
@@ -610,30 +554,18 @@ void App::HandleHideSavePickerTrigger()
         _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-// An entry picked from the menu takes the menu's sheet with it. Closing it and
+// An entry picked from the filters sheet takes the sheet with it. Closing it and
 // showing the next sheet in the same frame is fine: the presenter keeps the
 // new one waiting until the old one has slid out, and Update holds input off
 // meanwhile, so nothing can navigate away under a sheet that is still queued.
-void App::CloseSheetIfLeavingMenu()
+void App::CloseSheetIfLeavingFilters()
 {
-    if (_romBrowserController.GetStateMachine().GetPreviousState() == RomBrowserState::Menu)
+    if (_romBrowserController.GetStateMachine().GetPreviousState() == RomBrowserState::Filters)
         _dialogPresenter.CloseDialog();
 }
 
 void App::HandleNavigateTrigger()
 {
-    // navigation can also start from inside the recents/favorites sheets
-    auto previousState = _romBrowserController.GetStateMachine().GetPreviousState();
-    if (previousState == RomBrowserState::Recents || previousState == RomBrowserState::Favorites)
-    {
-        _dialogPresenter.CloseDialog();
-        // Focus stays on the app-bar button while the sheet closes (the presenter
-        // restores it) - never null, so input is never lost. Once the folder is
-        // loaded we move focus to the game instead, so the next A launches it and
-        // does not reopen the panel. Nulling focus here (across the close+load
-        // window) is what froze the launcher, so we flag it for later instead.
-        _focusListAfterFolderLoad = true;
-    }
     if (!_romBrowserBottomScreenView->IsAppBarFocused(_focusManager))
     {
         _focusManager.Unfocus();

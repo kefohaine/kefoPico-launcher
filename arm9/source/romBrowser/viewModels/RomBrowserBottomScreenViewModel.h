@@ -20,10 +20,8 @@ public:
         return state == RomBrowserState::Browser
             || state == RomBrowserState::GameInfo
             || state == RomBrowserState::DisplaySettings
-            || state == RomBrowserState::Recents
-            || state == RomBrowserState::Favorites
-            || state == RomBrowserState::Statistics
-            || state == RomBrowserState::Menu
+            || state == RomBrowserState::Library
+            || state == RomBrowserState::Filters
             || state == RomBrowserState::About
             || state == RomBrowserState::SavePicker
             || state == RomBrowserState::Launching

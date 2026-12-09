@@ -5,6 +5,7 @@
 #include "viewModels/RomBrowserViewModel.h"
 #include "RomBrowserStateMachine.h"
 #include "core/task/TaskQueue.h"
+#include "picoLoader7.h"
 #include "IRomBrowserController.h"
 #include "CoverRepository.h"
 #include "IconRepository.h"
@@ -35,21 +36,19 @@ public:
     void LaunchSelectedOnSaveSlot(u32 saveSlot) override;
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
-    void SetFilters(bool favoritesOnly, CompletedFilter completedFilter) override;
+    void SetFilters(bool favoritesOnly, CompletedFilter completedFilter,
+        PlayedFilter playedFilter) override;
     bool IsFavoritesFilterEnabled() const override { return _favoritesFilter; }
     CompletedFilter GetCompletedFilter() const override { return _completedFilter; }
+    PlayedFilter GetPlayedFilter() const override { return _playedFilter; }
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;
-    void ShowRecents() override;
-    void HideRecents() override;
-    void ShowFavorites() override;
-    void HideFavorites() override;
-    void ShowStatistics() override;
-    void HideStatistics() override;
-    void ShowMenu() override;
-    void HideMenu() override;
+    void ShowLibrary() override;
+    void HideLibrary() override;
+    void ShowFilters() override;
+    void HideFilters() override;
     void ShowAbout() override;
     void HideAbout() override;
     void GotoSettingsScreen() override;
@@ -77,10 +76,12 @@ public:
     const IBannerRepository& GetBannerRepository() const override { return *_bannerRepository; }
     const ICheatRepository& GetCheatRepository() const override { return *_cheatRepository; }
     IGameDataService* GetGameDataService() override { return _gameDataService; }
+    bool IsGameFile(const char* fileName) const override;
 
     void SetRomBrowserDisplaySettings(const RomBrowserDisplaySettings& romBrowserDisplaySettings) override;
 
     int GetBacklightLevel() const override;
+
     void SetBacklightLevel(int level) override;
     bool HasBacklightLevels() const override;
     int GetBacklightLevelCount() const override;
@@ -124,6 +125,7 @@ private:
     TaskQueueBase* _bgTaskQueue;
     bool _favoritesFilter = false;
     CompletedFilter _completedFilter = CompletedFilter::All;
+    PlayedFilter _playedFilter = PlayedFilter::All;
     bool _bigStepJumpPending = false;
     TCHAR _triggerGameCode[8];
 
@@ -172,7 +174,8 @@ private:
     void HandleFolderLoadDoneTrigger();
     void BackfillFavoritePaths();
     void HandleLaunchTrigger();
-    /// @brief The highlighted entry when it is a game, which is what the menu acts on.
+    /// @brief The highlighted entry when it is a game, which is what the
+    ///        filters sheet acts on.
     const FileInfo* GetSelectedGame() const;
     /// @brief The game code of an entry of the folder, when its file info is loaded.
     const char* FindGameCode(int index) const;

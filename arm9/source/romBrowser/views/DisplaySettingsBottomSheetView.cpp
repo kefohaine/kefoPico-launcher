@@ -14,6 +14,7 @@
 #include "brightness4Icon.h"
 #include "brightness5Icon.h"
 #include "recentIcon.h"
+#include "recentIcon.h"
 #include "gamesIcon.h"
 #include "picturesIcon.h"
 #include "musicIcon.h"
@@ -59,11 +60,11 @@ static RomBrowserLayout sRomBrowserDisplayModes[4] =
     [3] = RomBrowserLayout::CoverFlow
 };
 
-static RomBrowserSortMode sRomBrowserSortModes[4] =
+static RomBrowserSortMode sRomBrowserSortModes[3] =
 {
     [0] = RomBrowserSortMode::NameAscending,
     [1] = RomBrowserSortMode::NameDescending,
-    [2] = RomBrowserSortMode::LastModified
+    [2] = RomBrowserSortMode::RecentlyPlayed
 };
 
 DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
@@ -87,7 +88,7 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     , _brightnessLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel->SetText(u"Display Settings");
+    _titleLabel->SetText(u"Preferences");
     AddChildTail(_titleLabel.GetPointer());
 
     _themeButton->SetAction([] (IconButtonView*, void* arg)
@@ -109,7 +110,8 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     AddChildTail(_sortingLabel.GetPointer());
     // On a console without levels the brightness row is left out rather than
     // offering buttons that do nothing. The label and all five buttons are
-    // still made; the extra ones are just never added.
+    // still made, so the vram and layout code need no special case; the extra
+    // ones are just never added and MoveFocus never moves down to them.
     _brightnessLabel->SetText(u"Light");
     if (_backlightLevelCount > 0)
         AddChildTail(_brightnessLabel.GetPointer());
@@ -222,8 +224,9 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
         // sort options
         _sortOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameAscendingIconTiles, sortNameAscendingIconTilesLen));
         _sortOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameDescendingIconTiles, sortNameDescendingIconTilesLen));
+        _sortOptions[2]->SetIconVramOffset(LoadIcon(*objVramManager, recentIconTiles, recentIconTilesLen));
 
-        // brightness options (DS Lite backlight levels)
+        // brightness options (DS Lite and DSi backlight levels)
         _brightnessOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, brightness1IconTiles, brightness1IconTilesLen));
         _brightnessOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, brightness2IconTiles, brightness2IconTilesLen));
         _brightnessOptions[2]->SetIconVramOffset(LoadIcon(*objVramManager, brightness3IconTiles, brightness3IconTilesLen));

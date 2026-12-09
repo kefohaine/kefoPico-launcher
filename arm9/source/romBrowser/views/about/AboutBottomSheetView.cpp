@@ -10,7 +10,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "lnhChipLogo.h"
-#include "rasalopaAvatar.h"
+#include "kefoPicoIcon.h"
 #include "Version.h"
 #include "AboutBottomSheetView.h"
 
@@ -23,16 +23,8 @@
 // The chip logo is the boot splash's own, its 40 px of art brought to 32.
 #define LOGO_ART            32
 #define LOGO_X              (LEFT_X + (COLUMN_WIDTH - LOGO_ART) / 2)
+#define KEFO_ICON_X         (RIGHT_X + (COLUMN_WIDTH - LOGO_ART) / 2)
 #define LOGO_Y              10
-
-// The maker's avatar, head and collar from a pixel portrait at its own grid,
-// 20 by 24 centred on a 32 by 64 sprite, its own colours, its bottom on the
-// same line as the chip's lowest pins.
-#define AVATAR_WIDTH        32
-#define AVATAR_SPRITE       64
-#define AVATAR_ART          24
-#define AVATAR_X            (RIGHT_X + (COLUMN_WIDTH - AVATAR_WIDTH) / 2)
-#define AVATAR_Y            (LOGO_Y + LOGO_ART - AVATAR_ART)
 
 #define NAME_Y              46
 #define BY_Y                58
@@ -55,7 +47,7 @@
 #define DESCRIPTION_WIDTH   144
 
 // The controls that have no button on screen, in the order a new player meets
-// them. Kept in step with docs/Enhanced.md's table.
+// them. Kept in step with docs/USER.md's controls table.
 static const struct { const char* button; const char* action; } kCommands[] =
 {
     { "X",        "favorite. hold: completed" },
@@ -78,13 +70,12 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     _upstreamBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by the LNH team", Alignment::Center);
     char version[16];
     FormatLauncherVersion(version, sizeof(version), false);
-    mini_snprintf(text, sizeof(text), "Enhanced %s", version);
+    mini_snprintf(text, sizeof(text), "kefoPico %s", version);
     _forkName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, text, Alignment::Center);
-    _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by rasalopa", Alignment::Center);
+    _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by kefohaine", Alignment::Center);
 
-    // "rasalopa/pico-launcher-enhanced @ 2173910": where the build came from
-    // and which commit, as far as the build knows. The version is in the
-    // fork's name above.
+    // "owner/repo @ 2173910": where the build came from and which commit, as far
+    // as the build knows. The version is in the project's name above.
     if (kLauncherRepo[0] != 0 && kLauncherBuild[0] != 0)
         mini_snprintf(text, sizeof(text), "%s @ %s", kLauncherRepo, kLauncherBuild);
     else if (kLauncherRepo[0] != 0)
@@ -144,7 +135,7 @@ void AboutBottomSheetView::InitVram(const VramContext& vramContext)
     if (!objVramManager)
         return;
     _logoVramOffset = LoadSprite(*objVramManager, lnhChipLogoTiles, lnhChipLogoTilesLen);
-    _avatarVramOffset = LoadSprite(*objVramManager, rasalopaAvatarTiles, rasalopaAvatarTilesLen);
+    _kefoIconVramOffset = LoadSprite(*objVramManager, kefoPicoIconTiles, kefoPicoIconTilesLen);
 }
 
 u32 AboutBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const
@@ -215,14 +206,13 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
                 .Build(oams[0]);
         }
 
-        // The avatar keeps its own colours, so its palette is the sprite's.
-        int avatarY = _position.y + AVATAR_Y;
-        if (graphicsContext.IsVisible(Rectangle(AVATAR_X, avatarY, AVATAR_WIDTH, AVATAR_ART)))
+        // The kefoPico icon keeps its own colours, like a small portrait.
+        if (graphicsContext.IsVisible(Rectangle(KEFO_ICON_X, logoY, LOGO_ART, LOGO_ART)))
         {
             u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-                DirectPalette(rasalopaAvatarPal), avatarY, avatarY + AVATAR_ART);
+                DirectPalette(kefoPicoIconPal), logoY, logoY + LOGO_ART);
             auto oams = graphicsContext.GetOamManager().AllocOams(1);
-            OamBuilder::OamWithSize<AVATAR_WIDTH, AVATAR_SPRITE>(AVATAR_X, avatarY, _avatarVramOffset >> 7)
+            OamBuilder::OamWithSize<LOGO_ART, LOGO_ART>(KEFO_ICON_X, logoY, _kefoIconVramOffset >> 7)
                 .WithPalette16(paletteRow)
                 .WithPriority(graphicsContext.GetPriority())
                 .Build(oams[0]);

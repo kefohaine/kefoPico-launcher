@@ -2,7 +2,7 @@
 #include "../IRomBrowserController.h"
 #include "services/settings/RomBrowserDisplaySettings.h"
 
-/// @brief View model for the display settings screen.
+/// @brief View model for the preferences sheet.
 class DisplaySettingsViewModel
 {
 public:

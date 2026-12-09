@@ -1,8 +1,8 @@
 #pragma once
 #include "core/SharedPtr.h"
 #include "services/settings/AppSettings.h"
-#include "picoLoader7.h"
 #include "CompletedFilter.h"
+#include "PlayedFilter.h"
 
 class SdFolder;
 class RomBrowserStateMachine;
@@ -34,7 +34,7 @@ public:
     virtual void HideSavePicker() = 0;
     /// @brief Whether the highlighted entry is a DS game, the only kind with extra saves.
     virtual bool SelectedHasSaveSlots() const = 0;
-    /// @brief The save the menu's "New save" would start the highlighted game on: the
+    /// @brief The save the filters sheet's "New save" would start the highlighted game on: the
     ///        lowest of 1 to IGameDataService::kMaxSaveSlot not on the card, or 0 when the
     ///        entry is not a DS game or all of them are taken. Looks on the card when the
     ///        saves folder wasn't read to its end.
@@ -43,25 +43,23 @@ public:
     virtual void LaunchSelectedOnSaveSlot(u32 saveSlot) = 0;
     virtual void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
     virtual void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
-    /// @brief Sets both filters and rebuilds the browser's list, which from the menu
-    ///        closes it too.
-    virtual void SetFilters(bool favoritesOnly, CompletedFilter completedFilter) = 0;
+    /// @brief Sets the filters and rebuilds the browser's list, which from the
+    ///        filters sheet closes it too.
+    virtual void SetFilters(bool favoritesOnly, CompletedFilter completedFilter,
+        PlayedFilter playedFilter) = 0;
     virtual bool IsFavoritesFilterEnabled() const = 0;
     virtual CompletedFilter GetCompletedFilter() const = 0;
+    virtual PlayedFilter GetPlayedFilter() const = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void HideDisplaySettings() = 0;
-    virtual void ShowRecents() = 0;
-    virtual void HideRecents() = 0;
-    virtual void ShowFavorites() = 0;
-    virtual void HideFavorites() = 0;
-    virtual void ShowStatistics() = 0;
-    virtual void HideStatistics() = 0;
-    /// @brief The menu behind the app bar's "more" button.
-    virtual void ShowMenu() = 0;
-    virtual void HideMenu() = 0;
-    /// @brief The about sheet, reached from the menu.
+    virtual void ShowLibrary() = 0;
+    virtual void HideLibrary() = 0;
+    /// @brief The filters sheet behind the app bar's funnel button.
+    virtual void ShowFilters() = 0;
+    virtual void HideFilters() = 0;
+    /// @brief The about sheet, reached from the app bar's info button.
     virtual void ShowAbout() = 0;
     virtual void HideAbout() = 0;
     virtual void GotoSettingsScreen() = 0;
@@ -88,6 +86,9 @@ public:
     virtual const IBannerRepository& GetBannerRepository() const = 0;
     virtual const ICheatRepository& GetCheatRepository() const = 0;
     virtual IGameDataService* GetGameDataService() = 0;
+    /// @brief Whether a file name is classified as a game (ROM or a
+    ///        file-associated extension). Reads no card.
+    virtual bool IsGameFile(const char* fileName) const = 0;
 
     virtual const RomBrowserDisplaySettings& GetRomBrowserDisplaySettings() const = 0;
 

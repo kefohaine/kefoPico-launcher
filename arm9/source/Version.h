@@ -1,6 +1,8 @@
 #pragma once
 
-/// @brief The version this build says it is.
+/// @brief The version this build says it is. Bumped by hand for a release.
+///        Between releases it names the release being worked towards, and the
+///        build hash next to it is what tells one build from another.
 #define LAUNCHER_VERSION "1.0.0"
 
 /// @brief Short hash of the commit this was built from, with a "+" after it when
@@ -21,6 +23,6 @@ extern const char kLauncherVersion[];
 extern const char kLauncherBuild[];
 extern const char kLauncherRepo[];
 
-/// @brief Writes "v1.8.0", or "v1.8.0 (f2e5642+)" when asked for the build and
+/// @brief Writes "v1.0.0", or "v1.0.0 (f2e5642+)" when asked for the build and
 ///        there is one, so every screen that names the build spells it the same.
 void FormatLauncherVersion(char* dst, unsigned int size, bool withBuild);

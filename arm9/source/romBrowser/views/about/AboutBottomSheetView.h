@@ -10,16 +10,16 @@ class MaterialColorScheme;
 class IFontRepository;
 class IVramManager;
 
-/// @brief The about sheet, behind the small button in the menu's title row:
+/// @brief The about sheet, behind the app bar's info button:
 ///        who made what, which build this is, and the controls that have no
 ///        button of their own.
 ///
 /// Two columns at one level: the LNH team's chip logo, the one from the boot
-/// splash, over "Pico Launcher by the LNH team", and the maker's avatar over
-/// "Enhanced v1.8.0 by rasalopa". Under both, the repository the build came
-/// from and its commit, which a fork of this fork names for itself. Then the
-/// controls, the button and what it does, three rows at a time, scrolled with
-/// up and down.
+/// splash, over "Pico Launcher by the LNH team", and kefoPico's own icon over
+/// "kefoPico v1.0.0 by kefohaine". Under both, the repository the build came
+/// from and its commit.
+/// Then the controls, the button and what it does, three rows at a time,
+/// scrolled with up and down.
 class AboutBottomSheetView : public BottomSheetView
 {
     SHARED_ONLY(AboutBottomSheetView)
@@ -51,7 +51,7 @@ private:
     /// "1-3 of 7": where the visible rows sit in the list, and the hint that it scrolls.
     SharedPtr<Label2DView> _rangeLabel;
     u32 _logoVramOffset = 0;
-    u32 _avatarVramOffset = 0;
+    u32 _kefoIconVramOffset = 0;
     int _scroll = -1;
 
     AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
