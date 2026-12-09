@@ -33,10 +33,10 @@ LIBDIRS		:= $(BLOCKSDS)/libs/libnds \
 # -----------------
 
 NAME		:= arm7
-BUILDDIR	:= build/$(NAME)
-ELF		:= build/$(NAME).elf
-DUMP		:= build/$(NAME).dump
-MAP		:= build/$(NAME).map
+BUILDDIR	:= build/cache/$(NAME)
+ELF		:= build/cache/$(NAME).elf
+DUMP		:= build/cache/$(NAME).dump
+MAP		:= build/cache/$(NAME).map
 
 # Tools
 # -----

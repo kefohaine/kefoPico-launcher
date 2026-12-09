@@ -54,7 +54,7 @@ ARM7DIR		:= arm7
 # Build artfacts
 # --------------
 
-ROM		:= $(NAME).nds
+ROM		:= build/cache/$(NAME).nds
 
 # Targets
 # -------
@@ -96,7 +96,7 @@ endif
 $(ROM): arm9 arm7
 	@echo "  NDSTOOL $@"
 	$(V)$(BLOCKSDS)/tools/ndstool/ndstool -c $@ \
-		-7 build/arm7.elf -9 build/arm9.elf \
+		-7 build/cache/arm7.elf -9 build/cache/arm9.elf \
 		-b $(GAME_ICON) "$(GAME_FULL_TITLE)" \
 		$(NDSTOOL_ARGS)
 
