@@ -274,5 +274,6 @@ Priority: user cover > game-code cover > generic placeholder.
 - Work on the **`debug`** branch. Do not commit feature work to `enhanced`.
 - **Never push to `enhanced` without explicit manual approval** from the maintainer.
 - When approved, push `enhanced` as **one squashed commit** containing the whole change — never the debug branch's individual commits or a merge commit.
+- **Never run `./build.sh` without explicit manual approval.** It is the only build/compile path.
 - Commit one feature at a time, and verify it by capturing the emulator window before moving on — an all-white frame is a failure, not a pass.
 - Leave no debugger breakpoints, boot markers or temporary screenshot code behind.
