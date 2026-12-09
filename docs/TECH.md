@@ -17,7 +17,7 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `_pico/` — the SD-card folder for themes, settings and loader files; kefoPico
   does not bundle it.
 - `tools/` — desktop helper scripts.
-- `build-system/` — the Makefiles, invoked by `build.sh`.
+- `builder/` — the Makefiles, invoked by `build.sh`.
 
 The ARM9 does everything; the ARM7 only serves it. Launching a game is a cold
 restart: no launcher state survives except what is written to the SD card.
