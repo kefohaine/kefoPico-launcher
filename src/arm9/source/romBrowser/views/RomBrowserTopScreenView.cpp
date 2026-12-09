@@ -18,7 +18,6 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "../Theme/IRomBrowserViewFactory.h"
 #include "MarkerColors.h"
-#include "heartMarker.h"
 #include "checkMarker.h"
 #include "starMarker.h"
 #include "stripChipBg.h"
@@ -64,13 +63,7 @@ void RomBrowserTopScreenView::InitVram(const VramContext& vramContext)
     const auto objVramManager = vramContext.GetObjVramManager();
     if (objVramManager)
     {
-        // The marker versions of the heart and check: crisp pixel shapes with a
-        // one pixel outline and no anti-aliasing, because these sit over
-        // whatever the theme paints and a 16-tone edge can only melt into one
-        // colour. The smooth versions stay in the sheets, which have one.
-        _heartVramOffset = objVramManager->Alloc(heartMarkerTilesLen);
-        dma_ntrCopy32(3, heartMarkerTiles,
-            objVramManager->GetVramAddress(_heartVramOffset), heartMarkerTilesLen);
+        // Crisp marker shapes for the favorite star and completed check.
         _checkVramOffset = objVramManager->Alloc(checkMarkerTilesLen);
         dma_ntrCopy32(3, checkMarkerTiles,
             objVramManager->GetVramAddress(_checkVramOffset), checkMarkerTilesLen);
@@ -146,11 +139,8 @@ void RomBrowserTopScreenView::Update()
     u32 gameDataVersion = _gameDataService->GetVersion();
     if (selectedItem != _lastGameDataItem || gameDataVersion != _lastGameDataVersion)
     {
-        if (!_mostPlayedKnown || gameDataVersion != _mostPlayedVersion)
-            RefreshMostPlayed(gameDataVersion);
         _selectedFavorite = false;
         _selectedCompleted = false;
-        _selectedStarred = false;
         if (selectedItem >= 0)
         {
             const auto& item = _viewModel->GetFileInfoManager().GetItem(selectedItem);
@@ -164,35 +154,12 @@ void RomBrowserTopScreenView::Update()
             {
                 _selectedFavorite = entry->favorite;
                 _selectedCompleted = entry->completed;
-                _selectedStarred = _mostPlayedFileName.GetString()[0] != 0 &&
-                    strcmp(entry->fileName.GetString(), _mostPlayedFileName.GetString()) == 0;
             }
         }
         _lastGameDataItem = selectedItem;
         _lastGameDataVersion = gameDataVersion;
     }
     ViewContainer::Update();
-}
-
-// The star goes to the game launched most, by LaunchedMoreThan: ties go to the
-// name that sorts first, not to whichever was stored first.
-void RomBrowserTopScreenView::RefreshMostPlayed(u32 gameDataVersion)
-{
-    _mostPlayedFileName = "";
-    const GameDataEntry* best = nullptr;
-    u32 count = _gameDataService->GetEntryCount();
-    for (u32 i = 0; i < count; i++)
-    {
-        const GameDataEntry& entry = _gameDataService->GetEntryByIndex(i);
-        if (entry.launchCount == 0)
-            continue;
-        if (!best || LaunchedMoreThan(entry, *best))
-            best = &entry;
-    }
-    if (best)
-        _mostPlayedFileName = best->fileName.GetString();
-    _mostPlayedVersion = gameDataVersion;
-    _mostPlayedKnown = true;
 }
 
 void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
@@ -219,17 +186,11 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
             return _materialColorScheme->surfaceBright;
         return Rgb<8, 8, 8>(tint.r * 2 / 5, tint.g * 2 / 5, tint.b * 2 / 5);
     };
-    const Marker star = { _selectedStarred && !_launchInfoHidden, _starVramOffset, kStarOutlineColor, kStarFillColor };
-    const Marker heart = { _selectedFavorite && !_launchInfoHidden, _heartVramOffset,
+    const Marker favorite = { _selectedFavorite && !_launchInfoHidden, _starVramOffset,
         edgeOf(kFavoriteRed), kFavoriteRed };
     const Marker check = { _selectedCompleted && !_launchInfoHidden, _checkVramOffset,
         edgeOf(kCompletedGreen), kCompletedGreen };
-    Marker markers[3] = { star, check, heart };
-    if (_launchInfoCentered)
-    {
-        markers[1] = heart;
-        markers[2] = check;
-    }
+    Marker markers[2] = { favorite, check };
 
     int markerCount = 0;
     for (const auto& marker : markers)
@@ -255,8 +216,8 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         x = chipX + (chipWidth - clusterWidth) / 2;
         DrawChip(graphicsContext, chipX, _launchInfoPosition.y, chipWidth, chipPaletteRow);
     }
-    int markerX[3] = {};
-    for (int i = 0; i < 3; i++)
+    int markerX[2] = {};
+    for (int i = 0; i < 2; i++)
     {
         if (!markers[i].show)
             continue;
@@ -264,7 +225,7 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         x += MARKER_STRIDE;
     }
     ViewContainer::Draw(graphicsContext);
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 2; i++)
     {
         if (!markers[i].show)
             continue;

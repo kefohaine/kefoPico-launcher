@@ -53,12 +53,3 @@ struct GameDataEntry
     ///        the entries; kNoGameSaves for none. Only the service reads it.
     u16 gameSavesIndex = kNoGameSaves;
 };
-
-/// @brief Orders games by launches, ties by file name regardless of case, for
-///        the most-launched star on the top screen.
-inline bool LaunchedMoreThan(const GameDataEntry& a, const GameDataEntry& b)
-{
-    return a.launchCount > b.launchCount ||
-        (a.launchCount == b.launchCount &&
-            strcasecmp(a.fileName.GetString(), b.fileName.GetString()) < 0);
-}
