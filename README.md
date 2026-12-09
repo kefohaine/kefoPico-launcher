@@ -69,7 +69,7 @@ writes the ready-to-install `build/Pico_Launcher.zip`, which contains
 
 ## Documentation
 
-- [User guide](docs/USER.md) — controls, sheets, settings and save locations
+- [User guide](docs/USER.md) — what kefoPico adds or changes from Pico Launcher
 - [Technical reference](docs/TECH.md) — data formats, themes, customization,
   build and tools
 - [Fork notes](docs/FORK.md) — what kefoPico changes from Pico Launcher Enhanced
