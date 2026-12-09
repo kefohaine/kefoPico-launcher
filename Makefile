@@ -14,7 +14,7 @@ NAME		:= 	LAUNCHER
 
 GAME_TITLE	:= kefoPico
 GAME_AUTHOR	:= kefohaine
-GAME_ICON	:= icon.bmp
+GAME_ICON	:= assets/icon.bmp
 
 # DLDI and internal SD slot of DSi
 # --------------------------------
@@ -48,8 +48,8 @@ endif
 # Directories
 # -----------
 
-ARM9DIR		:= arm9
-ARM7DIR		:= arm7
+ARM9DIR		:= src/arm9
+ARM7DIR		:= src/arm7
 
 # Build artfacts
 # --------------

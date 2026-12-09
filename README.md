@@ -76,13 +76,13 @@ writes the ready-to-install `build/Pico_Launcher.zip`, which contains
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Bug reports, ideas and pull requests are welcome.
 
 ## License
 
 Icons by [icons8](https://icons8.com/).
 
-This project is licensed under the Zlib license. See `LICENSE.txt`. Additional
+This project is licensed under the Zlib license. See `LICENSE`. Additional
 licenses may apply; see the `licenses/` directory.
 
 ## Credits

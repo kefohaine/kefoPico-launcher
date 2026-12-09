@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert any image to a Pico Launcher cover.
 
-Format (see arm9/source/romBrowser/FileType/BmpHeader.h and BmpFileCover.cpp):
+Format (see src/arm9/source/romBrowser/FileType/BmpHeader.h and BmpFileCover.cpp):
 128x96 BMP, 8bpp indexed, uncompressed, 40-byte DIB, clrUsed=256.
 The launcher only shows the leftmost 106x96, so the art is stretched to
 exactly 106x96 (same convention as the community cover packs: no visible

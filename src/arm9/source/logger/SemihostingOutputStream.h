@@ -1,5 +1,5 @@
 #pragma once
-#include "../../common/logger/IOutputStream.h"
+#include "logger/IOutputStream.h"
 #include "core/semihosting.h"
 
 class SemihostingOutputStream : public IOutputStream

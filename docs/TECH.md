@@ -9,9 +9,10 @@ kefoPico is a Nintendo DS homebrew ROM built with
 [BlocksDS](https://blocksds.skylyrac.net/) and
 [libtwl](https://github.com/Gericom/libtwl).
 
-- `arm9/source` — the launcher: UI, filesystem, decoding, game data.
-- `arm7/source` — a minimal servant: touch, SD sectors, RTC, power chip.
-- `common/` — shared IPC, logging and the Pico Loader header.
+- `src/arm9/source` — the launcher: UI, filesystem, decoding, game data.
+- `src/arm7/source` — a minimal servant: touch, SD sectors, RTC, power chip.
+- `src/common/` — shared IPC, logging and the Pico Loader header.
+- `assets/` — the cartridge icon used by the build.
 - `_pico/` — themes and loader files placed on the SD card.
 - `tools/` — desktop helper scripts.
 

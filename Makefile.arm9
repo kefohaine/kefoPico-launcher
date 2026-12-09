@@ -13,10 +13,10 @@ ARM_NONE_EABI_PATH	?= $(WONDERFUL_TOOLCHAIN)/toolchain/gcc-arm-none-eabi/bin/
 # Source code paths
 # -----------------
 
-SOURCEDIRS	:= arm9/source common
-INCLUDEDIRS	:= arm9/source common
-GFXDIRS		:= arm9/gfx
-BINDIRS		:= arm9/data
+SOURCEDIRS	:= src/arm9/source src/common
+INCLUDEDIRS	:= src/arm9/source src/common
+GFXDIRS		:= src/arm9/gfx
+BINDIRS		:= src/arm9/data
 AUDIODIRS	:=
 
 # Defines passed to all files
@@ -223,7 +223,7 @@ $(BUILDDIR)/%.arm.c.o : %.arm.c
 # time; nothing else reads LAUNCHER_BUILD, so nothing else has to be.
 .PHONY: FORCE
 FORCE:
-$(BUILDDIR)/arm9/source/Version.cpp.o: FORCE
+$(BUILDDIR)/src/arm9/source/Version.cpp.o: FORCE
 
 $(BUILDDIR)/%.cpp.o : %.cpp
 	@echo "  CXX.9   $<"

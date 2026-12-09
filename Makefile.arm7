@@ -13,8 +13,8 @@ ARM_NONE_EABI_PATH	?= $(WONDERFUL_TOOLCHAIN)/toolchain/gcc-arm-none-eabi/bin/
 # Source code paths
 # -----------------
 
-SOURCEDIRS	:= arm7/source common
-INCLUDEDIRS	:= arm7/source common
+SOURCEDIRS	:= src/arm7/source src/common
+INCLUDEDIRS	:= src/arm7/source src/common
 BINDIRS		:=
 
 # Defines passed to all files
@@ -75,7 +75,7 @@ SOURCES_CPP	:= $(shell find -L $(SOURCEDIRS) -name "*.cpp")
 
 ARCH		:= -marm -mthumb-interwork -mcpu=arm7tdmi
 
-SPECS		:= arm7/dldi_ds_arm7.specs
+SPECS		:= src/arm7/dldi_ds_arm7.specs
 
 WARNFLAGS	:= -Wall
 

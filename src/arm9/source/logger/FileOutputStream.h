@@ -1,7 +1,7 @@
 #pragma once
 #include <cstring>
 #include <memory>
-#include "../../common/logger/IOutputStream.h"
+#include "logger/IOutputStream.h"
 #include "fat/File.h"
 
 // Real hardware with no emulator/JTAG/nocash debug channel has nowhere else
