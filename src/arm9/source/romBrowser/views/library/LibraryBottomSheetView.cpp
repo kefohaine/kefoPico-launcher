@@ -14,6 +14,7 @@
 #include "smallHeartIconFilled.h"
 #include "checkIcon.h"
 #include "controllerIcon.h"
+#include "picturesIcon.h"
 #include "cheatSelector.h"
 #include "LibraryBottomSheetView.h"
 
@@ -52,6 +53,13 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     , _focusManager(focusManager)
 {
     _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Library");
+    _screenshotButton = IconButton2DView::CreateShared(IconButtonView::Type::Standard,
+        IconButtonView::State::NoToggle, md::sys::color::inverseOnSurface, materialColorScheme);
+    _screenshotButton->SetAction([] (IconButtonView*, void* arg)
+    {
+        ((LibraryBottomSheetView*)arg)->_viewModel->ShowScreenshots();
+    }, this);
+    AddChildTail(_screenshotButton.GetPointer());
 
     static const char* const kCaptions[TILE_COUNT] = { "in storage", "played", "favorites", "completed" };
     for (u32 i = 0; i < TILE_COUNT; i++)
@@ -101,6 +109,8 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
     _listOffsets.favoriteVramOffset = LoadSprite(*objVramManager, smallHeartIconFilledTiles, smallHeartIconFilledTilesLen);
     _listOffsets.completedVramOffset = LoadSprite(*objVramManager, checkIconTiles, checkIconTilesLen);
     _listOffsets.playedVramOffset = LoadSprite(*objVramManager, controllerIconTiles, controllerIconTilesLen);
+    _screenshotButton->SetGraphics(IconButton2DView::UploadGraphics(*objVramManager));
+    _screenshotButton->SetIconVramOffset(LoadSprite(*objVramManager, picturesIconTiles, picturesIconTilesLen));
 }
 
 u32 LibraryBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const
@@ -131,6 +141,7 @@ void LibraryBottomSheetView::Update()
 {
     int y = _position.y;
     _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
+    _screenshotButton->SetPosition(216, y + 8);
     for (u32 i = 0; i < TILE_COUNT; i++)
     {
         int tileX = TILES_X + (int)i * TILE_WIDTH;

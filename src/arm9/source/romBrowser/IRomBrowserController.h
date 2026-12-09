@@ -55,6 +55,7 @@ public:
     virtual void ShowDisplaySettings() = 0;
     virtual void HideDisplaySettings() = 0;
     virtual void ShowLibrary() = 0;
+    virtual void ShowScreenshots() = 0;
     virtual void HideLibrary() = 0;
     /// @brief The filters sheet behind the app bar's funnel button.
     virtual void ShowFilters() = 0;

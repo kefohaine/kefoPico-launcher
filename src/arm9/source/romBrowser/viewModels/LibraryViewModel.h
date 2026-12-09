@@ -33,6 +33,7 @@ public:
     u32 GetCompletedCount() const { return _completedCount; }
 
     void Close() { _romBrowserController->HideLibrary(); }
+    void ShowScreenshots() { _romBrowserController->ShowScreenshots(); }
 
 private:
     IRomBrowserController* _romBrowserController;

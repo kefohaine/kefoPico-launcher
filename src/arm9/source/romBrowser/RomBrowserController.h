@@ -47,6 +47,7 @@ public:
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;
     void ShowLibrary() override;
+    void ShowScreenshots() override;
     void HideLibrary() override;
     void ShowFilters() override;
     void HideFilters() override;

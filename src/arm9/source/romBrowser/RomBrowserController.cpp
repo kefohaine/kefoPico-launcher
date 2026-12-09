@@ -3,6 +3,7 @@
 #include "picoLoaderBootstrap.h"
 #include "PicoLoaderProcess.h"
 #include "settings/SettingsProcess.h"
+#include "screenshots/ScreenshotsProcess.h"
 #include "FileType/ExtensionFileTypeProvider.h"
 #include "FileType/FileType.h"
 #include "FileType/Nds/NdsRomHeader.h"
@@ -513,6 +514,11 @@ void RomBrowserController::ShowDisplaySettings()
 void RomBrowserController::ShowLibrary()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::ShowLibrary);
+}
+
+void RomBrowserController::ShowScreenshots()
+{
+    gProcessManager.Goto<ScreenshotsProcess>();
 }
 
 void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const

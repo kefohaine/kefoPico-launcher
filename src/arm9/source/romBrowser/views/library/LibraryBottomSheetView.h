@@ -7,6 +7,7 @@
 #include "gui/views/RecyclerView.h"
 #include "romBrowser/viewModels/LibraryViewModel.h"
 #include "LibraryAdapter.h"
+#include "romBrowser/views/IconButton2DView.h"
 
 class MaterialColorScheme;
 class IFontRepository;
@@ -39,6 +40,7 @@ private:
     FocusManager* _focusManager;
 
     SharedPtr<Label2DView> _titleLabel;
+    SharedPtr<IconButton2DView> _screenshotButton;
     SharedPtr<Label2DView> _tileNumbers[TILE_COUNT];
     SharedPtr<Label2DView> _tileCaptions[TILE_COUNT];
     u32 _tileIconVramOffsets[TILE_COUNT] = {};

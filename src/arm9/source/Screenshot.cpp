@@ -198,6 +198,14 @@ namespace
             if (f_stat(pathOut, &scratch->fileInfo) == FR_OK)
                 continue;
 
+            mini_snprintf(pathOut, pathSize, SCREENSHOT_DIR "/shot%03d-favorite_bot.bmp", i);
+            if (f_stat(pathOut, &scratch->fileInfo) == FR_OK)
+                continue;
+
+            mini_snprintf(pathOut, pathSize, SCREENSHOT_DIR "/shot%03d-favorite_top.bmp", i);
+            if (f_stat(pathOut, &scratch->fileInfo) == FR_OK)
+                continue;
+
             return i;
         }
         return -1;
