@@ -1,7 +1,7 @@
 #pragma once
 #include "../IRomBrowserController.h"
 
-/// @brief View model for the Info sheet: close, plus the save-manager file list
+/// @brief View model for the About sheet: close, plus the save-manager file list
 ///        shown on the Saves page.
 class AboutViewModel
 {

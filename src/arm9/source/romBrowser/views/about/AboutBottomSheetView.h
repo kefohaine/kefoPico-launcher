@@ -11,7 +11,7 @@ class MaterialColorScheme;
 class IFontRepository;
 class IVramManager;
 
-/// @brief The Info sheet: credits/build on top, then Keybinds, Saves and
+/// @brief The About sheet: credits/build on top, then Keybinds, Saves and
 ///        Screenshots. Keybinds and Saves keep the spreadsheet-like rows.
 class AboutBottomSheetView : public BottomSheetView, public IMenuItemHost
 {

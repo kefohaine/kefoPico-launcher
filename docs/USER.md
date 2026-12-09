@@ -6,7 +6,7 @@ Only what it adds or changes is listed here; everything else works as in the
 
 ## App bar and controls
 
-The app bar is **Back · Filters · Library · Preferences · Info**. The gear still
+The app bar is **Back · Filters · Library · Preferences · About**. The gear still
 opens the display and sort settings, now inside Preferences.
 
 | Input | Action |
@@ -32,11 +32,11 @@ scrollable list of every game from the card root, subfolders included.
 `_picoboot.nds` is excluded. Rows show the game title and colored heart, check
 and controller badges for the tags they have.
 
-## Info
+## About
 
-**Info** shows credits and the build, then opens **Keybinds** and **Saves**.
+**About** shows credits and the build, then opens **Keybinds** and **Saves**.
 Keybinds is the controls table; Saves lists the files under `/_pico/saves`.
-Both scroll with up/down; B returns to Info.
+Both scroll with up/down; B returns to About.
 
 ## Preferences
 

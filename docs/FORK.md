@@ -18,14 +18,14 @@ are listed.
 
 - kefoPico **1.0.0**, hosted at
   [kefohaine/kefoPico-launcher](https://github.com/kefohaine/kefoPico-launcher);
-  the Info sheet uses the kefoPico icon.
+  the About sheet uses the kefoPico icon.
 - Live brightness: five levels on DSi, four on DS Lite.
 - A generated theme-selector preview when a theme has no `preview.bin` and no
   custom `topbg.bin`.
 
 ## Changed
 
-- App bar is Back, Filters, Library, Preferences and Info. Recently played is a
+- App bar is Back, Filters, Library, Preferences and About. Recently played is a
   sort mode; Library lists every game with badges. Filters are Mode
   Include/Exclude plus On/Off tag toggles.
 - Games start from next-to-ROM saves; `/_pico/saves` mirrors them and wins
@@ -33,4 +33,4 @@ are listed.
 - `gamedata.json` is now `tags.json`.
 - `tags.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the
   `session*` keys; `exitCombo` is no longer read from settings.
-- The Info sheet names kefoPico and kefohaine.
+- The About sheet names kefoPico and kefohaine.

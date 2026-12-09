@@ -30,12 +30,12 @@ private:
     {
         APP_BAR_BUTTON_BACK = 0,
 
-        // Filters, library, preferences and info, in the order they read on
+        // Filters, library, preferences and about, in the order they read on
         // the bar; the menu they used to live behind is gone.
         APP_BAR_BUTTON_FILTERS,
         APP_BAR_BUTTON_LIBRARY,
         APP_BAR_BUTTON_DISPLAY_SETTINGS,
-        APP_BAR_BUTTON_INFO
+        APP_BAR_BUTTON_ABOUT
     };
 
     RomBrowserAppBarViewModel* _viewModel;

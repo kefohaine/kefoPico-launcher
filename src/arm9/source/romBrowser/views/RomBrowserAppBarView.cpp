@@ -6,7 +6,7 @@
 #include "filtersIcon.h"
 #include "libraryIcon.h"
 #include "settingsIcon.h"
-#include "infoIcon.h"
+#include "aboutIcon.h"
 #include "hGridIcon.h"
 #include "vGridIcon.h"
 #include "bannerListIcon.h"
@@ -40,7 +40,7 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     {
         ((RomBrowserAppBarViewModel*)arg)->ShowDisplaySettings();
     }, _viewModel);
-    _appBarView->SetButtonAction(APP_BAR_BUTTON_INFO, [] (IconButtonView* sender, void* arg)
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_ABOUT, [] (IconButtonView* sender, void* arg)
     {
         ((RomBrowserAppBarViewModel*)arg)->ShowAbout();
     }, _viewModel);
@@ -69,9 +69,9 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, settingsIconVramOffset);
 
-        u32 infoIconVramOffset = objVramManager->Alloc(infoIconTilesLen);
-        dma_ntrCopy32(3, infoIconTiles, objVramManager->GetVramAddress(infoIconVramOffset), infoIconTilesLen);
-        _appBarView->SetButtonIcon(APP_BAR_BUTTON_INFO, infoIconVramOffset);
+        u32 aboutIconVramOffset = objVramManager->Alloc(aboutIconTilesLen);
+        dma_ntrCopy32(3, aboutIconTiles, objVramManager->GetVramAddress(aboutIconVramOffset), aboutIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_ABOUT, aboutIconVramOffset);
         // switch (_viewModel->GetRomBrowserLayout())
         // {
         //     case RomBrowserLayout::HorizontalIconGrid:
