@@ -13,7 +13,8 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `src/arm7/source` — a minimal servant: touch, SD sectors, RTC, power chip.
 - `src/common/` — shared IPC, logging and the Pico Loader header.
 - `assets/` — the cartridge icon used by the build.
-- `_pico/` — themes and loader files placed on the SD card.
+- `_pico/` — the SD-card folder for themes, settings and loader files; kefoPico
+  does not bundle it.
 - `tools/` — desktop helper scripts.
 - `build-system/` — the Makefiles, invoked by `build.sh`.
 
@@ -28,8 +29,8 @@ Building:
 
 The script builds with BlocksDS v1.16.x in the
 `skylyrac/blocksds:slim-v1.16.0` image and writes `build/Pico_Launcher.zip`,
-containing `LAUNCHER.nds` and `_pico/`. Object files and other intermediates go
-to `build/cache/`.
+containing `LAUNCHER.nds`. Object files and other intermediates go to
+`build/cache/`.
 
 ## Library scan
 
@@ -198,7 +199,8 @@ boot.
 - `icon.bmp` — 32×32, 4 bpp (16 colors), uncompressed BMP; the first palette
   color is transparent.
 - `preview.bin` — 256×192, 15 bpp bitmap for the top screen. Falls back to
-  `topbg.bin`, then to nothing.
+  `topbg.bin` for custom themes, then to a preview generated from the theme's
+  primary color. No file is written for the generated preview.
 
 The selector itself is always drawn as a Material theme using your theme's
 primary color and dark setting, so the list stays readable.

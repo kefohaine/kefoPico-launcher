@@ -27,6 +27,11 @@ deletion code and the game-data cleanup.
 The trash button in the theme selector, its confirmation sheet, the folder
 deleter and the delete rules.
 
+### Bundled themes
+
+The sample `_pico/themes` folders are removed: kefoPico ships no bundled custom
+theme.
+
 ### Branding and assets
 
 - The Enhanced name and rasalopa's avatar are removed from the about sheet and
@@ -38,6 +43,8 @@ deleter and the delete rules.
 - The project is renamed **kefoPico**, versioned **1.0.0**, and hosted as
   [kefohaine/kefoPico-launcher](https://github.com/kefohaine/kefoPico-launcher).
 - The Info sheet uses the kefoPico icon from `Documents/icon.bmp`.
+- The theme selector paints a preview for themes that have neither
+  `preview.bin` nor a custom `topbg.bin`, using the theme's primary color.
 - Brightness on a DSi: five levels through its MCU. The DS Lite keeps its four
   levels; those are the only two consoles with a brightness row.
 - Documentation is organized as [README](../README.md), [USER](USER.md),

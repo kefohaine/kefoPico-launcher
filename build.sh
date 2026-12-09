@@ -11,11 +11,12 @@ rm -rf build/arm7 build/arm9 build/arm7.elf build/arm7.map build/arm9.elf build/
 # Build with the toolchain version the project targets.
 docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make -f build-system/Makefile
 
-# Package the release layout: LAUNCHER.nds and _pico/ at the archive root.
+# Package the release: LAUNCHER.nds, plus _pico/ when the tree has one.
 # Object files live in build/cache/, next to it.
 rm -rf build/Pico_Launcher build/Pico_Launcher.zip
 mkdir build/Pico_Launcher
-cp -r _pico build/cache/LAUNCHER.nds build/Pico_Launcher/
+cp build/cache/LAUNCHER.nds build/Pico_Launcher/
+if [ -d _pico ]; then cp -r _pico build/Pico_Launcher/; fi
 (cd build/Pico_Launcher && zip -r ../Pico_Launcher.zip .)
 rm -rf build/Pico_Launcher
 

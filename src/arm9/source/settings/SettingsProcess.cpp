@@ -57,7 +57,7 @@ void SettingsProcess::Run()
     _themeListBottomView->InitVram(_mainVramContext);
     _themeListBottomView->Focus(_focusManager);
 
-    _themeListTopView = ThemeListTopView::CreateShared(viewModel, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _themeListTopView = ThemeListTopView::CreateShared(viewModel);
     _themeListTopView->InitVram(_subVramContext);
 
     _ioTaskQueue.StartThread(1, _ioTaskThreadStack, sizeof(_ioTaskThreadStack));

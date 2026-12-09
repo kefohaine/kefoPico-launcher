@@ -131,6 +131,14 @@ you land on shows briefly at the bottom of the touch screen. Folders and games
 are stepped separately, since folders are always listed first. L and R keep
 paging in the cheats list.
 
+## Automatic theme previews (new)
+
+A theme without `preview.bin` still gets a preview in the theme selector: a
+custom theme uses its `topbg.bin`, and if neither file exists kefoPico paints a
+preview from the theme's primary color, lighter or darker according to
+`darkTheme`. Nothing is written to the SD card, and `icon.bmp` is not
+generated.
+
 ## Per-folder music (new)
 
 Place a `bgm.bcstm` file directly inside a folder to give it its own background
