@@ -51,8 +51,8 @@ public:
     virtual InternalFileInfo* CreateInternalFileInfo(const FastFileRef& fastFileRef) const { return nullptr; }
 
     /// @brief Returns whether the loader keeps the save of a file of this type where the launch
-    ///        parameters say. Only then does the save location setting apply; a file launched
-    ///        through an emulator saves wherever the emulator does.
+    ///        parameters say. Only DS games are managed this way; a file launched through an
+    ///        emulator saves wherever the emulator does.
     /// @return \c true when the loader manages the save, or \c false otherwise.
     virtual bool UsesLoaderSave() const { return false; }
 

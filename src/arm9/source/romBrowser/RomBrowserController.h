@@ -91,11 +91,6 @@ public:
         return _appSettingsService->GetAppSettings().romBrowserDisplaySettings;
     }
 
-    SaveLocation GetSaveLocation() const override
-    {
-        return _appSettingsService->GetAppSettings().saveLocation;
-    }
-
     virtual const FileInfo& GetTriggerFileInfo() const override { return _triggerFileInfo; }
 
     /// @brief What the toast says when the last launch was turned away.
@@ -115,7 +110,9 @@ private:
         RomUnreadable,
         /// @brief The game's folder path is too long to read back, so no save can be
         ///        pointed at.
-        FolderPathTooLong
+        FolderPathTooLong,
+        /// @brief /saves or the game's folder under it can't be created or used.
+        SaveFolderUnavailable
     };
 
     IAppSettingsService* _appSettingsService;
@@ -189,7 +186,5 @@ private:
     void SetPicoLoaderParams() const;
     /// @brief Writes the save path for the game being launched to _launchSavePath.
     LaunchRefusal ResolveSavePath();
-    bool SetSavesFolderPath(char* savePath, const TCHAR* gamePath, u32 folderLength,
-        const char* saveFileName) const;
     void LoadCheats() const;
 };

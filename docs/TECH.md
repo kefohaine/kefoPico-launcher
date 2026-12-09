@@ -17,7 +17,9 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `_pico/` — the SD-card folder for themes, settings and loader files; kefoPico
   does not bundle it.
 - `tools/` — desktop helper scripts.
-- `builder/` — the Makefiles, invoked by `build.sh`.
+- `builder/` — the Makefiles and newlib license, invoked by `build.sh`.
+- `libs/` — the libtwl submodule.
+- `build/` — generated output (`build/cache/` and the release zip).
 
 The ARM9 does everything; the ARM7 only serves it. Launching a game is a cold
 restart: no launcher state survives except what is written to the SD card.
@@ -42,6 +44,25 @@ buffer rather than `std::vector`/`std::shared_ptr`: those pull in libstdc++'s
 exception-pool initializer, which allocates before `heap_init()` and turns the
 boot into a white screen. Rows and the four counts are shown once the scan
 completes; badges come from each entry in `gamedata.json`.
+
+## Save files
+
+kefoPico writes DS saves only under `/saves` at the card root. The folder
+mirrors the game's folder: `/Games/nds/Some Game.nds` uses
+`/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav9` for extra slots. The
+path is passed to Pico Loader in `savePath`; the loader creates and writes the
+file. If the path would be too long or `/saves` cannot be created, the launch is
+refused instead of writing somewhere else.
+
+Saves are mirrored next to their ROMs. At startup, `/saves` is scanned and each
+save overwrites `/<same relative path>`; the paths written are kept in
+`/saves/.mirror`. Before each launch the selected save is mirrored again. On
+the next startup, entries in `.mirror` whose `/saves` file is gone have their
+outside copy removed. The old per-game `saves/` folder is only read for import,
+never written. A save found next to a game or in the old per-folder
+`saves/` directory is copied into `/saves` on first launch if `/saves` has no
+copy; the original is never modified. Because the launcher does not run during
+a game, saves written during play are mirrored at the next startup/launch.
 
 ## Game data
 

@@ -19,8 +19,15 @@
 #include "rtcIpc.h"
 #include "backlightIpc.h"
 #include "SaveFileName.h"
+#include "fat/File.h"
+#include "fat/Directory.h"
 #include "SaveSlotIndex.h"
 #include "RomBrowserController.h"
+
+namespace
+{
+    void SyncSaves();
+}
 
 RomBrowserController::RomBrowserController(
     IAppSettingsService* appSettingsService, IGameDataService* gameDataService,
@@ -31,6 +38,321 @@ RomBrowserController::RomBrowserController(
     , _ioTaskQueue(ioTaskQueue), _bgTaskQueue(bgTaskQueue)
     , _fileTypeProvider(appSettingsService->GetAppSettings())
 {
+    _ioTaskQueue->Enqueue([] (const vu8& cancelRequested)
+    {
+        SyncSaves();
+        return TaskResult<void>::Completed();
+    });
+}
+
+namespace
+{
+    // The SAVE path for the current folder: /saves plus the current folder's path
+    // below the card root, so games with the same file name in different folders
+    // never share a save.
+    FRESULT BuildSavesFolderPath(TCHAR* buffer, u32 bufferLength)
+    {
+        TCHAR cwd[256];
+        FRESULT result = f_getcwd(cwd, sizeof(cwd));
+        if (result != FR_OK)
+            return result;
+
+        u32 length = strlen(cwd);
+        while (length > 1 && cwd[length - 1] == '/')
+            cwd[--length] = 0;
+        const TCHAR* relative = cwd;
+        if (relative[0] != 0 && relative[1] == ':')
+            relative += 2;
+        while (*relative == '/')
+            relative++;
+        u32 relativeLength = strlen(relative);
+        u32 needed = 6 + (relativeLength != 0 ? 1 + relativeLength : 0) + 1;
+        if (needed > bufferLength)
+            return FR_NOT_ENOUGH_CORE;
+
+        strcpy(buffer, "/saves");
+        if (relativeLength != 0)
+        {
+            strcat(buffer, "/");
+            strcat(buffer, relative);
+        }
+        return FR_OK;
+    }
+
+    FRESULT CopyFile(const TCHAR* source, const TCHAR* target, bool overwrite = false)
+    {
+        File sourceFile;
+        FRESULT result = sourceFile.Open(source, FA_READ | FA_OPEN_EXISTING);
+        if (result != FR_OK)
+            return result;
+
+        File targetFile;
+        result = targetFile.Open(target, FA_WRITE | (overwrite ? FA_CREATE_ALWAYS : FA_CREATE_NEW));
+        if (result != FR_OK)
+            return result;
+
+        auto buffer = std::make_unique<u8[]>(4096);
+        while (result == FR_OK)
+        {
+            u32 bytesRead = 0;
+            result = sourceFile.Read(buffer.get(), 4096, bytesRead);
+            if (result != FR_OK || bytesRead == 0)
+                break;
+            u32 bytesWritten = 0;
+            result = targetFile.Write(buffer.get(), bytesRead, bytesWritten);
+            if (result != FR_OK || bytesWritten != bytesRead)
+            {
+                result = result != FR_OK ? result : FR_DISK_ERR;
+                break;
+            }
+        }
+
+        if (result == FR_OK)
+            result = targetFile.Sync();
+        FRESULT closeResult = targetFile.Close();
+        if (result == FR_OK)
+            result = closeResult;
+        sourceFile.Close();
+        if (result != FR_OK)
+            f_unlink(target);
+        return result;
+    }
+
+    void MirrorSaveToRom(const TCHAR* savePath, const TCHAR* gamePath,
+        u32 folderLength, const char* saveFileName)
+    {
+        TCHAR outsidePath[256];
+        u32 saveNameLength = strlen(saveFileName);
+        if (folderLength + saveNameLength + 1 > sizeof(outsidePath))
+            return;
+        memcpy(outsidePath, gamePath, folderLength);
+        memcpy(&outsidePath[folderLength], saveFileName, saveNameLength + 1);
+        FRESULT result = CopyFile(savePath, outsidePath, true);
+        if (result != FR_OK)
+            LOG_ERROR("Couldn't mirror %s next to the ROM (%d)\n", savePath, result);
+    }
+
+    FRESULT EnsureDirectory(const TCHAR* path)
+    {
+        TCHAR temp[256];
+        u32 length = strlen(path);
+        if (length == 0 || length >= sizeof(temp))
+            return FR_INVALID_NAME;
+        memcpy(temp, path, length + 1);
+
+        for (u32 i = 1; ; i++)
+        {
+            if (temp[i] != '/' && temp[i] != 0)
+                continue;
+            TCHAR separator = temp[i];
+            temp[i] = 0;
+            FRESULT result = f_mkdir(temp);
+            if (result != FR_OK && result != FR_EXIST)
+                return result;
+            FILINFO info;
+            if (f_stat(temp, &info) != FR_OK || !(info.fattrib & AM_DIR))
+                return FR_INVALID_NAME;
+            temp[i] = separator;
+            if (separator == 0)
+                break;
+        }
+        return FR_OK;
+    }
+
+    constexpr const char* kMirrorManifest = "/saves/.mirror";
+    constexpr const char* kMirrorManifestTmp = "/saves/.mirror.tmp";
+
+    bool IsMirrorPath(const char* relativePath)
+    {
+        if (relativePath[0] == '/' || strstr(relativePath, ".."))
+            return false;
+        const char* name = strrchr(relativePath, '/');
+        name = name ? name + 1 : relativePath;
+        u32 baseLength;
+        return ParseSaveFileName(name, baseLength) >= 0;
+    }
+
+    void DeleteStaleMirrors()
+    {
+        File manifest;
+        if (manifest.Open(kMirrorManifest, FA_READ | FA_OPEN_EXISTING) != FR_OK)
+            return;
+        u32 size = manifest.GetSize();
+        if (size == 0 || size > 64 * 1024)
+        {
+            manifest.Close();
+            return;
+        }
+        auto data = std::make_unique<char[]>(size + 1);
+        if (!manifest.ReadExact(data.get(), size))
+        {
+            manifest.Close();
+            return;
+        }
+        manifest.Close();
+        data[size] = 0;
+
+        char* line = data.get();
+        while (line && *line)
+        {
+            char* end = strchr(line, '\n');
+            if (end)
+                *end = 0;
+            u32 length = strlen(line);
+            while (length != 0 && (line[length - 1] == '\r' || line[length - 1] == ' '))
+                line[--length] = 0;
+            if (length != 0 && IsMirrorPath(line))
+            {
+                u32 lineLength = strlen(line);
+                TCHAR savesPath[256];
+                TCHAR outsidePath[256];
+                if (7 + lineLength + 1 <= sizeof(savesPath) && 1 + lineLength + 1 <= sizeof(outsidePath))
+                {
+                    strcpy(savesPath, "/saves/");
+                    strcat(savesPath, line);
+                    strcpy(outsidePath, "/");
+                    strcat(outsidePath, line);
+                    FILINFO info;
+                    if (f_stat(savesPath, &info) == FR_NO_FILE || f_stat(savesPath, &info) == FR_NO_PATH)
+                    {
+                        if (f_stat(outsidePath, &info) == FR_OK && !(info.fattrib & AM_DIR))
+                        {
+                            FRESULT unlinkResult = f_unlink(outsidePath);
+                            if (unlinkResult != FR_OK)
+                                LOG_ERROR("Couldn't remove stale mirror %s (%d)\n", outsidePath, unlinkResult);
+                        }
+                    }
+                }
+            }
+            line = end ? end + 1 : nullptr;
+        }
+    }
+
+    FRESULT MirrorSavesDirectory(const TCHAR* savesPath, const TCHAR* relativePath,
+        File& manifest, u32 depth, u32& budget, bool& complete)
+    {
+        if (depth > 8)
+        {
+            complete = false;
+            return FR_OK;
+        }
+        Directory directory;
+        FRESULT result = directory.Open(savesPath);
+        if (result != FR_OK)
+            return result;
+
+        FILINFO info;
+        while (true)
+        {
+            if (budget-- == 0)
+            {
+                complete = false;
+                break;
+            }
+            result = directory.Read(&info);
+            if (result != FR_OK)
+            {
+                complete = false;
+                break;
+            }
+            if (info.fname[0] == 0)
+                break;
+            if (strcmp(info.fname, ".") == 0 || strcmp(info.fname, "..") == 0)
+                continue;
+
+            TCHAR childSavesPath[256];
+            TCHAR childRelativePath[256];
+            if (strlen(savesPath) + 1 + strlen(info.fname) + 1 > sizeof(childSavesPath) ||
+                strlen(relativePath) + strlen(info.fname) + 2 > sizeof(childRelativePath))
+            {
+                complete = false;
+                continue;
+            }
+            strcpy(childSavesPath, savesPath);
+            strcat(childSavesPath, "/");
+            strcat(childSavesPath, info.fname);
+            strcpy(childRelativePath, relativePath);
+            if (childRelativePath[0] != 0)
+                strcat(childRelativePath, "/");
+            strcat(childRelativePath, info.fname);
+
+            if (info.fattrib & AM_DIR)
+            {
+                MirrorSavesDirectory(childSavesPath, childRelativePath, manifest, depth + 1, budget, complete);
+                continue;
+            }
+
+            u32 baseLength;
+            if (ParseSaveFileName(info.fname, baseLength) < 0 ||
+                strcmp(info.fname, ".mirror") == 0 || strcmp(info.fname, ".mirror.tmp") == 0)
+            {
+                continue;
+            }
+
+            TCHAR outsidePath[256];
+            if (strlen(childRelativePath) + 2 > sizeof(outsidePath))
+            {
+                complete = false;
+                continue;
+            }
+            strcpy(outsidePath, "/");
+            strcat(outsidePath, childRelativePath);
+            if (CopyFile(childSavesPath, outsidePath, true) == FR_OK)
+            {
+                u32 bytesWritten = 0;
+                if (manifest.Write(childRelativePath, strlen(childRelativePath), bytesWritten) != FR_OK ||
+                    bytesWritten != strlen(childRelativePath) ||
+                    manifest.Write("\n", 1, bytesWritten) != FR_OK || bytesWritten != 1)
+                {
+                    complete = false;
+                    break;
+                }
+            }
+        }
+
+        directory.Close();
+        return result;
+    }
+
+    void SyncSaves()
+    {
+        Directory savesDirectory;
+        if (savesDirectory.Open("/saves") != FR_OK)
+        {
+            // The folder is gone, so every save it held is gone too: remove
+            // the mirrors it left behind, but only when it plainly does not
+            // exist (not on a read error).
+            FILINFO info;
+            FRESULT statResult = f_stat("/saves", &info);
+            if (statResult == FR_NO_FILE || statResult == FR_NO_PATH)
+            {
+                DeleteStaleMirrors();
+                f_unlink(kMirrorManifest);
+            }
+            return;
+        }
+        savesDirectory.Close();
+
+        File manifest;
+        if (manifest.Open(kMirrorManifestTmp, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
+            return;
+
+        u32 budget = 4096;
+        bool complete = true;
+        FRESULT result = MirrorSavesDirectory("/saves", "", manifest, 0, budget, complete);
+        manifest.Close();
+        if (result != FR_OK || !complete)
+        {
+            f_unlink(kMirrorManifestTmp);
+            return;
+        }
+
+        DeleteStaleMirrors();
+        f_unlink(kMirrorManifest);
+        FRESULT renameResult = f_rename(kMirrorManifestTmp, kMirrorManifest);
+        if (renameResult != FR_OK)
+            LOG_ERROR("Couldn't replace the save mirror manifest (%d)\n", renameResult);
+    }
 }
 
 void RomBrowserController::NavigateToPath(const TCHAR* name)
@@ -169,7 +491,8 @@ FRESULT RomBrowserController::BuildCurrentFolderFilePath(const char* fileName,
 
 u16 RomBrowserController::FindSaveSlotsOnCard(const char* romFileName) const
 {
-    bool savesFolder = GetSaveLocation() == SaveLocation::SavesFolder;
+    TCHAR savesFolder[256];
+    bool haveSavesFolder = BuildSavesFolderPath(savesFolder, sizeof(savesFolder)) == FR_OK;
     FILINFO fileInfo;
     // Only a plain "not there" counts as missing: after a read error the save may well be
     // there, and the save picker would then offer it as a new one.
@@ -178,17 +501,31 @@ u16 RomBrowserController::FindSaveSlotsOnCard(const char* romFileName) const
         FRESULT result = f_stat(path, &fileInfo);
         return result != FR_NO_FILE && result != FR_NO_PATH;
     };
-    // "saves/<name>.savN", with the name alone at +6 for the save next to the game
-    TCHAR slotPath[6 + 256];
-    strcpy(slotPath, "saves/");
+    TCHAR slotPath[256];
+    TCHAR oldSavesPath[256];
     u16 saveSlots = 0;
     for (u32 slot = 1; slot <= IGameDataService::kMaxSaveSlot; slot++)
     {
-        if (BuildSaveFileName(romFileName, slot, &slotPath[6], sizeof(slotPath) - 6) &&
-            ((savesFolder && isOnCard(slotPath)) || isOnCard(&slotPath[6])))
+        char saveFileName[256];
+        u32 savesFolderLength = strlen(savesFolder);
+        if (!BuildSaveFileName(romFileName, slot, saveFileName, sizeof(saveFileName)))
+            continue;
+        bool found = false;
+        if (haveSavesFolder && savesFolderLength + 1 + strlen(saveFileName) + 1 <= sizeof(slotPath))
         {
-            saveSlots |= 1 << slot;
+            strcpy(slotPath, savesFolder);
+            strcat(slotPath, "/");
+            strcat(slotPath, saveFileName);
+            found = isOnCard(slotPath);
         }
+        if (!found && 6 + strlen(saveFileName) + 1 <= sizeof(oldSavesPath))
+        {
+            strcpy(oldSavesPath, "saves/");
+            strcat(oldSavesPath, saveFileName);
+            found = isOnCard(oldSavesPath) || isOnCard(saveFileName);
+        }
+        if (found)
+            saveSlots |= 1 << slot;
     }
     return saveSlots;
 }
@@ -408,6 +745,10 @@ void RomBrowserController::Update()
                     {
                         StringUtil::Copy(_launchRefusedText, "Folder path too long", sizeof(_launchRefusedText));
                     }
+                    else if (refusal == LaunchRefusal::SaveFolderUnavailable)
+                    {
+                        StringUtil::Copy(_launchRefusedText, "Couldn't use saves", sizeof(_launchRefusedText));
+                    }
                     else
                     {
                         StringUtil::Copy(_launchRefusedText, "Couldn't read the game", sizeof(_launchRefusedText));
@@ -537,11 +878,25 @@ void RomBrowserController::HandleNavigateTrigger()
             // (photos, DSi system data, ...) could cost their sum instead of
             // a single bounded worst case for the whole navigation.
             int readBudget = SdFolderFactory::kInitialReadBudget;
-            // The saves of each DS game are noted from names this navigation reads anyway:
-            // the folder's own entries and, with the saves folder setting on, the saves
-            // folder, which the probe below would otherwise read for its emptiness.
-            bool savesFolder = _appSettingsService->GetAppSettings().saveLocation == SaveLocation::SavesFolder;
+            // The saves of each DS game are noted from the matching folder under
+            // /saves, which the probe below would otherwise read for its emptiness.
             SaveSlotIndex saveSlotIndex { *_newSdFolder };
+            TCHAR savesFolderPath[256];
+            if (BuildSavesFolderPath(savesFolderPath, sizeof(savesFolderPath)) == FR_OK)
+            {
+                FILINFO savesInfo;
+                FRESULT statResult = f_stat(savesFolderPath, &savesInfo);
+                if (statResult == FR_OK ? (savesInfo.fattrib & AM_DIR) != 0
+                    : (statResult != FR_NO_FILE && statResult != FR_NO_PATH))
+                {
+                    saveSlotIndex.AddSavesFolder(savesFolderPath);
+                }
+            }
+            // Old saves are read-only here, but they still have to show up in
+            // the picker so their slot can be copied into /saves on launch.
+            FILINFO oldSavesInfo;
+            if (f_stat("saves", &oldSavesInfo) == FR_OK && (oldSavesInfo.fattrib & AM_DIR))
+                saveSlotIndex.AddSavesFolder("saves");
             FileInfo* const* files = _newSdFolder->GetFiles();
             for (int i = 0; i < _newSdFolder->GetFileCount(); i++)
             {
@@ -549,12 +904,6 @@ void RomBrowserController::HandleNavigateTrigger()
                 if (file->GetFileType()->GetClassification() != FileTypeClassification::Folder)
                 {
                     saveSlotIndex.AddSaveFile(file->GetFileName());
-                }
-                else if (savesFolder && !strcasecmp(file->GetFileName(), "saves"))
-                {
-                    // The listing hides it in this mode, so its emptiness is never asked,
-                    // while the loader uses it even when it is marked hidden.
-                    saveSlotIndex.AddSavesFolder(file->GetFileName());
                 }
                 else
                 {
@@ -773,16 +1122,14 @@ void RomBrowserController::SetPicoLoaderParams() const
     }
 }
 
-// Picks the save the loader uses: the slot in _launchSaveSlot, where
-// saveLocation says. When the saves folder can't be used, the save stays next to the game
-// under the same slot's name, so a slot never ends up on another slot's save. The main
-// save can be left for the loader to name, as before there were slots. Any other save the
-// loader can't be pointed at turns the launch away: it would open the main save. So does
-// a game folder that can't be read, whichever save was picked.
+// Picks the save the loader uses. Every DS save lives under /saves at the card
+// root, in a folder mirroring the game's folder, with the usual slot name.
+// Existing saves next to a game or in its old per-folder saves/ directory are
+// copied there on first launch. If the folder cannot be used, the launch is
+// turned away rather than letting the loader write somewhere else.
 RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
 {
     _launchSavePath[0] = 0;
-    LaunchRefusal mainSaveInstead = _launchSaveSlot == 0 ? LaunchRefusal::None : LaunchRefusal::SaveNameTooLong;
 
     // Homebrew and DSiWare get no card save from the loader, so no folder or slot for them either.
     bool headerUnreadable = false;
@@ -797,13 +1144,11 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
         saveFileName.get(), sizeof(_launchSavePath)))
     {
         LOG_ERROR("Save name for slot %d too long\n", _launchSaveSlot);
-        return mainSaveInstead;
+        return LaunchRefusal::SaveNameTooLong;
     }
 
     // "<game folder>/<file name>", built the same way UpdateLastUsedFilepath builds the
-    // rom path the loader gets. That one reads the folder again, so if this read fails
-    // the save would be pointed at the root while the game starts from its own folder:
-    // the launch is turned away, whichever save was picked
+    // rom path the loader gets. It is only needed to migrate old saves.
     const u32 gamePathLength = sizeof(_navigatePath) / sizeof(_navigatePath[0]);
     auto gamePath = std::make_unique<TCHAR[]>(gamePathLength);
     const char* fileName = _triggerFileInfo.GetFileName();
@@ -811,8 +1156,6 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
     if (folderResult != FR_OK)
     {
         LOG_ERROR("Couldn't read the game's folder (%d)\n", folderResult);
-        // FR_NOT_ENOUGH_CORE: the folder's own path is longer than the buffer, which a
-        // shorter folder name fixes, not a card that failed to read
         return folderResult == FR_NOT_ENOUGH_CORE ? LaunchRefusal::FolderPathTooLong
             : LaunchRefusal::RomUnreadable;
     }
@@ -823,102 +1166,97 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
         strcmp(&gamePath[folderLength], fileName) != 0)
     {
         LOG_ERROR("Unexpected launch path\n");
-        return mainSaveInstead;
+        return LaunchRefusal::RomUnreadable;
     }
 
-    if (_appSettingsService->GetAppSettings().saveLocation == SaveLocation::SavesFolder &&
-        SetSavesFolderPath(_launchSavePath, gamePath.get(), folderLength, saveFileName.get()))
+    TCHAR savesFolder[256];
+    FRESULT savesResult = BuildSavesFolderPath(savesFolder, sizeof(savesFolder));
+    if (savesResult != FR_OK)
     {
-        return LaunchRefusal::None;
+        LOG_ERROR("Couldn't build the saves folder path (%d)\n", savesResult);
+        return savesResult == FR_NOT_ENOUGH_CORE ? LaunchRefusal::FolderPathTooLong
+            : LaunchRefusal::RomUnreadable;
     }
 
-    // Slot 0 next to the game is what the loader picks on its own, so the path stays empty
-    // and the loader keeps naming it, exactly as before there were slots.
-    _launchSavePath[0] = 0;
-    if (_launchSaveSlot == 0)
-    {
-        return LaunchRefusal::None;
-    }
-    // "<game folder>/" + save name + terminator
-    if (folderLength + strlen(saveFileName.get()) + 1 > sizeof(_launchSavePath))
+    u32 savesFolderLength = strlen(savesFolder);
+    u32 saveNameLength = strlen(saveFileName.get());
+    if (savesFolderLength + 1 + saveNameLength + 1 > sizeof(_launchSavePath))
     {
         LOG_ERROR("Save path for slot %d too long\n", _launchSaveSlot);
         return LaunchRefusal::SaveNameTooLong;
     }
-    memcpy(_launchSavePath, gamePath.get(), folderLength);
-    strcpy(&_launchSavePath[folderLength], saveFileName.get());
-    return LaunchRefusal::None;
-}
+    strcpy(_launchSavePath, savesFolder);
+    strcat(_launchSavePath, "/");
+    strcat(_launchSavePath, saveFileName.get());
 
-// Points the loader at "<game folder>/saves/<save name>", creating the saves folder.
-// Returns false, so the save stays next to the game as the loader keeps it on its own,
-// when the folder can't be made or the path would not fit: a truncated path would point
-// the loader at another file, and a save must never end up somewhere unexpected.
-bool RomBrowserController::SetSavesFolderPath(char* savePath, const TCHAR* gamePath,
-    u32 folderLength, const char* saveFileName) const
-{
-    u32 saveFileNameLength = strlen(saveFileName);
-    // "<game folder>/" + "saves/" + save name + terminator
-    if (folderLength + 6 + saveFileNameLength + 1 > sizeof(_launchSavePath))
+    FRESULT directoryResult = EnsureDirectory(savesFolder);
+    if (directoryResult != FR_OK)
     {
-        LOG_ERROR("Save path too long, keeping the save next to the game\n");
-        return false;
+        LOG_ERROR("Couldn't create %s (%d)\n", savesFolder, directoryResult);
+        return LaunchRefusal::SaveFolderUnavailable;
     }
 
-    memcpy(savePath, gamePath, folderLength);
-    savePath[folderLength] = 0;
-    strcat(savePath, "saves");
-
-    // Create first and look only when something is already there: a folder that exists
-    // must be recognised even if one read of the card fails, or the loader would start a
-    // second save next to the game while the real one sits in the folder.
-    FRESULT mkdirResult = f_mkdir(savePath);
-    if (mkdirResult == FR_EXIST)
+    FILINFO saveInfo;
+    FRESULT targetResult = f_stat(_launchSavePath, &saveInfo);
+    if (targetResult == FR_OK)
     {
-        FILINFO folderInfo;
-        if (f_stat(savePath, &folderInfo) != FR_OK || !(folderInfo.fattrib & AM_DIR))
+        if (saveInfo.fattrib & AM_DIR)
         {
-            LOG_ERROR("%s is not a usable folder, keeping the save next to the game\n", savePath);
-            return false;
+            LOG_ERROR("%s is a folder\n", _launchSavePath);
+            return LaunchRefusal::SaveFolderUnavailable;
+        }
+        MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
+        return LaunchRefusal::None;
+    }
+
+    char oldPath[256];
+    // The old per-folder saves/ layout.
+    if (folderLength + 6 + saveNameLength + 1 <= sizeof(oldPath))
+    {
+        memcpy(oldPath, gamePath.get(), folderLength);
+        strcpy(&oldPath[folderLength], "saves/");
+        strcat(oldPath, saveFileName.get());
+        if (f_stat(oldPath, &saveInfo) == FR_OK && !(saveInfo.fattrib & AM_DIR))
+        {
+            FRESULT copyResult = CopyFile(oldPath, _launchSavePath);
+            if (copyResult == FR_EXIST)
+            {
+                MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
+                return LaunchRefusal::None;
+            }
+            if (copyResult != FR_OK)
+            {
+                LOG_ERROR("Couldn't copy %s into /saves (%d)\n", oldPath, copyResult);
+                return LaunchRefusal::SaveFolderUnavailable;
+            }
+            MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
+            return LaunchRefusal::None;
         }
     }
-    else if (mkdirResult != FR_OK)
+
+    // The old save next to the game.
+    if (folderLength + saveNameLength + 1 <= sizeof(oldPath))
     {
-        LOG_ERROR("Couldn't create %s (%d), keeping the save next to the game\n", savePath, mkdirResult);
-        return false;
+        memcpy(oldPath, gamePath.get(), folderLength);
+        strcpy(&oldPath[folderLength], saveFileName.get());
+        if (f_stat(oldPath, &saveInfo) == FR_OK && !(saveInfo.fattrib & AM_DIR))
+        {
+            FRESULT copyResult = CopyFile(oldPath, _launchSavePath);
+            if (copyResult == FR_EXIST)
+            {
+                MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
+                return LaunchRefusal::None;
+            }
+            if (copyResult != FR_OK)
+            {
+                LOG_ERROR("Couldn't copy %s into /saves (%d)\n", oldPath, copyResult);
+                return LaunchRefusal::SaveFolderUnavailable;
+            }
+            MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
+        }
     }
 
-    strcat(savePath, "/");
-    strcat(savePath, saveFileName);
-
-    // The save that is already there decides. One in the folder is used as it is. One still
-    // next to the game is moved in: moved, not copied, so there is a single save to trust,
-    // and nothing is ever deleted. If the move fails, the game keeps the save next to it.
-    // Each slot's save goes through this on its own, the first time that slot is launched.
-    FILINFO saveInfo;
-    if (f_stat(savePath, &saveInfo) == FR_OK)
-    {
-        return true;
-    }
-    char oldPath[sizeof(_launchSavePath)];
-    memcpy(oldPath, gamePath, folderLength);
-    strcpy(&oldPath[folderLength], saveFileName);
-    if (f_stat(oldPath, &saveInfo) != FR_OK)
-    {
-        return true; // a new game: the loader creates the save in the folder
-    }
-    FRESULT renameResult = f_rename(oldPath, savePath);
-    if (renameResult == FR_EXIST)
-    {
-        return true; // the folder has a save after all: it wins, as above
-    }
-    if (renameResult != FR_OK)
-    {
-        LOG_ERROR("Couldn't move %s into the saves folder (%d), keeping it next to the game\n",
-            oldPath, renameResult);
-        return false;
-    }
-    return true;
+    return LaunchRefusal::None;
 }
 
 void RomBrowserController::LoadCheats() const

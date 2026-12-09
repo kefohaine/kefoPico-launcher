@@ -1,104 +1,36 @@
 # kefoPico
 
-A lightweight, minimalist game launcher for the Nintendo DS family, built from
-[Pico Launcher](https://github.com/LNH-team/pico-launcher) by the LNH team and
-[Pico Launcher Enhanced](https://github.com/rasalopa/pico-launcher-enhanced) by
-rasalopa.
+A small, lightweight Nintendo DS game launcher, forked from
+[Pico Launcher](https://github.com/LNH-team/pico-launcher).
 
-Repository: [kefohaine/kefoPico-launcher](https://github.com/kefohaine/kefoPico-launcher)
+- App-bar filters, library and info sheets
+- Favorites, completed marks and launch tracking
+- Save slots, all stored under `/saves` and mirrored next to the ROMs
+- Random launch, screenshots, per-folder music and DSi/DS Lite brightness
+- Themes, covers, cheats and file associations from Pico Launcher
 
-kefoPico keeps the parts that make the browser pleasant to use — app bar buttons
-instead of hidden actions, favorites, recently played sorting and a library —
-while staying small and running on the official Pico Loader. It is compatible with
-stock SD cards and is a drop-in `_picoboot.nds` replacement.
+## Build
 
-## Features
-
-Everything Pico Launcher offers (display modes, custom icons, banners and covers
-for games *and* folders, themes, cheats, file associations; see the
-[User guide](docs/USER.md) and [technical reference](docs/TECH.md)), plus:
-
-- **App bar buttons** for filters, library, preferences and info
-- **About sheet** with credits, the exact build and the controls cheat sheet
-- **Jump by initial** with L and R
-- **Random game launch** with SELECT + A
-- **Favorites and completed marks**, with favorites, completed and played filters
-- **Recently played sorting**
-- **Library sheet** listing every game on the card, with badges
-- **Per-game launch tracking**
-- **Save slots** for DS games
-- **Screenshots**
-- **A saves folder**, shared with TWiLight Menu++
-- **Brightness control** on DS Lite and DSi
-- **Hide empty folders**
-- **Cheats list that wraps and clears at once**
-- **Game markers** on the top screen
-- **Per-folder background music**
-- **Time-of-day theme backgrounds**
-- **Per-file game data**
-
-## Installation
-
-1. Download `Pico_Launcher.zip` from the [latest release](../../releases/latest).
-2. Take `LAUNCHER.nds` out of it, rename it to `_picoboot.nds` and place it in
-   the root of your SD card, replacing the existing one.
-
-No other changes to your SD card are needed: themes, covers and the `_pico`
-folder from a stock setup keep working as-is.
-
-> [!NOTE]
-> The official Pico Loader files (`aplist.bin`, `patchlist.bin`, `savelist.bin`,
-> `picoLoader7.bin` and `picoLoader9.bin`) must be present in `/_pico`.
-
-On another flashcart, such as an R4 or a DSTT, the steps are the same when the
-card starts `_picoboot.nds` from the root, as the DSTT setup from
-flashcarts.net does. Keep the Pico Loader files made for that card in `/_pico`.
-
-## Building from source
-
-Run the build script:
+Requires Docker. From the repository root:
 
 ```sh
 ./build.sh
 ```
 
-It uses [BlocksDS](https://blocksds.skylyrac.net/docs/setup/) v1.16.x inside the
-`skylyrac/blocksds:slim-v1.16.0` Docker image, so Docker must be running. It
-writes the ready-to-install `build/Pico_Launcher.zip`, which contains
-`LAUNCHER.nds`. Intermediate files go to `build/cache/`.
+Output: `build/Pico_Launcher.zip`, containing `LAUNCHER.nds`.
 
-## Documentation
+## Install
 
-- [User guide](docs/USER.md) — what kefoPico adds or changes from Pico Launcher
-- [Technical reference](docs/TECH.md) — data formats, themes, customization,
-  build and tools
-- [Fork notes](docs/FORK.md) — what kefoPico changes from Pico Launcher Enhanced
+Copy `LAUNCHER.nds` to the SD card root as `_picoboot.nds`, keeping your
+existing `_pico` folder.
 
-## Contributing
+## Docs
 
-Bug reports, ideas and pull requests are welcome.
+- [User guide](docs/USER.md) — changes from stock Pico Launcher
+- [Technical reference](docs/TECH.md) — formats, themes and build
+- [Fork notes](docs/FORK.md) — what differs from Pico Launcher Enhanced
 
 ## License
 
-Icons by [icons8](https://icons8.com/).
-
-This project is licensed under the Zlib license. See `LICENSE`. Additional
-licenses may apply; see the `LICENSE` files next to the third-party sources and
+Zlib, see `LICENSE`. Third-party licenses sit next to their sources and in
 `builder/LICENSE.txt`.
-
-## Credits
-
-Pico Launcher, by the LNH team:
-
-- [@Gericom](https://github.com/Gericom)
-- [@XLuma](https://github.com/XLuma)
-- [@Dartz150](https://github.com/Dartz150)
-- [@lifehackerhansol](https://github.com/lifehackerhansol)
-
-Pico Launcher Enhanced, by [@rasalopa](https://github.com/rasalopa), with
-contributions from [@marlooonxdd](https://github.com/marlooonxdd),
-[@BigBrainAFK](https://github.com/BigBrainAFK),
-[@cgimenes](https://github.com/cgimenes) and
-[@Smealm](https://github.com/Smealm), is the base kefoPico is built from.
-
-kefoPico is maintained by [@kefohaine](https://github.com/kefohaine).

@@ -2,7 +2,6 @@
 #include <memory>
 #include "core/String.h"
 #include "RomBrowserDisplaySettings.h"
-#include "SaveLocation.h"
 #include "FileAssociation.h"
 
 class AppSettings
@@ -11,7 +10,6 @@ public:
     String<char, 16> language = "english";
     String<char, 64> theme = "material";
     String<char, 256> lastUsedFilePath = "";
-    SaveLocation saveLocation = SaveLocation::NextToRom;
     /// @brief Whether a launch is recorded in the game data (launch count
     ///        and last played). Off, nothing about launches is written;
     ///        favorites and completed marks keep working.
