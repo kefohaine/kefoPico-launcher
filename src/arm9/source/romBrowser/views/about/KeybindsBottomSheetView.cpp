@@ -5,6 +5,7 @@
 #include "gui/FocusManager.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
+#include "../../IRomBrowserController.h"
 #include "KeybindsBottomSheetView.h"
 
 #define TITLE_X             20
