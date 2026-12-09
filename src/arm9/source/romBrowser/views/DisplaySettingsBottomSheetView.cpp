@@ -24,24 +24,32 @@
 #include "themeIcon.h"
 #include "../IRomBrowserController.h"
 #include "gui/input/InputProvider.h"
+#include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "DisplaySettingsBottomSheetView.h"
 
-#define TITLE_LABEL_X       20
-#define TITLE_LABEL_Y       16
+#define TITLE_LABEL_X       sheet::TitleX
+#define TITLE_LABEL_Y       sheet::Padding
 
 #define THEME_BUTTON_X      212
 #define THEME_BUTTON_Y      (TITLE_LABEL_Y - 7)
 
-#define LAYOUT_LABEL_X      20
-#define LAYOUT_LABEL_Y      46
+// Each section is one menu row: the label sits centred in the row and the
+// next section starts one row plus the standard spacing below.
+#define LABEL_DY            8
+#define LAYOUT_ROW_Y        sheet::Below(TITLE_LABEL_Y, sheet::TitleHeight)
+#define SORTING_ROW_Y       sheet::Below(LAYOUT_ROW_Y, sheet::MenuRowHeight)
+#define BRIGHTNESS_ROW_Y    sheet::Below(SORTING_ROW_Y, sheet::MenuRowHeight)
 
-#define SORTING_LABEL_X     20
-#define SORTING_LABEL_Y     78
+#define LAYOUT_LABEL_X      sheet::TitleX
+#define LAYOUT_LABEL_Y      (LAYOUT_ROW_Y + LABEL_DY)
 
-#define BRIGHTNESS_LABEL_X  20
-#define BRIGHTNESS_LABEL_Y  110
+#define SORTING_LABEL_X     sheet::TitleX
+#define SORTING_LABEL_Y     (SORTING_ROW_Y + LABEL_DY)
+
+#define BRIGHTNESS_LABEL_X  sheet::TitleX
+#define BRIGHTNESS_LABEL_Y  (BRIGHTNESS_ROW_Y + LABEL_DY)
 
 #define FILTERS_LABEL_X     20
 #define FILTERS_LABEL_Y     112
@@ -66,7 +74,8 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     const IFontRepository* fontRepository)
     : _viewModel(viewModel)
     , _backlightLevelCount(viewModel->GetBacklightLevelCount())
-    , _titleLabel(Label2DView::CreateShared(128, 16, 25, fontRepository->GetFont(FontType::Medium11)))
+    , _titleLabel(Label2DView::CreateShared(sheet::TitleWidth, sheet::TitleHeight, 25,
+        fontRepository->GetFont(FontType::Medium11)))
     , _themeButton(IconButton2DView::CreateShared(
         IconButtonView::Type::Standard,
         IconButtonView::State::NoToggle,
@@ -234,7 +243,7 @@ void DisplaySettingsBottomSheetView::Update()
     u32 idx = 0;
     for (auto& layoutOption : _layoutOptions)
     {
-        layoutOption->SetPosition(x, _position.y + 38);
+        layoutOption->SetPosition(x, _position.y + LAYOUT_ROW_Y);
         layoutOption->SetState(sRomBrowserDisplayModes[idx] == selectedDisplayMode
             ? IconButtonView::State::ToggleSelected
             : IconButtonView::State::ToggleUnselected);
@@ -246,7 +255,7 @@ void DisplaySettingsBottomSheetView::Update()
     idx = 0;
     for (auto& sortOption : _sortOptions)
     {
-        sortOption->SetPosition(x, _position.y + 70);
+        sortOption->SetPosition(x, _position.y + SORTING_ROW_Y);
         sortOption->SetState(sRomBrowserSortModes[idx] == selectedSortMode
             ? IconButtonView::State::ToggleSelected
             : IconButtonView::State::ToggleUnselected);
@@ -259,7 +268,7 @@ void DisplaySettingsBottomSheetView::Update()
     for (int i = 0; i < _backlightLevelCount; i++)
     {
         auto& brightnessOption = _brightnessOptions[i];
-        brightnessOption->SetPosition(x, _position.y + 102);
+        brightnessOption->SetPosition(x, _position.y + BRIGHTNESS_ROW_Y);
         brightnessOption->SetState(i == backlightLevel
             ? IconButtonView::State::ToggleSelected
             : IconButtonView::State::ToggleUnselected);

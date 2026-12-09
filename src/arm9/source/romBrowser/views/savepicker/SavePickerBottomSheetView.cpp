@@ -3,24 +3,24 @@
 #include "gui/VramContext.h"
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
+#include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "cheatSelector.h"
 #include "SavePickerBottomSheetView.h"
 
 // Placed from the sheet's top edge, which rests at y 32 once the sheet is open.
-#define TITLE_X             20
-#define TITLE_Y             16
+#define TITLE_X             sheet::TitleX
+#define TITLE_Y             sheet::Padding
 
 // After the title, where the cheats sheet names its category.
 #define GAME_NAME_X         (TITLE_X + 43)
 #define GAME_NAME_Y         (TITLE_Y + 1)
 
-// Two cells per row over the 224 px the recents list uses, rows as tall as its rows:
-// the five rows ten saves take end at the bottom of the screen.
-#define ENTRIES_X           16
-#define CELL_WIDTH          112
-#define ROWS_Y              40
+// Two cells per row over the standard content width, rows one menu row apart.
+#define ENTRIES_X           sheet::Border
+#define CELL_WIDTH          (sheet::ContentWidth / 2)
+#define ROWS_Y              sheet::Below(TITLE_Y, sheet::TitleHeight)
 
 SavePickerBottomSheetView::SavePickerBottomSheetView(SharedPtr<SavePickerViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
@@ -28,12 +28,14 @@ SavePickerBottomSheetView::SavePickerBottomSheetView(SharedPtr<SavePickerViewMod
     , _materialColorScheme(materialColorScheme)
     , _entryCount(_viewModel->GetEntryCount())
 {
-    _titleLabel = Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Medium11));
+    _titleLabel = Label2DView::CreateShared(64, sheet::TitleHeight, 25,
+        fontRepository->GetFont(FontType::Medium11));
     _titleLabel->SetText("Saves");
     AddChildTail(_titleLabel.GetPointer());
 
     // a random pick opens this too, so the game it is for has to show
-    _gameNameLabel = Label2DView::CreateShared(153, 16, 128, fontRepository->GetFont(FontType::Regular10));
+    _gameNameLabel = Label2DView::CreateShared(153, sheet::RowHeight, 128,
+        fontRepository->GetFont(FontType::Regular10));
     _gameNameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
     _gameNameLabel->SetText(_viewModel->GetGameName());
     AddChildTail(_gameNameLabel.GetPointer());
@@ -70,7 +72,8 @@ void SavePickerBottomSheetView::Update()
     _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
     _gameNameLabel->SetPosition(GAME_NAME_X, y + GAME_NAME_Y);
     for (u32 i = 0; i < _entryCount; i++)
-        _entries[i]->SetPosition(ENTRIES_X + (i % 2) * CELL_WIDTH, y + ROWS_Y + (i / 2) * MenuItemView::HEIGHT);
+        _entries[i]->SetPosition(ENTRIES_X + (i % 2) * CELL_WIDTH,
+            y + ROWS_Y + (i / 2) * sheet::MenuRowHeight);
     BottomSheetView::Update();
 }
 

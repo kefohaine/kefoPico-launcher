@@ -3,6 +3,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "gui/input/InputProvider.h"
+#include "gui/views/SheetLayout.h"
 #include "gui/VramContext.h"
 #include "gui/palette/GradientPalette.h"
 #include "gui/OamBuilder.h"
@@ -14,17 +15,26 @@
 #include "gui/DescendingStackVramManager.h"
 #include "CheatsBottomSheetView.h"
 
-#define TITLE_LABEL_X               20
-#define TITLE_LABEL_Y               16
+#define TITLE_LABEL_X               sheet::TitleX
+#define TITLE_LABEL_Y               sheet::Padding
 
 #define CATEGORY_NAME_LABEL_X       (TITLE_LABEL_X + 43)
 #define CATEGORY_NAME_LABEL_Y       (TITLE_LABEL_Y + 1)
 
-#define NO_CHEATS_FOUND_LABEL_X     20
-#define NO_CHEATS_FOUND_LABEL_Y     36
+#define LIST_X                      sheet::Border
+#define LIST_Y                      sheet::Below(TITLE_LABEL_Y, sheet::TitleHeight)
+#define LIST_WIDTH                  sheet::ContentWidth
 
-#define DESCRIPTION_LABEL_X         16
+#define NO_CHEATS_FOUND_LABEL_X     sheet::TitleX
+#define NO_CHEATS_FOUND_LABEL_Y     LIST_Y
+
+#define DESCRIPTION_LABEL_X         sheet::Border
 #define DESCRIPTION_LABEL_Y         147
+#define DESCRIPTION_LABEL_WIDTH     164
+
+// The footer sits under the list; the list fills everything between the title
+// and that strip.
+#define LIST_HEIGHT                 (DESCRIPTION_LABEL_Y - LIST_Y - 3)
 
 // Shares the description row, right-aligned: the sheet opens at y=32, so the
 // strip below the list (16px) is the only room left and a full prompt bar
@@ -37,19 +47,16 @@
 #define UP_BUTTON_X                 212
 #define UP_BUTTON_Y                 (TITLE_LABEL_Y - 7)
 
-#define LIST_X                      16
-#define LIST_Y                      36
-#define LIST_WIDTH                  224
-#define LIST_HEIGHT                 108
-
 CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository,
     FocusManager* focusManager)
     : _viewModel(std::move(viewModel))
-    , _titleLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Medium11)))
-    , _secondaryLabel(Label2DView::CreateShared(153, 16, 64, fontRepository->GetFont(FontType::Regular10)))
-    , _descriptionLabel(Label2DView::CreateShared(164, 16, 256, fontRepository->GetFont(FontType::Medium7_5)))
-    , _promptsLabel(Label2DView::CreateShared(56, 16, 12, fontRepository->GetFont(FontType::Medium7_5)))
+    , _titleLabel(Label2DView::CreateShared(64, sheet::TitleHeight, 25, fontRepository->GetFont(FontType::Medium11)))
+    , _secondaryLabel(Label2DView::CreateShared(153, sheet::RowHeight, 64, fontRepository->GetFont(FontType::Regular10)))
+    , _descriptionLabel(Label2DView::CreateShared(DESCRIPTION_LABEL_WIDTH, sheet::RowHeight, 256,
+        fontRepository->GetFont(FontType::Medium7_5)))
+    , _promptsLabel(Label2DView::CreateShared(56, sheet::RowHeight, 12,
+        fontRepository->GetFont(FontType::Medium7_5)))
     , _cheatListRecycler(RecyclerView::CreateShared(
         LIST_X, LIST_Y, LIST_WIDTH, LIST_HEIGHT, RecyclerView::Mode::VerticalList))
     , _upButton(IconButton2DView::CreateShared(
