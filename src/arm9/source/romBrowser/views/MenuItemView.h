@@ -63,6 +63,7 @@ public:
 
     /// @brief A filter that is on draws its name and icon in its color.
     void SetActive(bool active) { _active = active; }
+    void SetActiveColor(const Rgb<8, 8, 8>& color) { _activeColor = color; }
 
     /// @brief Off is faded and inert.
     void SetEnabled(bool enabled) { _enabled = enabled; }

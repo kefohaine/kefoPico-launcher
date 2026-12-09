@@ -3,6 +3,8 @@
 #include <string.h>
 #include "core/mini-printf.h"
 #include "fat/Directory.h"
+#include "fat/File.h"
+#include "../FileType/Nds/ndsBanner.h"
 #include "core/task/TaskQueue.h"
 #include "services/gamedata/IGameDataService.h"
 #include "LibraryViewModel.h"
@@ -19,6 +21,75 @@ namespace
     u32 sCapacity = 0;
     volatile bool sDone = false;
     volatile bool sRunning = false;
+
+    void Utf16ToUtf8(const char16_t* source, char* destination, u32 destinationLength)
+    {
+        u32 out = 0;
+        for (u32 i = 0; source[i] != 0 && out + 1 < destinationLength; i++)
+        {
+            u32 codepoint = source[i];
+            if (codepoint >= 0xD800 && codepoint <= 0xDBFF &&
+                source[i + 1] >= 0xDC00 && source[i + 1] <= 0xDFFF)
+            {
+                codepoint = 0x10000 + ((codepoint - 0xD800) << 10) + (source[i + 1] - 0xDC00);
+                i++;
+            }
+            if (codepoint < 0x80)
+            {
+                destination[out++] = (char)codepoint;
+            }
+            else if (codepoint < 0x800)
+            {
+                destination[out++] = (char)(0xC0 | (codepoint >> 6));
+                destination[out++] = (char)(0x80 | (codepoint & 0x3F));
+            }
+            else if (codepoint < 0x10000)
+            {
+                destination[out++] = (char)(0xE0 | (codepoint >> 12));
+                destination[out++] = (char)(0x80 | ((codepoint >> 6) & 0x3F));
+                destination[out++] = (char)(0x80 | (codepoint & 0x3F));
+            }
+            else
+            {
+                destination[out++] = (char)(0xF0 | (codepoint >> 18));
+                destination[out++] = (char)(0x80 | ((codepoint >> 12) & 0x3F));
+                destination[out++] = (char)(0x80 | ((codepoint >> 6) & 0x3F));
+                destination[out++] = (char)(0x80 | (codepoint & 0x3F));
+            }
+        }
+        destination[out] = 0;
+    }
+
+    void ReadGameTitle(const char* path, char* title, u32 titleLength)
+    {
+        title[0] = 0;
+        File file;
+        if (file.Open(path, FA_READ | FA_OPEN_EXISTING) != FR_OK)
+            return;
+        u32 bannerOffset = 0;
+        if (file.Seek(0x68) != FR_OK || !file.ReadExact(&bannerOffset, sizeof(bannerOffset)) ||
+            bannerOffset == 0)
+        {
+            return;
+        }
+        char16_t rawTitle[128];
+        static const u32 kTitleOffsets[] =
+        {
+            NDS_BANNER_TITLE_LANGUAGE_ENGLISH,
+            NDS_BANNER_TITLE_LANGUAGE_JAPANESE
+        };
+        for (u32 language : kTitleOffsets)
+        {
+            u32 offset = bannerOffset + 0x240 + language * 0x100;
+            if (file.Seek(offset) != FR_OK || !file.ReadExact(rawTitle, sizeof(rawTitle)))
+                return;
+            if (rawTitle[0] != 0)
+            {
+                Utf16ToUtf8(rawTitle, title, titleLength);
+                return;
+            }
+        }
+    }
 
     void AddGame(const char* fileName, const char* path,
         const GameDataEntry* entry)
@@ -39,6 +110,15 @@ namespace
         LibraryGame& game = sGames[sCount++];
         strncpy(game.fileName, fileName, sizeof(game.fileName) - 1);
         game.fileName[sizeof(game.fileName) - 1] = 0;
+        ReadGameTitle(path, game.title, sizeof(game.title));
+        if (game.title[0] == 0)
+        {
+            strncpy(game.title, fileName, sizeof(game.title) - 1);
+            game.title[sizeof(game.title) - 1] = 0;
+            char* extension = strrchr(game.title, '.');
+            if (extension)
+                *extension = 0;
+        }
         strncpy(game.path, path, sizeof(game.path) - 1);
         game.path[sizeof(game.path) - 1] = 0;
         game.favorite = entry && entry->favorite;

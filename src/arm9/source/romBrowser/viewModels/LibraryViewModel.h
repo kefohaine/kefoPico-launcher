@@ -5,6 +5,7 @@
 struct LibraryGame
 {
     char fileName[FF_LFN_BUF + 1];
+    char title[128];
     char path[256];
     bool favorite = false;
     bool completed = false;

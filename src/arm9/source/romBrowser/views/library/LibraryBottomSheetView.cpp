@@ -13,7 +13,7 @@
 #include "gamesIcon.h"
 #include "smallHeartIconFilled.h"
 #include "checkIcon.h"
-#include "recentIcon.h"
+#include "controllerIcon.h"
 #include "cheatSelector.h"
 #include "LibraryBottomSheetView.h"
 
@@ -100,7 +100,7 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
     _listOffsets.selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     _listOffsets.favoriteVramOffset = LoadSprite(*objVramManager, smallHeartIconFilledTiles, smallHeartIconFilledTilesLen);
     _listOffsets.completedVramOffset = LoadSprite(*objVramManager, checkIconTiles, checkIconTilesLen);
-    _listOffsets.playedVramOffset = LoadSprite(*objVramManager, recentIconTiles, recentIconTilesLen);
+    _listOffsets.playedVramOffset = LoadSprite(*objVramManager, controllerIconTiles, controllerIconTilesLen);
 }
 
 u32 LibraryBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const

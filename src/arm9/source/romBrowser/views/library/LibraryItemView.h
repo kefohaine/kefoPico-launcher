@@ -34,7 +34,7 @@ public:
     {
         _game = game;
         _index = index;
-        _nameLabel->SetText(game->fileName);
+        _nameLabel->SetText(game->title);
     }
 
 private:
