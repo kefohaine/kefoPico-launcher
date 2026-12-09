@@ -47,7 +47,10 @@ RomBrowserController::RomBrowserController(
 
 namespace
 {
-    // The SAVE path for the current folder: /saves plus the current folder's path
+    constexpr const char* kSavesFolder = "/_pico/saves";
+    constexpr u32 kSavesFolderLength = 12; // strlen("/_pico/saves")
+
+    // The save path for the current folder: /_pico/saves plus the current folder's path
     // below the card root, so games with the same file name in different folders
     // never share a save.
     FRESULT BuildSavesFolderPath(TCHAR* buffer, u32 bufferLength)
@@ -66,11 +69,11 @@ namespace
         while (*relative == '/')
             relative++;
         u32 relativeLength = strlen(relative);
-        u32 needed = 6 + (relativeLength != 0 ? 1 + relativeLength : 0) + 1;
+        u32 needed = kSavesFolderLength + (relativeLength != 0 ? 1 + relativeLength : 0) + 1;
         if (needed > bufferLength)
             return FR_NOT_ENOUGH_CORE;
 
-        strcpy(buffer, "/saves");
+        strcpy(buffer, kSavesFolder);
         if (relativeLength != 0)
         {
             strcat(buffer, "/");
@@ -159,8 +162,8 @@ namespace
         return FR_OK;
     }
 
-    constexpr const char* kMirrorManifest = "/saves/.mirror";
-    constexpr const char* kMirrorManifestTmp = "/saves/.mirror.tmp";
+    constexpr const char* kMirrorManifest = "/_pico/saves/.mirror";
+    constexpr const char* kMirrorManifestTmp = "/_pico/saves/.mirror.tmp";
 
     bool IsMirrorPath(const char* relativePath)
     {
@@ -206,9 +209,9 @@ namespace
                 u32 lineLength = strlen(line);
                 TCHAR savesPath[256];
                 TCHAR outsidePath[256];
-                if (7 + lineLength + 1 <= sizeof(savesPath) && 1 + lineLength + 1 <= sizeof(outsidePath))
+                if (13 + lineLength + 1 <= sizeof(savesPath) && 1 + lineLength + 1 <= sizeof(outsidePath))
                 {
-                    strcpy(savesPath, "/saves/");
+                    strcpy(savesPath, "/_pico/saves/");
                     strcat(savesPath, line);
                     strcpy(outsidePath, "/");
                     strcat(outsidePath, line);
@@ -316,14 +319,26 @@ namespace
 
     void SyncSaves()
     {
+        // Move a saves/ folder from before the move into _pico/saves.
         Directory savesDirectory;
-        if (savesDirectory.Open("/saves") != FR_OK)
+        if (savesDirectory.Open(kSavesFolder) != FR_OK)
+        {
+            Directory oldSaves;
+            if (oldSaves.Open("/saves") == FR_OK)
+            {
+                oldSaves.Close();
+                EnsureDirectory("/_pico");
+                if (f_rename("/saves", kSavesFolder) != FR_OK)
+                    LOG_ERROR("Couldn't move /saves into %s\n", kSavesFolder);
+            }
+        }
+        if (savesDirectory.Open(kSavesFolder) != FR_OK)
         {
             // The folder is gone, so every save it held is gone too: remove
             // the mirrors it left behind, but only when it plainly does not
             // exist (not on a read error).
             FILINFO info;
-            FRESULT statResult = f_stat("/saves", &info);
+            FRESULT statResult = f_stat(kSavesFolder, &info);
             if (statResult == FR_NO_FILE || statResult == FR_NO_PATH)
             {
                 DeleteStaleMirrors();
@@ -339,7 +354,7 @@ namespace
 
         u32 budget = 4096;
         bool complete = true;
-        FRESULT result = MirrorSavesDirectory("/saves", "", manifest, 0, budget, complete);
+        FRESULT result = MirrorSavesDirectory(kSavesFolder, "", manifest, 0, budget, complete);
         manifest.Close();
         if (result != FR_OK || !complete)
         {
@@ -1122,8 +1137,8 @@ void RomBrowserController::SetPicoLoaderParams() const
     }
 }
 
-// Picks the save the loader uses. Every DS save lives under /saves at the card
-// root, in a folder mirroring the game's folder, with the usual slot name.
+// Picks the save the loader uses. Every DS save lives under /_pico/saves at the
+// card root, in a folder mirroring the game's folder, with the usual slot name.
 // Existing saves next to a game or in its old per-folder saves/ directory are
 // copied there on first launch. If the folder cannot be used, the launch is
 // turned away rather than letting the loader write somewhere else.

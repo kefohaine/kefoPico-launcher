@@ -47,20 +47,20 @@ completes; badges come from each entry in `gamedata.json`.
 
 ## Save files
 
-kefoPico writes DS saves only under `/saves` at the card root. The folder
+kefoPico writes DS saves only under `/_pico/saves`. The folder
 mirrors the game's folder: `/Games/nds/Some Game.nds` uses
-`/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav9` for extra slots. The
+`/_pico/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav9` for extra slots. The
 path is passed to Pico Loader in `savePath`; the loader creates and writes the
-file. If the path would be too long or `/saves` cannot be created, the launch is
+file. If the path would be too long or `/_pico/saves` cannot be created, the launch is
 refused instead of writing somewhere else.
 
-Saves are mirrored next to their ROMs. At startup, `/saves` is scanned and each
+Saves are mirrored next to their ROMs. At startup, `/_pico/saves` is scanned and each
 save overwrites `/<same relative path>`; the paths written are kept in
-`/saves/.mirror`. Before each launch the selected save is mirrored again. On
-the next startup, entries in `.mirror` whose `/saves` file is gone have their
+`/_pico/saves/.mirror`. Before each launch the selected save is mirrored again. On
+the next startup, entries in `.mirror` whose `/_pico/saves` file is gone have their
 outside copy removed. The old per-game `saves/` folder is only read for import,
 never written. A save found next to a game or in the old per-folder
-`saves/` directory is copied into `/saves` on first launch if `/saves` has no
+`saves/` directory is copied into `/_pico/saves` on first launch if `/_pico/saves` has no
 copy; the original is never modified. Because the launcher does not run during
 a game, saves written during play are mirrored at the next startup/launch.
 

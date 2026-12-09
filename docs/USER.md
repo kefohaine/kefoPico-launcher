@@ -52,21 +52,21 @@ gold star marks the most-launched game. Launches record a count and date unless
 
 ## Saves
 
-All DS saves live under `/saves` at the card root, mirroring the game folder:
-`/Games/nds/Some Game.nds` → `/saves/Games/nds/Some Game.sav`, with `.sav1` to
+All DS saves live under `/_pico/saves`, mirroring the game folder:
+`/Games/nds/Some Game.nds` → `/_pico/saves/Games/nds/Some Game.sav`, with `.sav1` to
 `.sav9` for extra slots. Games with the same name in different folders keep
 separate saves.
 
 The copy next to the ROM is a mirror. At startup and before each launch,
-`/saves` overwrites it. If a save is deleted from `/saves`, its mirror is
-removed at the next startup. A save found outside `/saves` is copied in once if
-`/saves` has no copy; the original is never modified, and `/saves` wins after
+`/_pico/saves` overwrites it. If a save is deleted from `/_pico/saves`, its mirror is
+removed at the next startup. A save found outside `/_pico/saves` is copied in once if
+`/_pico/saves` has no copy; the original is never modified, and `/_pico/saves` wins after
 that. During a game the launcher is not running, so in-game writes reach the
 mirror at the next startup/launch.
 
 Pressing A on a DS game with extra saves opens the picker; **New save** uses
 the lowest free slot. The picker opens on the last used slot. If the path is too
-long or `/saves` cannot be used, the launch is refused (`Name too long for Save
+long or `/_pico/saves` cannot be used, the launch is refused (`Name too long for Save
 N`, `Folder path too long`, `Couldn't use saves`).
 
 ## Random, screenshots, music, DSi-only
