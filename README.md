@@ -84,7 +84,7 @@ Icons by [icons8](https://icons8.com/).
 
 This project is licensed under the Zlib license. See `LICENSE`. Additional
 licenses may apply; see the `LICENSE` files next to the third-party sources and
-`builder/newlib.txt`.
+`builder/LICENSE.txt`.
 
 ## Credits
 
