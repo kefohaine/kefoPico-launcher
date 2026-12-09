@@ -53,3 +53,13 @@ deleter and the delete rules.
   or the `session*` root keys.
 - `settings.json` no longer reads or writes `exitCombo`.
 - The about sheet names kefoPico and kefohaine instead of Enhanced and rasalopa.
+
+## Release history
+
+### 1.0.0
+
+First kefoPico release, based on Pico Launcher Enhanced v1.12.0.
+
+- Added the kefoPico app bar, library, filters and preferences.
+- Fixed a white screen at boot caused by the library scan pulling in the C++
+  runtime's exception-pool initializer before the launcher's heap exists.

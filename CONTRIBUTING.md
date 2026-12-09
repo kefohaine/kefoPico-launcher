@@ -17,7 +17,7 @@ without new warnings.
 - One change per PR, each from its own branch. A PR that bundles several features, or is too big to review in one sitting, is asked to be split before it is reviewed. Small PRs get reviewed fast.
 - **Test on real hardware** before opening the PR and say in the description which console model you tested on. Emulators do not model the DSpico, the SD timing, or the power management hardware.
 - Match the style of the surrounding code (4-space indent, braces on their own line, member fields prefixed `_`). Comments explain *why*, not *what*.
-- Update the docs your change touches: [docs/USER.md](docs/USER.md) for user-facing behavior, [docs/TECH.md](docs/TECH.md) for formats and internals. Leave the version number and [CHANGELOG.md](CHANGELOG.md) alone, they are written when a release is made.
+- Update the docs your change touches: [docs/USER.md](docs/USER.md) for user-facing behavior, [docs/TECH.md](docs/TECH.md) for formats and internals. Leave the version number and the release history in [docs/FORK.md](docs/FORK.md) alone; they are written when a release is made.
 - Don't commit build artifacts (`LAUNCHER.nds`, `build/`).
 
 ## Things to know about this codebase
