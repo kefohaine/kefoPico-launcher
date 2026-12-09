@@ -42,6 +42,7 @@ private:
     SharedPtr<Label2DView> _forkName;
     SharedPtr<Label2DView> _forkBy;
     SharedPtr<Label2DView> _buildLabel;
+    SharedPtr<Label2DView> _commitLabel;
     char _forkNameText[32] = {};
     char _buildText[96] = {};
     SharedPtr<MenuItemView> _items[ITEM_COUNT];

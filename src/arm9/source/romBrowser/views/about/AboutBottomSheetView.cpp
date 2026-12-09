@@ -66,16 +66,14 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     _forkName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, text, Alignment::Center);
     _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by kefohaine", Alignment::Center);
 
-    if (kLauncherRepo[0] != 0 && kLauncherBuild[0] != 0)
-        mini_snprintf(text, sizeof(text), "https://github.com/%s @ %s", kLauncherRepo, kLauncherBuild);
-    else if (kLauncherRepo[0] != 0)
+    if (kLauncherRepo[0] != 0)
         mini_snprintf(text, sizeof(text), "https://github.com/%s", kLauncherRepo);
-    else if (kLauncherBuild[0] != 0)
-        mini_snprintf(text, sizeof(text), "build %s", kLauncherBuild);
     else
         text[0] = 0;
     strcpy(_buildText, text);
     _buildLabel = AddLabel(fontRepository, FontType::Medium7_5, BUILD_WIDTH, 80, text, Alignment::Start);
+    _commitLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 16,
+        kLauncherBuild, Alignment::End);
 
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -83,12 +81,10 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
             materialColorScheme->primary, materialColorScheme, fontRepository);
         AddChildTail(_items[i].GetPointer());
     }
-    // The controller icon is blue everywhere outside the Played filter.
-    _items[1]->SetActive(true);
 
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
-        _commandButtons[i] = AddLabel(fontRepository, FontType::Medium10, BUTTON_WIDTH, 10, "", Alignment::Start);
+        _commandButtons[i] = AddLabel(fontRepository, FontType::Regular10, BUTTON_WIDTH, 10, "", Alignment::Start);
         _commandLabels[i] = AddLabel(fontRepository, FontType::Regular10, ACTION_WIDTH, 40, "", Alignment::Start);
     }
     _rangeLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 16, "", Alignment::End);
@@ -166,25 +162,25 @@ u32 AboutBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned i
 void AboutBottomSheetView::Update()
 {
     int y = _position.y;
-    bool main = _page == Page::Main;
-    _upstreamName->SetText(main ? "Pico Launcher" : "");
-    _upstreamBy->SetText(main ? "by the LNH team" : "");
-    _forkName->SetText(main ? _forkNameText : "");
-    _forkBy->SetText(main ? "by kefohaine" : "");
-    _buildLabel->SetText(main ? _buildText : "");
+    _upstreamName->SetText("Pico Launcher");
+    _upstreamBy->SetText("by the LNH team");
+    _forkName->SetText(_forkNameText);
+    _forkBy->SetText("by kefohaine");
+    _buildLabel->SetText(_buildText);
+    _commitLabel->SetText(kLauncherBuild);
     _upstreamName->SetPosition(LEFT_X, y + NAME_Y);
     _upstreamBy->SetPosition(LEFT_X, y + BY_Y);
     _forkName->SetPosition(RIGHT_X, y + NAME_Y);
     _forkBy->SetPosition(RIGHT_X, y + BY_Y);
     _buildLabel->SetPosition(BUILD_X, y + BUILD_Y);
     _rangeLabel->SetPosition(RANGE_X, y + BUILD_Y);
-    int rowsY = _page == Page::Main ? ROWS_Y : 40;
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetPosition(16, y + ROWS_Y + i * ROW_SPACING);
+    _commitLabel->SetPosition(RANGE_X, y + BUILD_Y);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
-        _commandButtons[i]->SetPosition(BUTTON_X, y + rowsY + i * ROW_SPACING + 4);
-        _commandLabels[i]->SetPosition(ACTION_X, y + rowsY + i * ROW_SPACING + 4);
+        _commandButtons[i]->SetPosition(BUTTON_X, y + ROWS_Y + i * ROW_SPACING + 4);
+        _commandLabels[i]->SetPosition(ACTION_X, y + ROWS_Y + i * ROW_SPACING + 4);
     }
     BottomSheetView::Update();
 }
@@ -208,10 +204,11 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
         paint(_forkName, bright);
         paint(_forkBy, body);
         paint(_buildLabel, faint);
+        paint(_commitLabel, faint);
         BottomSheetView::Draw(graphicsContext);
 
         int logoY = _position.y + LOGO_Y;
-        if (_page == Page::Main && graphicsContext.IsVisible(Rectangle(LOGO_X, logoY, LOGO_ART, LOGO_ART)))
+        if (graphicsContext.IsVisible(Rectangle(LOGO_X, logoY, LOGO_ART, LOGO_ART)))
         {
             u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
                 GradientPalette(back, body), logoY, logoY + LOGO_ART);
@@ -219,7 +216,7 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
             OamBuilder::OamWithSize<LOGO_ART, LOGO_ART>(LOGO_X, logoY, _logoVramOffset >> 7)
                 .WithPalette16(paletteRow).WithPriority(graphicsContext.GetPriority()).Build(oams[0]);
         }
-        if (_page == Page::Main && graphicsContext.IsVisible(Rectangle(KEFO_ICON_X, logoY, LOGO_ART, LOGO_ART)))
+        if (graphicsContext.IsVisible(Rectangle(KEFO_ICON_X, logoY, LOGO_ART, LOGO_ART)))
         {
             u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
                 DirectPalette(kefoPicoIconPal), logoY, logoY + LOGO_ART);

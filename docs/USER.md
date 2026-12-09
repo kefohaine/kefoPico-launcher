@@ -53,14 +53,14 @@ gold star marks the most-launched game. Launches record a count and date unless
 
 ## Saves
 
-DS saves stay next to their ROM: `Some Game.sav`, with `.sav1` to `.sav9` for
-extra slots. `/_pico/saves` mirrors the same relative path, e.g.
-`/Games/nds/Some Game.sav` → `/_pico/saves/Games/nds/Some Game.sav`.
+Saves live in `/_pico/saves`, mirroring the game folder: `/Games/nds/Some
+Game.nds` → `/_pico/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav9` for
+extra slots.
 
-At startup the launcher syncs each mirrored save, and before a launch it syncs
-the selected one. The newer copy wins; on a tie `/_pico/saves` wins. The game
-always starts from the next-to-ROM file, so saves written during play reach
-`/_pico/saves` at the next startup/launch.
+The next-to-ROM copies are backups. At startup and before a launch the launcher
+mirrors the manager save next to the ROM; if a save is missing from
+`/_pico/saves`, its local copy is deleted at the next sync. Games start from the
+manager file, so the manager is authoritative.
 
 Pressing A on a DS game with extra saves opens the picker; **New save** uses
 the lowest free slot. The picker opens on the last used slot. A save path that
