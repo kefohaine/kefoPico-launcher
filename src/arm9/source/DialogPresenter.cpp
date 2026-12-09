@@ -18,9 +18,15 @@ DialogPresenter::DialogPresenter(FocusManager* focusManager, StackVramManager* v
 
 void DialogPresenter::ShowDialog(SharedPtr<DialogView> dialog)
 {
-    if (!_nextDialog)
+    if (_nextDialog)
+        return;
+    _nextDialog = std::move(dialog);
+    // A sheet opening a sheet (About -> Preferences/Keybinds) must not try to
+    // show the new one over the old: close the old one first and let Update
+    // show the queued sheet once the presenter is idle again.
+    if (_currentDialog && _curState == State::BottomSheetVisible)
     {
-        _nextDialog = std::move(dialog);
+        _newState = State::BottomSheetClosing;
     }
 }
 
