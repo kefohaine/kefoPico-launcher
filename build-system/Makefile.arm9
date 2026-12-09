@@ -16,7 +16,7 @@ ARM_NONE_EABI_PATH	?= $(WONDERFUL_TOOLCHAIN)/toolchain/gcc-arm-none-eabi/bin/
 SOURCEDIRS	:= src/arm9/source src/common
 INCLUDEDIRS	:= src/arm9/source src/common
 GFXDIRS		:= src/arm9/gfx
-BINDIRS		:= src/arm9/data
+BINDIRS		:= src/arm9/fonts
 AUDIODIRS	:=
 
 # Defines passed to all files

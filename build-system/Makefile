@@ -14,7 +14,7 @@ NAME		:= 	LAUNCHER
 
 GAME_TITLE	:= kefoPico
 GAME_AUTHOR	:= kefohaine
-GAME_ICON	:= assets/icon.bmp
+GAME_ICON	:= src/arm9/gfx/romIcon.png
 
 # DLDI and internal SD slot of DSi
 # --------------------------------
