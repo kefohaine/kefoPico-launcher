@@ -17,5 +17,6 @@ mkdir build/Pico_Launcher
 cp -r _pico build/LAUNCHER.nds build/Pico_Launcher/
 (cd build/Pico_Launcher && zip -r ../Pico_Launcher.zip .)
 rm -rf build/Pico_Launcher
+rm -f build/LAUNCHER.nds
 
-echo "Built build/LAUNCHER.nds and build/Pico_Launcher.zip"
+echo "Built build/Pico_Launcher.zip"

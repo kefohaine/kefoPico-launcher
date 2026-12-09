@@ -25,8 +25,8 @@ Building:
 ```
 
 The script builds with BlocksDS v1.16.x in the
-`skylyrac/blocksds:slim-v1.16.0` image and writes `build/LAUNCHER.nds` and
-`build/Pico_Launcher.zip`.
+`skylyrac/blocksds:slim-v1.16.0` image and writes `build/Pico_Launcher.zip`,
+containing `LAUNCHER.nds` and `_pico/`.
 
 ## Library scan
 

@@ -64,8 +64,8 @@ Run the build script:
 
 It uses [BlocksDS](https://blocksds.skylyrac.net/docs/setup/) v1.16.x inside the
 `skylyrac/blocksds:slim-v1.16.0` Docker image, so Docker must be running. It
-writes `build/LAUNCHER.nds` and the ready-to-install
-`build/Pico_Launcher.zip`.
+writes the ready-to-install `build/Pico_Launcher.zip`, which contains
+`LAUNCHER.nds` and `_pico/`.
 
 ## Documentation
 
