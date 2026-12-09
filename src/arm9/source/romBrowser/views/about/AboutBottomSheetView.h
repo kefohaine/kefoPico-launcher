@@ -34,7 +34,7 @@ protected:
 private:
     enum class Page { Main, Keybinds, Saves };
     static constexpr int VISIBLE_ROWS = 3;
-    static constexpr int ITEM_COUNT = 3;
+    static constexpr int ITEM_COUNT = 2;
 
     SharedPtr<AboutViewModel> _viewModel;
     const MaterialColorScheme* _materialColorScheme;

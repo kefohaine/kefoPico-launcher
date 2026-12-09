@@ -86,12 +86,17 @@ void FiltersBottomSheetView::Update()
     _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedFilterEnabled() ? "On" : "Off");
     _items[ITEM_PLAYED]->SetStateText(_viewModel->IsPlayedFilterEnabled() ? "On" : "Off");
 
-    // Favorites and Completed keep their colour in both states. The controller
-    // is blue in every other place; in this sheet it loses its colour when Off.
+    // Colours mean "On"; Off and Mode have no accent colour.
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetActive(true);
+    const Rgb<8, 8, 8>& off = _materialColorScheme->onSurfaceVariant;
+    _items[ITEM_MODE]->SetActiveColor(off);
+    _items[ITEM_FAVORITES]->SetActiveColor(_viewModel->IsFavoritesFilterEnabled()
+        ? kFavoriteRed : off);
+    _items[ITEM_COMPLETED]->SetActiveColor(_viewModel->IsCompletedFilterEnabled()
+        ? kCompletedGreen : off);
     _items[ITEM_PLAYED]->SetActiveColor(_viewModel->IsPlayedFilterEnabled()
-        ? _materialColorScheme->primary : _materialColorScheme->onSurfaceVariant);
+        ? _materialColorScheme->primary : off);
 
     BottomSheetView::Update();
 }

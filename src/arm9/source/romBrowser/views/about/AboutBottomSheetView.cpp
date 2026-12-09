@@ -13,7 +13,6 @@
 #include "kefoPicoIcon.h"
 #include "settingsIcon.h"
 #include "folderIcon.h"
-#include "picturesIcon.h"
 #include "Version.h"
 #include "AboutBottomSheetView.h"
 
@@ -52,7 +51,7 @@ static const struct { const char* button; const char* action; } kCommands[] =
 };
 static const int kCommandCount = sizeof(kCommands) / sizeof(kCommands[0]);
 
-static const char* const kItemNames[3] = { "Keybinds", "Saves", "Screenshots" };
+static const char* const kItemNames[2] = { "Keybinds", "Saves" };
 
 AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
@@ -84,7 +83,6 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
             materialColorScheme->primary, materialColorScheme, fontRepository);
         AddChildTail(_items[i].GetPointer());
     }
-    _items[2]->SetEnabled(false);
 
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
@@ -174,9 +172,9 @@ void AboutBottomSheetView::InitVram(const VramContext& vramContext)
     _kefoIconVramOffset = LoadSprite(*objVramManager, kefoPicoIconTiles, kefoPicoIconTilesLen);
 
     static const unsigned int* const kIcons[ITEM_COUNT] =
-        { settingsIconTiles, folderIconTiles, picturesIconTiles };
+        { settingsIconTiles, folderIconTiles };
     static const u32 kIconLengths[ITEM_COUNT] =
-        { settingsIconTilesLen, folderIconTilesLen, picturesIconTilesLen };
+        { settingsIconTilesLen, folderIconTilesLen };
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetIconVramOffset(LoadSprite(*objVramManager, kIcons[i], kIconLengths[i]));
 }
