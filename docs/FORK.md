@@ -28,7 +28,8 @@ are listed.
 - App bar is Back, Filters, Library, Preferences and Info. Recently played is a
   sort mode; New save lives in Filters; Library lists every game with badges.
 - DS saves live under `/_pico/saves` and are mirrored next to the
-  ROMs. `settings.json` no longer reads or writes `saveLocation`.
+  ROMs. `settings.json` no longer reads or writes `saveLocation`, and saves
+  outside `/_pico/saves` are not imported.
 - `gamedata.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the
   `session*` keys; `exitCombo` is no longer read from settings.
 - The Info sheet names kefoPico and kefohaine.

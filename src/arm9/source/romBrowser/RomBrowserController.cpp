@@ -319,19 +319,7 @@ namespace
 
     void SyncSaves()
     {
-        // Move a saves/ folder from before the move into _pico/saves.
         Directory savesDirectory;
-        if (savesDirectory.Open(kSavesFolder) != FR_OK)
-        {
-            Directory oldSaves;
-            if (oldSaves.Open("/saves") == FR_OK)
-            {
-                oldSaves.Close();
-                EnsureDirectory("/_pico");
-                if (f_rename("/saves", kSavesFolder) != FR_OK)
-                    LOG_ERROR("Couldn't move /saves into %s\n", kSavesFolder);
-            }
-        }
         if (savesDirectory.Open(kSavesFolder) != FR_OK)
         {
             // The folder is gone, so every save it held is gone too: remove
@@ -517,30 +505,20 @@ u16 RomBrowserController::FindSaveSlotsOnCard(const char* romFileName) const
         return result != FR_NO_FILE && result != FR_NO_PATH;
     };
     TCHAR slotPath[256];
-    TCHAR oldSavesPath[256];
     u16 saveSlots = 0;
     for (u32 slot = 1; slot <= IGameDataService::kMaxSaveSlot; slot++)
     {
         char saveFileName[256];
         u32 savesFolderLength = strlen(savesFolder);
-        if (!BuildSaveFileName(romFileName, slot, saveFileName, sizeof(saveFileName)))
-            continue;
-        bool found = false;
-        if (haveSavesFolder && savesFolderLength + 1 + strlen(saveFileName) + 1 <= sizeof(slotPath))
+        if (haveSavesFolder && savesFolderLength + 1 + strlen(saveFileName) + 1 <= sizeof(slotPath) &&
+            BuildSaveFileName(romFileName, slot, saveFileName, sizeof(saveFileName)))
         {
             strcpy(slotPath, savesFolder);
             strcat(slotPath, "/");
             strcat(slotPath, saveFileName);
-            found = isOnCard(slotPath);
+            if (isOnCard(slotPath))
+                saveSlots |= 1 << slot;
         }
-        if (!found && 6 + strlen(saveFileName) + 1 <= sizeof(oldSavesPath))
-        {
-            strcpy(oldSavesPath, "saves/");
-            strcat(oldSavesPath, saveFileName);
-            found = isOnCard(oldSavesPath) || isOnCard(saveFileName);
-        }
-        if (found)
-            saveSlots |= 1 << slot;
     }
     return saveSlots;
 }
@@ -894,7 +872,7 @@ void RomBrowserController::HandleNavigateTrigger()
             // a single bounded worst case for the whole navigation.
             int readBudget = SdFolderFactory::kInitialReadBudget;
             // The saves of each DS game are noted from the matching folder under
-            // /saves, which the probe below would otherwise read for its emptiness.
+            // /_pico/saves, which the probe below would otherwise read for its emptiness.
             SaveSlotIndex saveSlotIndex { *_newSdFolder };
             TCHAR savesFolderPath[256];
             if (BuildSavesFolderPath(savesFolderPath, sizeof(savesFolderPath)) == FR_OK)
@@ -907,20 +885,11 @@ void RomBrowserController::HandleNavigateTrigger()
                     saveSlotIndex.AddSavesFolder(savesFolderPath);
                 }
             }
-            // Old saves are read-only here, but they still have to show up in
-            // the picker so their slot can be copied into /saves on launch.
-            FILINFO oldSavesInfo;
-            if (f_stat("saves", &oldSavesInfo) == FR_OK && (oldSavesInfo.fattrib & AM_DIR))
-                saveSlotIndex.AddSavesFolder("saves");
             FileInfo* const* files = _newSdFolder->GetFiles();
             for (int i = 0; i < _newSdFolder->GetFileCount(); i++)
             {
                 FileInfo* file = files[i];
-                if (file->GetFileType()->GetClassification() != FileTypeClassification::Folder)
-                {
-                    saveSlotIndex.AddSaveFile(file->GetFileName());
-                }
-                else
+                if (file->GetFileType()->GetClassification() == FileTypeClassification::Folder)
                 {
                     // Entries the listing always drops are not worth a single
                     // read: FilterAndSort discards dot-named and hidden ones
@@ -1139,9 +1108,9 @@ void RomBrowserController::SetPicoLoaderParams() const
 
 // Picks the save the loader uses. Every DS save lives under /_pico/saves at the
 // card root, in a folder mirroring the game's folder, with the usual slot name.
-// Existing saves next to a game or in its old per-folder saves/ directory are
-// copied there on first launch. If the folder cannot be used, the launch is
-// turned away rather than letting the loader write somewhere else.
+// Files outside /_pico/saves are mirrors, never sources. If the folder cannot
+// be used, the launch is turned away rather than letting the loader write
+// somewhere else.
 RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
 {
     _launchSavePath[0] = 0;
@@ -1163,7 +1132,7 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
     }
 
     // "<game folder>/<file name>", built the same way UpdateLastUsedFilepath builds the
-    // rom path the loader gets. It is only needed to migrate old saves.
+    // rom path the loader gets. Its folder is where the mirror goes.
     const u32 gamePathLength = sizeof(_navigatePath) / sizeof(_navigatePath[0]);
     auto gamePath = std::make_unique<TCHAR[]>(gamePathLength);
     const char* fileName = _triggerFileInfo.GetFileName();
@@ -1221,54 +1190,6 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
             return LaunchRefusal::SaveFolderUnavailable;
         }
         MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
-        return LaunchRefusal::None;
-    }
-
-    char oldPath[256];
-    // The old per-folder saves/ layout.
-    if (folderLength + 6 + saveNameLength + 1 <= sizeof(oldPath))
-    {
-        memcpy(oldPath, gamePath.get(), folderLength);
-        strcpy(&oldPath[folderLength], "saves/");
-        strcat(oldPath, saveFileName.get());
-        if (f_stat(oldPath, &saveInfo) == FR_OK && !(saveInfo.fattrib & AM_DIR))
-        {
-            FRESULT copyResult = CopyFile(oldPath, _launchSavePath);
-            if (copyResult == FR_EXIST)
-            {
-                MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
-                return LaunchRefusal::None;
-            }
-            if (copyResult != FR_OK)
-            {
-                LOG_ERROR("Couldn't copy %s into /saves (%d)\n", oldPath, copyResult);
-                return LaunchRefusal::SaveFolderUnavailable;
-            }
-            MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
-            return LaunchRefusal::None;
-        }
-    }
-
-    // The old save next to the game.
-    if (folderLength + saveNameLength + 1 <= sizeof(oldPath))
-    {
-        memcpy(oldPath, gamePath.get(), folderLength);
-        strcpy(&oldPath[folderLength], saveFileName.get());
-        if (f_stat(oldPath, &saveInfo) == FR_OK && !(saveInfo.fattrib & AM_DIR))
-        {
-            FRESULT copyResult = CopyFile(oldPath, _launchSavePath);
-            if (copyResult == FR_EXIST)
-            {
-                MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
-                return LaunchRefusal::None;
-            }
-            if (copyResult != FR_OK)
-            {
-                LOG_ERROR("Couldn't copy %s into /saves (%d)\n", oldPath, copyResult);
-                return LaunchRefusal::SaveFolderUnavailable;
-            }
-            MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
-        }
     }
 
     return LaunchRefusal::None;

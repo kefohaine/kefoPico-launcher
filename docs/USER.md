@@ -59,10 +59,9 @@ separate saves.
 
 The copy next to the ROM is a mirror. At startup and before each launch,
 `/_pico/saves` overwrites it. If a save is deleted from `/_pico/saves`, its mirror is
-removed at the next startup. A save found outside `/_pico/saves` is copied in once if
-`/_pico/saves` has no copy; the original is never modified, and `/_pico/saves` wins after
-that. During a game the launcher is not running, so in-game writes reach the
-mirror at the next startup/launch.
+removed at the next startup. Only files in `/_pico/saves` are read; the copies
+outside it are mirrors. During a game the launcher is not running, so in-game
+writes reach the mirror at the next startup/launch.
 
 Pressing A on a DS game with extra saves opens the picker; **New save** uses
 the lowest free slot. The picker opens on the last used slot. If the path is too
