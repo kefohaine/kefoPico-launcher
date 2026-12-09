@@ -30,8 +30,25 @@
 #define BUILD_Y             74
 #define ROWS_Y              94
 #define ROW_SPACING         24
+#define RANGE_X             200
+#define RANGE_WIDTH         40
+#define BUTTON_X            20
+#define BUTTON_WIDTH        72
+#define ACTION_X            96
+#define ACTION_WIDTH        144
 
 static const char* const kItemNames[2] = { "Preferences", "Keybinds" };
+static const struct { const char* button; const char* action; } kCommands[] =
+{
+    { "X",        "favorite. hold: completed" },
+    { "Y",        "cheats for this game" },
+    { "L R",      "previous or next initial" },
+    { "SELECT+A", "random game in this folder" },
+    { "START",    "hold: save a screenshot" },
+    { "B",        "folder up, or close a panel" },
+    { "X",        "in cheats: every cheat off" },
+};
+static const int kCommandCount = sizeof(kCommands) / sizeof(kCommands[0]);
 
 AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
@@ -44,6 +61,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     char version[16];
     FormatLauncherVersion(version, sizeof(version), false);
     mini_snprintf(text, sizeof(text), "kefoPico %s", version);
+    strcpy(_forkNameText, text);
     _forkName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, text, Alignment::Center);
     _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by kefohaine", Alignment::Center);
 
@@ -55,6 +73,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
         mini_snprintf(text, sizeof(text), "build %s", kLauncherBuild);
     else
         text[0] = 0;
+    strcpy(_buildText, text);
     _buildLabel = AddLabel(fontRepository, FontType::Medium7_5, BUILD_WIDTH, 80, text, Alignment::Start);
 
     for (int i = 0; i < ITEM_COUNT; i++)
@@ -65,6 +84,13 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     }
     // The controller icon is blue everywhere outside the Played filter.
     _items[1]->SetActive(true);
+
+    for (int i = 0; i < VISIBLE_ROWS; i++)
+    {
+        _commandButtons[i] = AddLabel(fontRepository, FontType::Medium10, BUTTON_WIDTH, 10, "", Alignment::Start);
+        _commandLabels[i] = AddLabel(fontRepository, FontType::Regular10, ACTION_WIDTH, 40, "", Alignment::Start);
+    }
+    _rangeLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 16, "", Alignment::End);
 }
 
 SharedPtr<Label2DView> AboutBottomSheetView::AddLabel(const IFontRepository* fontRepository,
@@ -76,6 +102,41 @@ SharedPtr<Label2DView> AboutBottomSheetView::AddLabel(const IFontRepository* fon
     label->SetText(text);
     AddChildTail(label.GetPointer());
     return label;
+}
+
+void AboutBottomSheetView::ShowPage(Page page)
+{
+    _page = page;
+    bool main = page == Page::Main;
+    for (int i = 0; i < ITEM_COUNT; i++)
+        _items[i]->SetVisible(main);
+    for (int i = 0; i < VISIBLE_ROWS; i++)
+    {
+        _commandButtons[i]->SetText("");
+        _commandLabels[i]->SetText("");
+    }
+    _rangeLabel->SetText("");
+    if (!main)
+        ShowCommandsFrom(_scroll);
+}
+
+void AboutBottomSheetView::ShowCommandsFrom(int scroll)
+{
+    int maxScroll = kCommandCount > VISIBLE_ROWS ? kCommandCount - VISIBLE_ROWS : 0;
+    if (scroll > maxScroll) scroll = maxScroll;
+    if (scroll < 0) scroll = 0;
+    _scroll = scroll;
+    for (int i = 0; i < VISIBLE_ROWS; i++)
+    {
+        int idx = scroll + i;
+        _commandButtons[i]->SetText(idx < kCommandCount ? kCommands[idx].button : "");
+        _commandLabels[i]->SetText(idx < kCommandCount ? kCommands[idx].action : "");
+    }
+    char text[16];
+    int last = scroll + VISIBLE_ROWS;
+    if (last > kCommandCount) last = kCommandCount;
+    mini_snprintf(text, sizeof(text), "%d-%d of %d", scroll + 1, last, kCommandCount);
+    _rangeLabel->SetText(text);
 }
 
 void AboutBottomSheetView::InitVram(const VramContext& vramContext)
@@ -101,13 +162,25 @@ u32 AboutBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned i
 void AboutBottomSheetView::Update()
 {
     int y = _position.y;
+    bool main = _page == Page::Main;
+    _upstreamName->SetText(main ? "Pico Launcher" : "");
+    _upstreamBy->SetText(main ? "by the LNH team" : "");
+    _forkName->SetText(main ? _forkNameText : "");
+    _forkBy->SetText(main ? "by kefohaine" : "");
+    _buildLabel->SetText(main ? _buildText : "");
     _upstreamName->SetPosition(LEFT_X, y + NAME_Y);
     _upstreamBy->SetPosition(LEFT_X, y + BY_Y);
     _forkName->SetPosition(RIGHT_X, y + NAME_Y);
     _forkBy->SetPosition(RIGHT_X, y + BY_Y);
     _buildLabel->SetPosition(BUILD_X, y + BUILD_Y);
+    _rangeLabel->SetPosition(RANGE_X, y + BUILD_Y);
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetPosition(16, y + ROWS_Y + i * ROW_SPACING);
+    for (int i = 0; i < VISIBLE_ROWS; i++)
+    {
+        _commandButtons[i]->SetPosition(BUTTON_X, y + ROWS_Y + i * ROW_SPACING + 4);
+        _commandLabels[i]->SetPosition(ACTION_X, y + ROWS_Y + i * ROW_SPACING + 4);
+    }
     BottomSheetView::Update();
 }
 
@@ -133,7 +206,7 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
         BottomSheetView::Draw(graphicsContext);
 
         int logoY = _position.y + LOGO_Y;
-        if (graphicsContext.IsVisible(Rectangle(LOGO_X, logoY, LOGO_ART, LOGO_ART)))
+        if (_page == Page::Main && graphicsContext.IsVisible(Rectangle(LOGO_X, logoY, LOGO_ART, LOGO_ART)))
         {
             u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
                 GradientPalette(back, body), logoY, logoY + LOGO_ART);
@@ -141,7 +214,7 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
             OamBuilder::OamWithSize<LOGO_ART, LOGO_ART>(LOGO_X, logoY, _logoVramOffset >> 7)
                 .WithPalette16(paletteRow).WithPriority(graphicsContext.GetPriority()).Build(oams[0]);
         }
-        if (graphicsContext.IsVisible(Rectangle(KEFO_ICON_X, logoY, LOGO_ART, LOGO_ART)))
+        if (_page == Page::Main && graphicsContext.IsVisible(Rectangle(KEFO_ICON_X, logoY, LOGO_ART, LOGO_ART)))
         {
             u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
                 DirectPalette(kefoPicoIconPal), logoY, logoY + LOGO_ART);
@@ -158,7 +231,10 @@ bool AboutBottomSheetView::HandleInput(const InputProvider& inputProvider, Focus
 {
     if (inputProvider.Triggered(InputKey::B))
     {
-        Close();
+        if (_page != Page::Main)
+            ShowPage(Page::Main);
+        else
+            Close();
         return true;
     }
     return false;
@@ -167,6 +243,14 @@ bool AboutBottomSheetView::HandleInput(const InputProvider& inputProvider, Focus
 SharedPtr<View> AboutBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
     FocusMoveDirection direction, View* source)
 {
+    if (_page != Page::Main)
+    {
+        if (direction == FocusMoveDirection::Up)
+            ShowCommandsFrom(_scroll - 1);
+        else if (direction == FocusMoveDirection::Down)
+            ShowCommandsFrom(_scroll + 1);
+        return nullptr;
+    }
     int idx = -1;
     for (int i = 0; i < ITEM_COUNT; i++)
         if (currentFocus.GetPointer() == _items[i].GetPointer()) idx = i;
@@ -183,7 +267,7 @@ void AboutBottomSheetView::Activate(int index)
     if (index == 0)
         _viewModel->ShowPreferences();
     else if (index == 1)
-        _viewModel->ShowKeybinds();
+        ShowPage(Page::Keybinds);
 }
 
 void AboutBottomSheetView::Focus(FocusManager& focusManager)

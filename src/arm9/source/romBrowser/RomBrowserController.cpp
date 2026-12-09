@@ -3,7 +3,6 @@
 #include "picoLoaderBootstrap.h"
 #include "PicoLoaderProcess.h"
 #include "settings/SettingsProcess.h"
-#include "screenshots/ScreenshotsProcess.h"
 #include "FileType/ExtensionFileTypeProvider.h"
 #include "FileType/FileType.h"
 #include "FileType/Nds/NdsRomHeader.h"
@@ -518,7 +517,10 @@ void RomBrowserController::ShowLibrary()
 
 void RomBrowserController::ShowScreenshots()
 {
-    gProcessManager.Goto<ScreenshotsProcess>();
+    // The gallery is a process, not a sheet: let the Library sheet close first
+    // and App starts it once the dialog presenter is idle.
+    _screenshotsRequested = true;
+    HideLibrary();
 }
 
 void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const

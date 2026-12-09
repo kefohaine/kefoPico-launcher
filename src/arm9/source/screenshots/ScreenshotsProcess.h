@@ -9,6 +9,7 @@
 #include "gui/DescendingStackVramManager.h"
 #include "gui/OamManager.h"
 #include "gui/Rgb6Palette.h"
+#include "gui/SimplePaletteManager.h"
 #include "gui/VramContext.h"
 #include "gui/input/InputRepeater.h"
 #include "gui/input/PadInputSource.h"

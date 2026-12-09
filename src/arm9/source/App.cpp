@@ -29,6 +29,7 @@
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/about/KeybindsBottomSheetView.h"
+#include "screenshots/ScreenshotsProcess.h"
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
@@ -738,6 +739,12 @@ void App::Update()
         _bottomBackground->Update();
 
     _dialogPresenter.Update();
+    if (_romBrowserController.HasScreenshotsRequest() &&
+        !_dialogPresenter.IsBottomSheetVisible() && !_dialogPresenter.IsSwitchingDialog())
+    {
+        _romBrowserController.ConsumeScreenshotsRequest();
+        gProcessManager.Goto<ScreenshotsProcess>();
+    }
 
     _romBrowserBottomScreenView->Update();
     if (isRomBrowserVisible)
