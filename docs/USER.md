@@ -52,21 +52,18 @@ gold star marks the most-launched game. Launches record a count and date unless
 
 ## Saves
 
-All DS saves live under `/_pico/custom/saves`, mirroring the game folder:
-`/Games/nds/Some Game.nds` → `/_pico/custom/saves/Games/nds/Some Game.sav`, with `.sav1` to
-`.sav9` for extra slots. Games with the same name in different folders keep
-separate saves.
+DS saves stay next to their ROM: `Some Game.sav`, with `.sav1` to `.sav9` for
+extra slots. `/_pico/saves` mirrors the same relative path, e.g.
+`/Games/nds/Some Game.sav` → `/_pico/saves/Games/nds/Some Game.sav`.
 
-The copy next to the ROM is a mirror. At startup and before each launch,
-`/_pico/custom/saves` overwrites it. If a save is deleted from `/_pico/custom/saves`, its mirror is
-removed at the next startup. Only files in `/_pico/custom/saves` are read; the copies
-outside it are mirrors. During a game the launcher is not running, so in-game
-writes reach the mirror at the next startup/launch.
+At startup the launcher syncs each mirrored save, and before a launch it syncs
+the selected one. The newer copy wins; on a tie `/_pico/saves` wins. The game
+always starts from the next-to-ROM file, so saves written during play reach
+`/_pico/saves` at the next startup/launch.
 
 Pressing A on a DS game with extra saves opens the picker; **New save** uses
-the lowest free slot. The picker opens on the last used slot. If the path is too
-long or `/_pico/custom/saves` cannot be used, the launch is refused (`Name too long for Save
-N`, `Folder path too long`, `Couldn't use saves`).
+the lowest free slot. The picker opens on the last used slot. A save path that
+is too long is refused (`Name too long for Save N`, `Folder path too long`).
 
 ## Random, screenshots, music, DSi-only
 
@@ -89,10 +86,10 @@ N`, `Folder path too long`, `Couldn't use saves`).
 
 Files opened through `fileAssociations` count as games for marks and the
 library. If stock Pico Launcher rewrites `settings.json`, these keys return to
-their defaults; `gamedata.json` is kept.
+their defaults; `stats.json` is kept.
 
 ## Data
 
 kefoPico-only files live under `/_pico/custom/`: favorites, completed marks,
-launch records and save-slot metadata in `gamedata.json`, plus `saves/` and
-`screenshots/`. See the [technical reference](TECH.md#game-data).
+launch records and save-slot metadata in `stats.json`, plus `screenshots/`.
+The save manager is `/_pico/saves/`. See the [technical reference](TECH.md#game-data).
