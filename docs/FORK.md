@@ -26,10 +26,11 @@ are listed.
 ## Changed
 
 - App bar is Back, Filters, Library, Preferences and Info. Recently played is a
-  sort mode; New save lives in Filters; Library lists every game with badges.
+  sort mode; Library lists every game with badges. Filters are Mode
+  Include/Exclude plus On/Off tag toggles.
 - Games start from next-to-ROM saves; `/_pico/saves` mirrors them and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.
-- `gamedata.json` is now `stats.json`.
-- `stats.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the
+- `gamedata.json` is now `tags.json`.
+- `tags.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the
   `session*` keys; `exitCombo` is no longer read from settings.
 - The Info sheet names kefoPico and kefohaine.

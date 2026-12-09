@@ -476,17 +476,18 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleCompleted(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    if (_completedFilter != CompletedFilter::All)
+    if (_completedFilter)
     {
         // with Only a game unmarked as completed drops out of the view, with Hidden a marked one
         _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
     }
 }
 
-void RomBrowserController::SetFilters(bool favoritesOnly, CompletedFilter completedFilter,
-    PlayedFilter playedFilter)
+void RomBrowserController::SetFilters(FilterMode filterMode, bool favoritesFilter,
+    bool completedFilter, bool playedFilter)
 {
-    _favoritesFilter = favoritesOnly;
+    _filterMode = filterMode;
+    _favoritesFilter = favoritesFilter;
     _completedFilter = completedFilter;
     _playedFilter = playedFilter;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);

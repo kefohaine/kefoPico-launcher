@@ -34,28 +34,26 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
         {
             continue;
         }
-        if (filterSortParams.favoritesOnly && filterSortParams.gameDataService &&
+        bool anyFilter = filterSortParams.favoritesFilter || filterSortParams.completedFilter ||
+            filterSortParams.playedFilter;
+        if (anyFilter && filterSortParams.gameDataService &&
             classification != FileTypeClassification::Folder)
         {
             const auto* entry = filterSortParams.gameDataService->GetEntry(file->GetFileName());
-            if (!entry || !entry->favorite)
-                continue;
-        }
-        if (filterSortParams.completedFilter != CompletedFilter::All && filterSortParams.gameDataService &&
-            classification != FileTypeClassification::Folder)
-        {
-            const auto* entry = filterSortParams.gameDataService->GetEntry(file->GetFileName());
+            bool favorite = entry && entry->favorite;
             bool completed = entry && entry->completed;
-            if (completed != (filterSortParams.completedFilter == CompletedFilter::Only))
-                continue;
-        }
-        if (filterSortParams.playedFilter != PlayedFilter::All && filterSortParams.gameDataService &&
-            classification != FileTypeClassification::Folder)
-        {
-            const auto* entry = filterSortParams.gameDataService->GetEntry(file->GetFileName());
             bool played = entry && entry->launchCount > 0;
-            if (played != (filterSortParams.playedFilter == PlayedFilter::Only))
+            bool include = filterSortParams.filterMode == FilterMode::Include;
+            auto matches = [include] (bool tag)
+            {
+                return include ? tag : !tag;
+            };
+            if ((filterSortParams.favoritesFilter && !matches(favorite)) ||
+                (filterSortParams.completedFilter && !matches(completed)) ||
+                (filterSortParams.playedFilter && !matches(played)))
+            {
                 continue;
+            }
         }
         if (filterSortParams.hideEmptyFolders &&
             classification == FileTypeClassification::Folder && file->IsEmptyFolder())

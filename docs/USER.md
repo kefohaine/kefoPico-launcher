@@ -20,9 +20,10 @@ opens the display and sort settings, now inside Preferences.
 
 ## Filters
 
-The **Filters** sheet has Favorites (All/Only), Completed and Played (All,
-Hidden, Only), plus **New save** for a DS game. Filters combine, apply per
-folder, and take effect when the sheet closes.
+The **Filters** sheet has **Mode** (Include/Exclude) and On/Off toggles for
+Favorites, Completed and Played. Include keeps games with every tag that is On;
+Exclude drops games with any tag that is On; Off tags are ignored. Filters
+combine, apply per folder, and take effect when the sheet closes.
 
 ## Library
 
@@ -42,9 +43,8 @@ In addition to the stock layout and sort choices:
 - **Light** (DS Lite/DSi): four or five levels, read live at startup, never
   stored.
 - **Recently played** sorting, newest first, unplayed last.
-- **Hide empty folders**, including folders containing only empty folders.
 
-## Favorites, tracking and stats
+## Favorites, tracking and tags
 
 Marks belong to the ROM file name: moving keeps them, renaming starts over. A
 gold star marks the most-launched game. Launches record a count and date unless
@@ -81,15 +81,15 @@ is too long is refused (`Name too long for Save N`, `Folder path too long`).
 | Key | Meaning |
 |---|---|
 | `romBrowserSortMode` | Also accepts `RecentlyPlayed`. |
-| `romBrowserHideEmptyFolders` | Hide folders with nothing playable. |
+| `romBrowserHideEmptyFolders` | Empty folders are hidden by default. |
 | `launchTracking` | `false` stops launch counts and dates. |
 
 Files opened through `fileAssociations` count as games for marks and the
 library. If stock Pico Launcher rewrites `settings.json`, these keys return to
-their defaults; `stats.json` is kept.
+their defaults; `tags.json` is kept.
 
 ## Data
 
 kefoPico-only files live under `/_pico/custom/`: favorites, completed marks,
-launch records and save-slot metadata in `stats.json`, plus `screenshots/`.
+launch records and save-slot metadata in `tags.json`, plus `screenshots/`.
 The save manager is `/_pico/saves/`. See the [technical reference](TECH.md#game-data).

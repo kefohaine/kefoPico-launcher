@@ -1,5 +1,6 @@
 #pragma once
 #include "core/SharedPtr.h"
+#include "gui/Alignment.h"
 #include "romBrowser/views/BottomSheetView.h"
 #include "gui/views/Label2DView.h"
 #include "romBrowser/views/MenuItemView.h"
@@ -9,11 +10,8 @@ class MaterialColorScheme;
 class IFontRepository;
 class IVramManager;
 
-/// @brief The filters sheet behind the app bar's funnel button.
-///
-/// Favorites, completed and played in one list, each with its state at the end;
-/// the filters are applied when the sheet closes. New save lives here too, as a
-/// launch row for a DS game.
+/// @brief The filters sheet behind the app bar's funnel button: Mode
+///        (Include/Exclude) plus On/Off favorite, completed and played tags.
 class FiltersBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(FiltersBottomSheetView)
@@ -35,10 +33,10 @@ protected:
 private:
     enum Item
     {
-        ITEM_FAVORITES = 0,
+        ITEM_MODE = 0,
+        ITEM_FAVORITES,
         ITEM_COMPLETED,
         ITEM_PLAYED,
-        ITEM_NEW_SAVE,
         ITEM_COUNT
     };
 
@@ -46,12 +44,9 @@ private:
     const MaterialColorScheme* _materialColorScheme;
     SharedPtr<Label2DView> _titleLabel;
     SharedPtr<MenuItemView> _items[ITEM_COUNT];
-    bool _isDsGame = false;
 
     FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
 
     u32 LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const;
-    bool IsShown(int index) const;
-    int FindEntry(int row) const;
 };

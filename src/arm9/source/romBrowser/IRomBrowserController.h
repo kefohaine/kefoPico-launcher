@@ -1,8 +1,7 @@
 #pragma once
 #include "core/SharedPtr.h"
 #include "services/settings/AppSettings.h"
-#include "CompletedFilter.h"
-#include "PlayedFilter.h"
+#include "FilterMode.h"
 
 class SdFolder;
 class RomBrowserStateMachine;
@@ -45,11 +44,12 @@ public:
     virtual void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
     /// @brief Sets the filters and rebuilds the browser's list, which from the
     ///        filters sheet closes it too.
-    virtual void SetFilters(bool favoritesOnly, CompletedFilter completedFilter,
-        PlayedFilter playedFilter) = 0;
+    virtual void SetFilters(FilterMode filterMode, bool favoritesFilter,
+        bool completedFilter, bool playedFilter) = 0;
+    virtual FilterMode GetFilterMode() const = 0;
     virtual bool IsFavoritesFilterEnabled() const = 0;
-    virtual CompletedFilter GetCompletedFilter() const = 0;
-    virtual PlayedFilter GetPlayedFilter() const = 0;
+    virtual bool IsCompletedFilterEnabled() const = 0;
+    virtual bool IsPlayedFilterEnabled() const = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;

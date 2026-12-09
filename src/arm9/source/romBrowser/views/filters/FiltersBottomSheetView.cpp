@@ -1,5 +1,4 @@
 #include "common.h"
-#include "core/mini-printf.h"
 #include "gui/GraphicsContext.h"
 #include "gui/VramContext.h"
 #include "gui/input/InputProvider.h"
@@ -7,52 +6,26 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "cheatSelector.h"
+#include "filtersIcon.h"
 #include "heartIcon.h"
 #include "checkIcon.h"
-#include "recentIcon.h"
-#include "plusIcon.h"
+#include "controllerIcon.h"
 #include "../MarkerColors.h"
 #include "FiltersBottomSheetView.h"
 
 #define TITLE_X             20
 #define TITLE_Y             16
 
-// One column over the 224 px the sheets use. Rows sit 24 apart so the 24 px
-// items touch, four of them ending at screen y 168.
 #define ITEMS_X             16
 #define ITEM_WIDTH          224
 #define ROWS_Y              40
 #define ROW_SPACING         24
 
-namespace
-{
-    struct FilterEntry
-    {
-        const char* name;
-        int row;
-    };
-}
-
 // In the order of FiltersBottomSheetView::Item.
-static constexpr FilterEntry kEntries[] =
+static const char* const kEntryNames[] =
 {
-    { "Favorites", 0 },
-    { "Completed", 1 },
-    { "Played", 2 },
-    { "New save", 3 }
+    "Mode", "Favorites", "Completed", "Played"
 };
-
-static const char* GetCompletedFilterName(CompletedFilter filter)
-{
-    return filter == CompletedFilter::Hidden ? "Hidden"
-        : filter == CompletedFilter::Only ? "Only" : "All";
-}
-
-static const char* GetPlayedFilterName(PlayedFilter filter)
-{
-    return filter == PlayedFilter::Hidden ? "Hidden"
-        : filter == PlayedFilter::Only ? "Only" : "All";
-}
 
 FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
@@ -63,39 +36,15 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
     _titleLabel->SetText("Filters");
     AddChildTail(_titleLabel.GetPointer());
 
-    static_assert(std::size(kEntries) == ITEM_COUNT, "one entry per item");
-    _isDsGame = _viewModel->IsDsGame();
-    u32 newSaveSlot = _viewModel->GetNewSaveSlot();
-    char newSaveText[8];
-    mini_snprintf(newSaveText, sizeof(newSaveText), "Save %u", newSaveSlot);
-
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        const char* stateText = nullptr;
-        auto layout = MenuItemView::Layout::Menu;
-        if (i == ITEM_FAVORITES)
-            stateText = "All";
-        else if (i == ITEM_COMPLETED)
-        {
-            stateText = "All";
-            layout = MenuItemView::Layout::MenuShortState;
-        }
-        else if (i == ITEM_PLAYED)
-        {
-            stateText = "All";
-            layout = MenuItemView::Layout::MenuShortState;
-        }
-        else if (i == ITEM_NEW_SAVE && newSaveSlot != 0)
-            stateText = newSaveText;
-
-        const Rgb<8, 8, 8>& activeColor = i == ITEM_FAVORITES ? kFavoriteRed
+        auto layout = i == ITEM_MODE ? MenuItemView::Layout::Menu : MenuItemView::Layout::MenuShortState;
+        const Rgb<8, 8, 8>& color = i == ITEM_FAVORITES ? kFavoriteRed
             : i == ITEM_COMPLETED ? kCompletedGreen : materialColorScheme->primary;
-        _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kEntries[i].name,
-            stateText, activeColor, materialColorScheme, fontRepository, layout);
-        if (IsShown(i))
-            AddChildTail(_items[i].GetPointer());
+        _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kEntryNames[i],
+            "", color, materialColorScheme, fontRepository, layout);
+        AddChildTail(_items[i].GetPointer());
     }
-    _items[ITEM_NEW_SAVE]->SetEnabled(newSaveSlot != 0);
 }
 
 void FiltersBottomSheetView::InitVram(const VramContext& vramContext)
@@ -106,14 +55,12 @@ void FiltersBottomSheetView::InitVram(const VramContext& vramContext)
     if (!objVramManager)
         return;
     static const unsigned int* const kTiles[ITEM_COUNT] =
-        { heartIconTiles, checkIconTiles, recentIconTiles, plusIconTiles };
+        { filtersIconTiles, heartIconTiles, checkIconTiles, controllerIconTiles };
     static const u32 kTilesLength[ITEM_COUNT] =
-        { heartIconTilesLen, checkIconTilesLen, recentIconTilesLen, plusIconTilesLen };
+        { filtersIconTilesLen, heartIconTilesLen, checkIconTilesLen, controllerIconTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        if (!IsShown(i))
-            continue;
         _items[i]->SetIconVramOffset(LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]));
         _items[i]->SetSelectorVramOffset(selectorVramOffset);
     }
@@ -126,39 +73,23 @@ u32 FiltersBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned
     return vramOffset;
 }
 
-bool FiltersBottomSheetView::IsShown(int index) const
-{
-    return index != ITEM_NEW_SAVE || _isDsGame;
-}
-
-int FiltersBottomSheetView::FindEntry(int row) const
-{
-    for (int i = 0; i < ITEM_COUNT; i++)
-    {
-        if (IsShown(i) && kEntries[i].row == row)
-            return i;
-    }
-    return -1;
-}
-
 void FiltersBottomSheetView::Update()
 {
     int y = _position.y;
     _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
     for (int i = 0; i < ITEM_COUNT; i++)
-    {
-        if (!IsShown(i))
-            continue;
-        _items[i]->SetPosition(ITEMS_X, y + ROWS_Y + kEntries[i].row * ROW_SPACING);
-    }
+        _items[i]->SetPosition(ITEMS_X, y + ROWS_Y + i * ROW_SPACING);
 
-    _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesFilterEnabled() ? "Only" : "All");
-    _items[ITEM_FAVORITES]->SetActive(_viewModel->IsFavoritesFilterEnabled());
-    _items[ITEM_COMPLETED]->SetStateText(GetCompletedFilterName(_viewModel->GetCompletedFilter()));
-    _items[ITEM_COMPLETED]->SetActive(_viewModel->GetCompletedFilter() != CompletedFilter::All);
-    _items[ITEM_PLAYED]->SetStateText(GetPlayedFilterName(_viewModel->GetPlayedFilter()));
-    _items[ITEM_PLAYED]->SetActive(_viewModel->GetPlayedFilter() != PlayedFilter::All);
-    _items[ITEM_NEW_SAVE]->SetEnabled(_viewModel->GetNewSaveSlot() != 0);
+    _items[ITEM_MODE]->SetStateText(
+        _viewModel->GetFilterMode() == FilterMode::Include ? "Include" : "Exclude");
+    _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesFilterEnabled() ? "On" : "Off");
+    _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedFilterEnabled() ? "On" : "Off");
+    _items[ITEM_PLAYED]->SetStateText(_viewModel->IsPlayedFilterEnabled() ? "On" : "Off");
+
+    // The tags keep their colour whether On or Off; the state text says which.
+    for (int i = 0; i < ITEM_COUNT; i++)
+        _items[i]->SetActive(true);
+
     BottomSheetView::Update();
 }
 
@@ -191,46 +122,41 @@ SharedPtr<View> FiltersBottomSheetView::MoveFocus(const SharedPtr<View>& current
     int idx = -1;
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        if (IsShown(i) && currentFocus.GetPointer() == _items[i].GetPointer())
+        if (currentFocus.GetPointer() == _items[i].GetPointer())
             idx = i;
     }
     if (idx < 0)
         return nullptr;
 
-    int row = kEntries[idx].row;
-    int target;
-    if (direction == FocusMoveDirection::Down)
-        target = FindEntry(row + 1);
-    else if (direction == FocusMoveDirection::Up)
-        target = FindEntry(row - 1);
-    else
-        return nullptr;
-    return target >= 0 ? _items[target] : nullptr;
+    if (direction == FocusMoveDirection::Down && idx + 1 < ITEM_COUNT)
+        return _items[idx + 1];
+    if (direction == FocusMoveDirection::Up && idx > 0)
+        return _items[idx - 1];
+    return nullptr;
 }
 
 void FiltersBottomSheetView::Activate(int index)
 {
     switch (index)
     {
+        case ITEM_MODE:
+            _viewModel->ToggleFilterMode();
+            break;
         case ITEM_FAVORITES:
             _viewModel->ToggleFavoritesFilter();
             break;
         case ITEM_COMPLETED:
-            _viewModel->PickNextCompletedFilter();
+            _viewModel->ToggleCompletedFilter();
             break;
         case ITEM_PLAYED:
-            _viewModel->PickNextPlayedFilter();
-            break;
-        case ITEM_NEW_SAVE:
-            // faded and inert without a free save: the view model checks
-            _viewModel->StartNewSave();
+            _viewModel->TogglePlayedFilter();
             break;
     }
 }
 
 void FiltersBottomSheetView::Focus(FocusManager& focusManager)
 {
-    focusManager.Focus(_items[ITEM_FAVORITES]);
+    focusManager.Focus(_items[ITEM_MODE]);
 }
 
 void FiltersBottomSheetView::Close()

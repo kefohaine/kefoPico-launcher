@@ -16,7 +16,7 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `src/arm9/fonts` — bitmap fonts compiled into the launcher.
 - `_pico/` — the stock SD-card folder for themes, settings and loader files;
   kefoPico does not bundle it.
-- `_pico/custom/` — kefoPico-only data: `stats.json` and `screenshots/`.
+- `_pico/custom/` — kefoPico-only data: `tags.json` and `screenshots/`.
 - `_pico/saves/` — the user-facing mirror of next-to-ROM saves.
 - `tools/` — desktop helper scripts.
 - `builder/` — the Makefiles and newlib license, invoked by `build.sh`.
@@ -46,7 +46,7 @@ which is the launcher itself. The scan keeps a plain
 buffer rather than `std::vector`/`std::shared_ptr`: those pull in libstdc++'s
 exception-pool initializer, which allocates before `heap_init()` and turns the
 boot into a white screen. Rows and the four counts are shown once the scan
-completes; badges come from each entry in `stats.json`.
+completes; badges come from each entry in `tags.json`.
 
 ## Save files
 
@@ -63,7 +63,7 @@ manager at the next startup/launch.
 
 ## Game data
 
-kefoPico stores per-game data in `/_pico/custom/stats.json`. Regular users never need
+kefoPico stores per-game data in `/_pico/custom/tags.json`. Regular users never need
 to edit it; deleting it resets all favorites and library counts.
 
 ### Example
@@ -144,8 +144,8 @@ skipped. Years in `lastPlayed` are written as `20YY`.
   serializes only the keys above. Do not store tool-specific data here.
 - The file is pretty-printed and replaced in full on every save; entry order is
   not meaningful.
-- **Saves are atomic.** The launcher writes `/_pico/custom/stats.tmp` and renames it over
-  `stats.json` once complete. On the next boot a leftover `.tmp` is
+- **Saves are atomic.** The launcher writes `/_pico/custom/tags.tmp` and renames it over
+  `tags.json` once complete. On the next boot a leftover `.tmp` is
   deleted when the live file exists, and promoted to the live file when it does
   not. Do not delete it blindly.
 - **If the file cannot be parsed, the launcher refuses to save for that session**

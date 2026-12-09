@@ -106,7 +106,8 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
     if (_stateLabel)
     {
         _stateLabel->SetBackgroundColor(back);
-        _stateLabel->SetForegroundColor(_enabled ? _materialColorScheme->onSurfaceVariant
+        _stateLabel->SetForegroundColor(_enabled
+            ? (_active ? _activeColor : _materialColorScheme->onSurfaceVariant)
             : _materialColorScheme->outline);
     }
     ViewContainer::Draw(graphicsContext);

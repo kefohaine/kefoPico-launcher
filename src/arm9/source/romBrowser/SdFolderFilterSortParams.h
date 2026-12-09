@@ -1,8 +1,7 @@
 #pragma once
 #include "SdFolderSortType.h"
 #include "SdFolderSortDirection.h"
-#include "CompletedFilter.h"
-#include "PlayedFilter.h"
+#include "FilterMode.h"
 
 class IGameDataService;
 
@@ -12,19 +11,17 @@ public:
     SdFolderSortType sortType = SdFolderSortType::Name;
     SdFolderSortDirection sortDirection = SdFolderSortDirection::Ascending;
     bool includeHiddenFiles = false;
-    /// @brief When true only folders and favorite games are kept.
-    ///        Requires gameDataService.
-    bool favoritesOnly = false;
-    /// @brief Hidden drops completed games, Only keeps folders and completed games.
-    ///        Requires gameDataService.
-    CompletedFilter completedFilter = CompletedFilter::All;
-    /// @brief Hidden drops games that were launched, Only keeps folders and
-    ///        played games. Requires gameDataService.
-    PlayedFilter playedFilter = PlayedFilter::All;
+    /// @brief Include keeps games with every enabled tag; Exclude drops games
+    ///        with any enabled tag. Requires gameDataService.
+    FilterMode filterMode = FilterMode::Include;
+    /// @brief Enabled favorite/completed/played filters.
+    bool favoritesFilter = false;
+    bool completedFilter = false;
+    bool playedFilter = false;
     /// @brief When true, folders with no visible content are dropped. Relies
     ///        on FileInfo::IsEmptyFolder() already being populated (see
     ///        SdFolderFactory::HasVisibleContent) - this flag itself does no SD
-    ///        access. That answer ignores favoritesOnly/completedFilter on
+    ///        access. That answer ignores enabled filters on
     ///        purpose, so it stays valid when a filter is toggled without
     ///        reloading the folder.
     bool hideEmptyFolders = false;
