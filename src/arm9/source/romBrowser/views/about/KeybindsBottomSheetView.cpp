@@ -16,8 +16,8 @@
 #define BUTTON_WIDTH        72
 #define ACTION_X            96
 #define ACTION_WIDTH        144
-#define RANGE_X             200
-#define RANGE_WIDTH         40
+#define RANGE_X             120
+#define RANGE_WIDTH         120
 
 static const struct { const char* button; const char* action; } kCommands[] =
 {
@@ -39,10 +39,10 @@ KeybindsBottomSheetView::KeybindsBottomSheetView(IRomBrowserController* controll
     _titleLabel = AddLabel(fontRepository, FontType::Medium11, 128, 25, "Keybinds", Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
-        _buttons[i] = AddLabel(fontRepository, FontType::Medium10, BUTTON_WIDTH, 10, "", Alignment::Start);
+        _buttons[i] = AddLabel(fontRepository, FontType::Regular10, BUTTON_WIDTH, 10, "", Alignment::Start);
         _actions[i] = AddLabel(fontRepository, FontType::Regular10, ACTION_WIDTH, 40, "", Alignment::Start);
     }
-    _rangeLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 16, "", Alignment::End);
+    _rangeLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 32, "", Alignment::End);
     ShowFrom(0);
 }
 
@@ -69,10 +69,10 @@ void KeybindsBottomSheetView::ShowFrom(int scroll)
         _buttons[i]->SetText(idx < kCommandCount ? kCommands[idx].button : "");
         _actions[i]->SetText(idx < kCommandCount ? kCommands[idx].action : "");
     }
-    char text[16];
+    char text[32];
     int last = scroll + VISIBLE_ROWS;
     if (last > kCommandCount) last = kCommandCount;
-    mini_snprintf(text, sizeof(text), "%d-%d of %d", scroll + 1, last, kCommandCount);
+    mini_snprintf(text, sizeof(text), "showing %d-%d of %d items", scroll + 1, last, kCommandCount);
     _rangeLabel->SetText(text);
 }
 

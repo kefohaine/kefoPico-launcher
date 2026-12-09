@@ -10,7 +10,7 @@ const char kLauncherRepo[] = LAUNCHER_REPO;
 void FormatLauncherVersion(char* dst, unsigned int size, bool withBuild)
 {
     if (withBuild && kLauncherBuild[0] != 0)
-        mini_snprintf(dst, size, "v%s (%s)", kLauncherVersion, kLauncherBuild);
+        mini_snprintf(dst, size, "%s (%s)", kLauncherVersion, kLauncherBuild);
     else
-        mini_snprintf(dst, size, "v%s", kLauncherVersion);
+        mini_snprintf(dst, size, "%s", kLauncherVersion);
 }

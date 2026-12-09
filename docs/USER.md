@@ -7,7 +7,7 @@ Only what it adds or changes is listed here; everything else works as in the
 ## App bar and controls
 
 The app bar is **Back · Filter · Library · About**. Preferences and Keybinds are
-opened from About.
+opened from About, each in its own sheet.
 
 | Input | Action |
 |---|---|
@@ -42,8 +42,9 @@ actions:
 
 ## About
 
-**About** shows credits and the build, then opens **Preferences** and the
-**Keybinds** page. Keybinds is the controls table, scrolled with up/down.
+**About** shows credits and the build, then opens **Preferences** and
+**Keybinds** in separate sheets. Keybinds is the controls table, scrolled with
+up/down; its title row says how many items are showing.
 
 ## Preferences
 

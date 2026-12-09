@@ -12,6 +12,7 @@ class IFontRepository;
 class IVramManager;
 
 /// @brief The About sheet: credits/build on top, then Preferences and Keybinds.
+///        Keybinds opens its own sheet.
 class AboutBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(AboutBottomSheetView)
@@ -32,8 +33,6 @@ protected:
 
 private:
     static constexpr int ITEM_COUNT = 2;
-    static constexpr int VISIBLE_ROWS = 3;
-    enum class Page { Main, Keybinds };
 
     SharedPtr<AboutViewModel> _viewModel;
     const MaterialColorScheme* _materialColorScheme;
@@ -45,12 +44,8 @@ private:
     SharedPtr<Label2DView> _commitLabel;
     char _forkNameText[32] = {};
     char _buildText[96] = {};
+    char _commitText[16] = {};
     SharedPtr<MenuItemView> _items[ITEM_COUNT];
-    SharedPtr<Label2DView> _commandButtons[VISIBLE_ROWS];
-    SharedPtr<Label2DView> _commandLabels[VISIBLE_ROWS];
-    SharedPtr<Label2DView> _rangeLabel;
-    Page _page = Page::Main;
-    int _scroll = 0;
     u32 _logoVramOffset = 0;
     u32 _kefoIconVramOffset = 0;
 
@@ -60,6 +55,4 @@ private:
     SharedPtr<Label2DView> AddLabel(const IFontRepository* fontRepository, FontType fontType,
         u32 width, u32 maxChars, const char* text, Alignment alignment);
     u32 LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const;
-    void ShowPage(Page page);
-    void ShowCommandsFrom(int scroll);
 };

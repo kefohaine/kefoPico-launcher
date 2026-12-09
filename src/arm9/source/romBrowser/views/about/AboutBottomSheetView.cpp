@@ -27,29 +27,14 @@
 #define NAME_Y              46
 #define BY_Y                58
 #define BUILD_X             16
-#define BUILD_WIDTH         180
+#define BUILD_WIDTH         168
 #define BUILD_Y             74
+#define COMMIT_X            184
+#define COMMIT_WIDTH        56
 #define ROWS_Y              94
 #define ROW_SPACING         24
-#define RANGE_X             200
-#define RANGE_WIDTH         40
-#define BUTTON_X            20
-#define BUTTON_WIDTH        72
-#define ACTION_X            96
-#define ACTION_WIDTH        144
 
 static const char* const kItemNames[2] = { "Preferences", "Keybinds" };
-static const struct { const char* button; const char* action; } kCommands[] =
-{
-    { "X",        "favorite. hold: completed" },
-    { "Y",        "cheats for this game" },
-    { "L R",      "previous or next initial" },
-    { "SELECT+A", "random game in this folder" },
-    { "START",    "hold: save a screenshot" },
-    { "B",        "folder up, or close a panel" },
-    { "X",        "in cheats: every cheat off" },
-};
-static const int kCommandCount = sizeof(kCommands) / sizeof(kCommands[0]);
 
 AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
@@ -72,8 +57,11 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
         text[0] = 0;
     strcpy(_buildText, text);
     _buildLabel = AddLabel(fontRepository, FontType::Medium7_5, BUILD_WIDTH, 80, text, Alignment::Start);
-    _commitLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 16,
-        kLauncherBuild, Alignment::End);
+
+    if (kLauncherBuild[0] != 0)
+        mini_snprintf(_commitText, sizeof(_commitText), "(%s)", kLauncherBuild);
+    _commitLabel = AddLabel(fontRepository, FontType::Medium7_5, COMMIT_WIDTH, 16,
+        _commitText, Alignment::End);
 
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -81,13 +69,6 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
             materialColorScheme->primary, materialColorScheme, fontRepository);
         AddChildTail(_items[i].GetPointer());
     }
-
-    for (int i = 0; i < VISIBLE_ROWS; i++)
-    {
-        _commandButtons[i] = AddLabel(fontRepository, FontType::Regular10, BUTTON_WIDTH, 10, "", Alignment::Start);
-        _commandLabels[i] = AddLabel(fontRepository, FontType::Regular10, ACTION_WIDTH, 40, "", Alignment::Start);
-    }
-    _rangeLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 16, "", Alignment::End);
 }
 
 SharedPtr<Label2DView> AboutBottomSheetView::AddLabel(const IFontRepository* fontRepository,
@@ -99,41 +80,6 @@ SharedPtr<Label2DView> AboutBottomSheetView::AddLabel(const IFontRepository* fon
     label->SetText(text);
     AddChildTail(label.GetPointer());
     return label;
-}
-
-void AboutBottomSheetView::ShowPage(Page page)
-{
-    _page = page;
-    bool main = page == Page::Main;
-    for (int i = 0; i < ITEM_COUNT; i++)
-        _items[i]->SetVisible(main);
-    for (int i = 0; i < VISIBLE_ROWS; i++)
-    {
-        _commandButtons[i]->SetText("");
-        _commandLabels[i]->SetText("");
-    }
-    _rangeLabel->SetText("");
-    if (!main)
-        ShowCommandsFrom(_scroll);
-}
-
-void AboutBottomSheetView::ShowCommandsFrom(int scroll)
-{
-    int maxScroll = kCommandCount > VISIBLE_ROWS ? kCommandCount - VISIBLE_ROWS : 0;
-    if (scroll > maxScroll) scroll = maxScroll;
-    if (scroll < 0) scroll = 0;
-    _scroll = scroll;
-    for (int i = 0; i < VISIBLE_ROWS; i++)
-    {
-        int idx = scroll + i;
-        _commandButtons[i]->SetText(idx < kCommandCount ? kCommands[idx].button : "");
-        _commandLabels[i]->SetText(idx < kCommandCount ? kCommands[idx].action : "");
-    }
-    char text[16];
-    int last = scroll + VISIBLE_ROWS;
-    if (last > kCommandCount) last = kCommandCount;
-    mini_snprintf(text, sizeof(text), "%d-%d of %d", scroll + 1, last, kCommandCount);
-    _rangeLabel->SetText(text);
 }
 
 void AboutBottomSheetView::InitVram(const VramContext& vramContext)
@@ -167,23 +113,15 @@ void AboutBottomSheetView::Update()
     _forkName->SetText(_forkNameText);
     _forkBy->SetText("by kefohaine");
     _buildLabel->SetText(_buildText);
-    _commitLabel->SetText(kLauncherBuild);
+    _commitLabel->SetText(_commitText);
     _upstreamName->SetPosition(LEFT_X, y + NAME_Y);
     _upstreamBy->SetPosition(LEFT_X, y + BY_Y);
     _forkName->SetPosition(RIGHT_X, y + NAME_Y);
     _forkBy->SetPosition(RIGHT_X, y + BY_Y);
     _buildLabel->SetPosition(BUILD_X, y + BUILD_Y);
-    // Under the commit so the two never print on top of each other, while the
-    // three command rows below stay exactly where they are.
-    _rangeLabel->SetPosition(RANGE_X, y + BUILD_Y + 10);
+    _commitLabel->SetPosition(COMMIT_X, y + BUILD_Y);
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetPosition(16, y + ROWS_Y + i * ROW_SPACING);
-    _commitLabel->SetPosition(RANGE_X, y + BUILD_Y);
-    for (int i = 0; i < VISIBLE_ROWS; i++)
-    {
-        _commandButtons[i]->SetPosition(BUTTON_X, y + ROWS_Y + i * ROW_SPACING + 4);
-        _commandLabels[i]->SetPosition(ACTION_X, y + ROWS_Y + i * ROW_SPACING + 4);
-    }
     BottomSheetView::Update();
 }
 
@@ -207,12 +145,6 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
         paint(_forkBy, body);
         paint(_buildLabel, faint);
         paint(_commitLabel, faint);
-        for (int i = 0; i < VISIBLE_ROWS; i++)
-        {
-            paint(_commandButtons[i], bright);
-            paint(_commandLabels[i], body);
-        }
-        paint(_rangeLabel, faint);
         BottomSheetView::Draw(graphicsContext);
 
         int logoY = _position.y + LOGO_Y;
@@ -241,10 +173,7 @@ bool AboutBottomSheetView::HandleInput(const InputProvider& inputProvider, Focus
 {
     if (inputProvider.Triggered(InputKey::B))
     {
-        if (_page != Page::Main)
-            ShowPage(Page::Main);
-        else
-            Close();
+        Close();
         return true;
     }
     return false;
@@ -253,14 +182,6 @@ bool AboutBottomSheetView::HandleInput(const InputProvider& inputProvider, Focus
 SharedPtr<View> AboutBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
     FocusMoveDirection direction, View* source)
 {
-    if (_page != Page::Main)
-    {
-        if (direction == FocusMoveDirection::Up)
-            ShowCommandsFrom(_scroll - 1);
-        else if (direction == FocusMoveDirection::Down)
-            ShowCommandsFrom(_scroll + 1);
-        return nullptr;
-    }
     int idx = -1;
     for (int i = 0; i < ITEM_COUNT; i++)
         if (currentFocus.GetPointer() == _items[i].GetPointer()) idx = i;
@@ -277,7 +198,7 @@ void AboutBottomSheetView::Activate(int index)
     if (index == 0)
         _viewModel->ShowPreferences();
     else if (index == 1)
-        ShowPage(Page::Keybinds);
+        _viewModel->ShowKeybinds();
 }
 
 void AboutBottomSheetView::Focus(FocusManager& focusManager)

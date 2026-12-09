@@ -26,7 +26,7 @@ protected:
     void Close() override;
 
 private:
-    static constexpr int VISIBLE_ROWS = 4;
+    static constexpr int VISIBLE_ROWS = 5;
 
     IRomBrowserController* _controller;
     const MaterialColorScheme* _materialColorScheme;
