@@ -13,8 +13,8 @@
 #include "gamesIcon.h"
 #include "smallHeartIconFilled.h"
 #include "checkIcon.h"
-#include "gamesIcon.h"
 #include "picturesIcon.h"
+#include "checkboxChecked.h"
 #include "cheatSelector.h"
 #include "LibraryBottomSheetView.h"
 
@@ -33,35 +33,22 @@
 #define TILE_NUMBER_WIDTH   32
 #define CAPTION_Y           52
 
-#define LIST_X              16
-#define LIST_Y              68
-#define LIST_WIDTH          224
-#define LIST_HEIGHT         112
-
-#define MESSAGE_X           20
-#define MESSAGE_Y           (LIST_Y + 8)
-#define MESSAGE_WIDTH       200
+#define ITEMS_X             16
+#define ITEM_WIDTH          224
+#define ITEMS_Y             68
+#define ITEM_SPACING        24
 
 #define ICON_SIZE           16
 
 LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewModel,
-    const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository,
-    FocusManager* focusManager)
+    const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
     : _viewModel(std::move(viewModel))
     , _materialColorScheme(materialColorScheme)
     , _fontRepository(fontRepository)
-    , _focusManager(focusManager)
 {
     _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Library");
-    _screenshotButton = IconButton2DView::CreateShared(IconButtonView::Type::Standard,
-        IconButtonView::State::NoToggle, md::sys::color::inverseOnSurface, materialColorScheme);
-    _screenshotButton->SetAction([] (IconButtonView*, void* arg)
-    {
-        ((LibraryBottomSheetView*)arg)->_viewModel->ShowScreenshots();
-    }, this);
-    AddChildTail(_screenshotButton.GetPointer());
 
-    static const char* const kCaptions[TILE_COUNT] = { "in storage", "played", "favorites", "completed" };
+    static const char* const kCaptions[TILE_COUNT] = { "total", "played", "favorites", "completed" };
     for (u32 i = 0; i < TILE_COUNT; i++)
     {
         _tileNumbers[i] = AddLabel(fontRepository, FontType::Medium11, TILE_NUMBER_WIDTH, 10, "0");
@@ -69,13 +56,14 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
             Alignment::Center);
     }
 
-    _scanningLabel = AddLabel(fontRepository, FontType::Regular10, MESSAGE_WIDTH, 32,
-        "Scanning the SD card...");
-    _emptyLabel = AddLabel(fontRepository, FontType::Regular10, MESSAGE_WIDTH, 32, "");
-
-    _recycler = RecyclerView::CreateShared(LIST_X, LIST_Y, LIST_WIDTH, LIST_HEIGHT,
-        RecyclerView::Mode::VerticalList);
-    AddChildTail(_recycler.GetPointer());
+    static const char* const kItemNames[ITEM_COUNT] =
+        { "Manage Games", "View Screenshots", "Toggle Cheats" };
+    for (int i = 0; i < ITEM_COUNT; i++)
+    {
+        _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kItemNames[i], nullptr,
+            materialColorScheme->primary, materialColorScheme, fontRepository);
+        AddChildTail(_items[i].GetPointer());
+    }
 }
 
 SharedPtr<Label2DView> LibraryBottomSheetView::AddLabel(const IFontRepository* fontRepository,
@@ -96,7 +84,6 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
     const auto objVramManager = vramContext.GetObjVramManager();
     if (!objVramManager)
         return;
-    _objVramManager = objVramManager;
 
     static const unsigned int* const kTiles[TILE_COUNT] =
         { folderIconTiles, gamesIconTiles, smallHeartIconFilledTiles, checkIconTiles };
@@ -105,12 +92,16 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
     for (u32 i = 0; i < TILE_COUNT; i++)
         _tileIconVramOffsets[i] = LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
 
-    _listOffsets.selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
-    _listOffsets.favoriteVramOffset = LoadSprite(*objVramManager, smallHeartIconFilledTiles, smallHeartIconFilledTilesLen);
-    _listOffsets.completedVramOffset = LoadSprite(*objVramManager, checkIconTiles, checkIconTilesLen);
-    _listOffsets.playedVramOffset = LoadSprite(*objVramManager, gamesIconTiles, gamesIconTilesLen);
-    _screenshotButton->SetGraphics(IconButton2DView::UploadGraphics(*objVramManager));
-    _screenshotButton->SetIconVramOffset(LoadSprite(*objVramManager, picturesIconTiles, picturesIconTilesLen));
+    static const unsigned int* const kItemTiles[ITEM_COUNT] =
+        { gamesIconTiles, picturesIconTiles, checkboxCheckedTiles };
+    static const u32 kItemTilesLength[ITEM_COUNT] =
+        { gamesIconTilesLen, picturesIconTilesLen, checkboxCheckedTilesLen };
+    u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
+    for (int i = 0; i < ITEM_COUNT; i++)
+    {
+        _items[i]->SetIconVramOffset(LoadSprite(*objVramManager, kItemTiles[i], kItemTilesLength[i]));
+        _items[i]->SetSelectorVramOffset(selectorVramOffset);
+    }
 }
 
 u32 LibraryBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const
@@ -141,35 +132,17 @@ void LibraryBottomSheetView::Update()
 {
     int y = _position.y;
     _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
-    _screenshotButton->SetPosition(216, y + 8);
     for (u32 i = 0; i < TILE_COUNT; i++)
     {
         int tileX = TILES_X + (int)i * TILE_WIDTH;
         _tileNumbers[i]->SetPosition(tileX + TILE_NUMBER_DX, y + TILE_Y + TILE_NUMBER_DY);
         _tileCaptions[i]->SetPosition(tileX, y + CAPTION_Y);
     }
-    _scanningLabel->SetPosition(MESSAGE_X, y + MESSAGE_Y);
-    _emptyLabel->SetPosition(MESSAGE_X, y + MESSAGE_Y);
-    if (_recycler)
-        _recycler->SetPosition(LIST_X, y + LIST_Y);
+    for (int i = 0; i < ITEM_COUNT; i++)
+        _items[i]->SetPosition(ITEMS_X, y + ITEMS_Y + i * ITEM_SPACING);
 
     if (_viewModel->Poll())
-    {
         UpdateTileNumbers();
-        _scanningLabel->SetText("");
-        if (_viewModel->GetGameCount() == 0)
-            _emptyLabel->SetText("No games found.");
-    }
-
-    if (!_listBuilt && !_viewModel->IsScanning() && _viewModel->GetGameCount() > 0 && _objVramManager)
-    {
-        _listBuilt = true;
-        _adapter = SharedPtr<LibraryAdapter>::MakeShared(
-            _viewModel, _materialColorScheme, _fontRepository, _listOffsets);
-        _recycler->SetAdapter(_adapter);
-        _recycler->InitVram(VramContext(nullptr, _objVramManager, nullptr, nullptr));
-        _recycler->Focus(*_focusManager);
-    }
 
     BottomSheetView::Update();
 }
@@ -179,54 +152,26 @@ void LibraryBottomSheetView::Draw(GraphicsContext& graphicsContext)
     graphicsContext.SetClipArea(GetBounds());
     u32 oldPrio = graphicsContext.SetPriority(1);
     {
-        auto backColor = _materialColorScheme->GetColor(md::sys::color::surfaceContainerLow);
-
-        if (_listBuilt)
-        {
-            graphicsContext.SetClipArea(_recycler->GetBounds());
-            _recycler->Draw(graphicsContext);
-            graphicsContext.SetClipArea(GetBounds());
-
-            // mask strip above the list so scrolled-out rows don't bleed into the tiles
-            auto maskOam = graphicsContext.GetOamManager().AllocOams(4);
-            u32 maskPaletteRow = graphicsContext.GetPaletteManager().AllocRow(
-                GradientPalette(backColor, backColor),
-                _position.y + LIST_Y - 24, _position.y + LIST_Y);
-            for (int i = 0; i < 4; i++)
-            {
-                int x = LIST_X + (i < 3 ? i * 64 : 2 * 64 + 32);
-                OamBuilder::OamWithSize<64, 32>(x, _position.y + LIST_Y - 24, _listOffsets.selectorVramOffset >> 7)
-                    .WithPalette16(maskPaletteRow)
-                    .WithPriority(graphicsContext.GetPriority())
-                    .Build(maskOam[i]);
-            }
-        }
-
+        const auto backColor = _materialColorScheme->GetColor(md::sys::color::surfaceContainerLow);
         const Rgb<8, 8, 8>& bright = _materialColorScheme->onSurface;
         const Rgb<8, 8, 8>& body = _materialColorScheme->onSurfaceVariant;
         const Rgb<8, 8, 8>& faint = _materialColorScheme->outline;
-        auto paint = [&](const SharedPtr<Label2DView>& label, const Rgb<8, 8, 8>& color)
-        {
-            if (!label)
-                return;
-            label->SetBackgroundColor(backColor);
-            label->SetForegroundColor(color);
-            label->Draw(graphicsContext);
-        };
 
-        paint(_titleLabel, bright);
-        const Rgb<8, 8, 8> tints[TILE_COUNT] = { body, _materialColorScheme->primary, kFavoriteRed, kCompletedGreen };
+        _titleLabel->SetBackgroundColor(backColor);
+        _titleLabel->SetForegroundColor(bright);
+        const Rgb<8, 8, 8> tints[TILE_COUNT] =
+            { body, _materialColorScheme->primary, kFavoriteRed, kCompletedGreen };
         for (u32 i = 0; i < TILE_COUNT; i++)
         {
-            paint(_tileNumbers[i], bright);
-            paint(_tileCaptions[i], faint);
+            _tileNumbers[i]->SetBackgroundColor(backColor);
+            _tileNumbers[i]->SetForegroundColor(bright);
+            _tileCaptions[i]->SetBackgroundColor(backColor);
+            _tileCaptions[i]->SetForegroundColor(faint);
             DrawIcon(graphicsContext, TILES_X + (int)i * TILE_WIDTH + TILE_ICON_DX, _position.y + TILE_Y,
                 _tileIconVramOffsets[i], backColor, tints[i]);
         }
-        if (_viewModel->IsScanning())
-            paint(_scanningLabel, body);
-        if (!_viewModel->IsScanning() && _viewModel->GetGameCount() == 0)
-            paint(_emptyLabel, body);
+
+        BottomSheetView::Draw(graphicsContext);
     }
     graphicsContext.SetPriority(oldPrio);
     graphicsContext.ResetClipArea();
@@ -256,12 +201,44 @@ bool LibraryBottomSheetView::HandleInput(const InputProvider& inputProvider, Foc
     return false;
 }
 
+SharedPtr<View> LibraryBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
+    FocusMoveDirection direction, View* source)
+{
+    int idx = -1;
+    for (int i = 0; i < ITEM_COUNT; i++)
+    {
+        if (currentFocus.GetPointer() == _items[i].GetPointer())
+            idx = i;
+    }
+    if (idx < 0)
+        return nullptr;
+
+    if (direction == FocusMoveDirection::Down && idx + 1 < ITEM_COUNT)
+        return _items[idx + 1];
+    if (direction == FocusMoveDirection::Up && idx > 0)
+        return _items[idx - 1];
+    return nullptr;
+}
+
 void LibraryBottomSheetView::Focus(FocusManager& focusManager)
 {
-    if (_listBuilt)
-        _recycler->Focus(focusManager);
-    else
-        focusManager.Focus(_titleLabel->SharedFromThis());
+    focusManager.Focus(_items[ITEM_MANAGE_GAMES]);
+}
+
+void LibraryBottomSheetView::Activate(int index)
+{
+    switch (index)
+    {
+        case ITEM_MANAGE_GAMES:
+            _viewModel->ShowManageGames();
+            break;
+        case ITEM_SCREENSHOTS:
+            _viewModel->ShowScreenshots();
+            break;
+        case ITEM_CHEATS:
+            _viewModel->ShowCheats();
+            break;
+    }
 }
 
 void LibraryBottomSheetView::Close()

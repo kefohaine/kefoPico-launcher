@@ -32,8 +32,16 @@ public:
     u32 GetFavoriteCount() const { return _favoriteCount; }
     u32 GetCompletedCount() const { return _completedCount; }
 
+    /// @brief Flips the game's favorite mark, keeping the scan entry in step.
+    void ToggleFavorite(u32 index);
+    /// @brief Flips the game's completed mark, keeping the scan entry in step.
+    void ToggleCompleted(u32 index);
+
     void Close() { _romBrowserController->HideLibrary(); }
     void ShowScreenshots() { _romBrowserController->ShowScreenshots(); }
+    void ShowManageGames() { _romBrowserController->ShowManageGames(); }
+    void HideManageGames() { _romBrowserController->HideManageGames(); }
+    void ShowCheats() { _romBrowserController->ShowCheatsForSelectedGame(); }
 
 private:
     IRomBrowserController* _romBrowserController;

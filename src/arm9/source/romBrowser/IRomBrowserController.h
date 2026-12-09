@@ -55,10 +55,13 @@ public:
     virtual void ShowDisplaySettings() = 0;
     virtual void HideDisplaySettings() = 0;
     virtual void ShowLibrary() = 0;
-    virtual void ShowScreenshots() = 0;
-    virtual bool HasScreenshotsRequest() const = 0;
-    virtual void ConsumeScreenshotsRequest() = 0;
     virtual void HideLibrary() = 0;
+    virtual void ShowManageGames() = 0;
+    virtual void HideManageGames() = 0;
+    virtual void ShowScreenshots() = 0;
+    virtual void HideScreenshots() = 0;
+    /// @brief Opens the cheats sheet for the game selected in the browser.
+    virtual void ShowCheatsForSelectedGame() = 0;
     /// @brief The filters sheet behind the app bar's funnel button.
     virtual void ShowFilters() = 0;
     virtual void HideFilters() = 0;

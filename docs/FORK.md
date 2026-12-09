@@ -25,9 +25,11 @@ are listed.
 
 ## Changed
 
-- App bar is Back, Filter, Library and About; Preferences lives inside About. Recently played is a
-  sort mode; Library lists every game with badges. Filter is Mode
-  Include/Exclude plus On/Off tag toggles.
+- App bar is Back, Filter, Library and About; Preferences lives inside About.
+  Recently played is a sort mode. Library is a hub with totals and three
+  actions — Manage Games, View Screenshots and Toggle Cheats — each opening its
+  own sheet. The screenshot gallery is a sheet, not a separate process. Filter
+  is Mode Include/Exclude plus On/Off tag toggles.
 - Games start from next-to-ROM saves; `/_pico/saves` mirrors them and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.
 - `gamedata.json` is now `tags.json`.

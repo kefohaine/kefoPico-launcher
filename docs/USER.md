@@ -16,7 +16,7 @@ opened from About.
 | A on a DS game with extra saves | Open the save picker. |
 | SELECT + A | Launch a random game from the current folder. |
 | START (hold) | Save a screenshot of both screens. |
-| L / R | In a name-sorted folder, jump by initial; still page lists and cheats. |
+| L / R | In a name-sorted folder, jump by initial; still page lists and cheats. In View Screenshots, change the sort. |
 
 ## Filter
 
@@ -27,15 +27,23 @@ combine, apply per folder, and take effect when the sheet closes.
 
 ## Library
 
-**Library** shows games in storage, played, favorites and completed, over a
-scrollable list of every game from the card root, subfolders included.
-`_picoboot.nds` is excluded. Rows show the game title and colored heart, check
-and controller badges for the tags they have.
+**Library** shows totals — total, played, favorites and completed — over three
+actions:
+
+- **Manage Games** opens the scrollable list of every game from the card root,
+  subfolders included. `_picoboot.nds` is excluded. Rows show the game title
+  and colored heart, check and controller badges for the tags they have. X
+  marks the selected game as a favorite; holding X marks it completed.
+- **View Screenshots** lists the saved pairs under
+  `/_pico/custom/screenshots`. L/R changes the sort (name or date), and A adds
+  or removes the `-favorite` suffix on both screenshots of the pair.
+- **Toggle Cheats** opens the cheats sheet for the game selected in the
+  browser.
 
 ## About
 
-**About** shows credits and the build, then opens **Preferences** and
-**Keybinds**. Keybinds is the controls table, scrolled with up/down.
+**About** shows credits and the build, then opens **Preferences** and the
+**Keybinds** page. Keybinds is the controls table, scrolled with up/down.
 
 ## Preferences
 
@@ -71,7 +79,8 @@ is too long is refused (`Name too long for Save N`, `Folder path too long`).
 - **Random:** SELECT + A picks from the current folder after filters; SELECT
   alone does nothing.
 - **Screenshots:** hold START; writes `shotNNN_bot.bmp` and `shotNNN_top.bmp`
-  to `/_pico/custom/screenshots`, except in the theme selector.
+  to `/_pico/custom/screenshots`, except in the theme selector. Browse them
+  from **Library → View Screenshots**.
 - **Per-folder music:** put `bgm.bcstm` directly in a folder; subfolders do not
   inherit it.
 - **DSi-only games:** on DS/DS Lite the launch is refused with `Needs a DSi or

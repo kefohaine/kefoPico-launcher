@@ -10,6 +10,8 @@ enum class RomBrowserState
     DisplaySettings,
     GoingToSettingsScreen,
     Library,
+    ManageGames,
+    Screenshots,
     Filters,
     About,
     Keybinds,

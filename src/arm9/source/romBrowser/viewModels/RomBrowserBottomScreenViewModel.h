@@ -21,6 +21,8 @@ public:
             || state == RomBrowserState::GameInfo
             || state == RomBrowserState::DisplaySettings
             || state == RomBrowserState::Library
+            || state == RomBrowserState::ManageGames
+            || state == RomBrowserState::Screenshots
             || state == RomBrowserState::Filters
             || state == RomBrowserState::About
             || state == RomBrowserState::SavePicker

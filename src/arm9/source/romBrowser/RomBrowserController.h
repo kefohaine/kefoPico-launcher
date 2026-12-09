@@ -47,10 +47,12 @@ public:
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;
     void ShowLibrary() override;
-    void ShowScreenshots() override;
-    bool HasScreenshotsRequest() const override { return _screenshotsRequested; }
-    void ConsumeScreenshotsRequest() override { _screenshotsRequested = false; }
     void HideLibrary() override;
+    void ShowManageGames() override;
+    void HideManageGames() override;
+    void ShowScreenshots() override;
+    void HideScreenshots() override;
+    void ShowCheatsForSelectedGame() override;
     void ShowFilters() override;
     void HideFilters() override;
     void ShowAbout() override;
@@ -131,7 +133,6 @@ private:
     bool _completedFilter = false;
     bool _playedFilter = false;
     bool _bigStepJumpPending = false;
-    bool _screenshotsRequested = false;
     TCHAR _triggerGameCode[8];
 
     void FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const;

@@ -246,3 +246,25 @@ const LibraryGame& LibraryViewModel::GetGame(u32 index) const
 {
     return sGames[index];
 }
+
+void LibraryViewModel::ToggleFavorite(u32 index)
+{
+    if (index >= sCount)
+        return;
+    LibraryGame& game = sGames[index];
+    game.favorite = !game.favorite;
+    auto gameDataService = _romBrowserController->GetGameDataService();
+    gameDataService->ToggleFavorite(game.fileName, nullptr, game.path);
+    gameDataService->SaveAsync(_romBrowserController->GetIoTaskQueue());
+}
+
+void LibraryViewModel::ToggleCompleted(u32 index)
+{
+    if (index >= sCount)
+        return;
+    LibraryGame& game = sGames[index];
+    game.completed = !game.completed;
+    auto gameDataService = _romBrowserController->GetGameDataService();
+    gameDataService->ToggleCompleted(game.fileName, nullptr, game.path);
+    gameDataService->SaveAsync(_romBrowserController->GetIoTaskQueue());
+}

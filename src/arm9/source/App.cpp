@@ -26,10 +26,12 @@
 #include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/library/LibraryBottomSheetView.h"
+#include "romBrowser/views/library/ManageGamesBottomSheetView.h"
+#include "romBrowser/views/screenshots/ScreenshotsBottomSheetView.h"
+#include "romBrowser/viewModels/ScreenshotsViewModel.h"
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/about/KeybindsBottomSheetView.h"
-#include "screenshots/ScreenshotsProcess.h"
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
@@ -409,6 +411,26 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideLibraryTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowManageGames:
+        {
+            HandleShowManageGamesTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideManageGames:
+        {
+            HandleHideManageGamesTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::ShowScreenshots:
+        {
+            HandleShowScreenshotsTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideScreenshots:
+        {
+            HandleHideScreenshotsTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowFilters:
         {
             HandleShowFiltersTrigger();
@@ -509,12 +531,42 @@ void App::HandleShowLibraryTrigger()
 {
     auto libraryViewModel = SharedPtr<LibraryViewModel>::MakeShared(&_romBrowserController);
     auto libraryDialog = LibraryBottomSheetView::CreateShared(
-        std::move(libraryViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(),
-        &_focusManager);
+        std::move(libraryViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(libraryDialog));
 }
 
 void App::HandleHideLibraryTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowManageGamesTrigger()
+{
+    auto libraryViewModel = SharedPtr<LibraryViewModel>::MakeShared(&_romBrowserController);
+    auto dialog = ManageGamesBottomSheetView::CreateShared(
+        std::move(libraryViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(),
+        &_focusManager);
+    _dialogPresenter.ShowDialog(std::move(dialog));
+}
+
+void App::HandleHideManageGamesTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowScreenshotsTrigger()
+{
+    auto screenshotsViewModel = SharedPtr<ScreenshotsViewModel>::MakeShared(&_romBrowserController);
+    auto dialog = ScreenshotsBottomSheetView::CreateShared(
+        std::move(screenshotsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(dialog));
+}
+
+void App::HandleHideScreenshotsTrigger()
 {
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())
@@ -739,12 +791,6 @@ void App::Update()
         _bottomBackground->Update();
 
     _dialogPresenter.Update();
-    if (_romBrowserController.HasScreenshotsRequest() &&
-        !_dialogPresenter.IsBottomSheetVisible() && !_dialogPresenter.IsSwitchingDialog())
-    {
-        _romBrowserController.ConsumeScreenshotsRequest();
-        gProcessManager.Goto<ScreenshotsProcess>();
-    }
 
     _romBrowserBottomScreenView->Update();
     if (isRomBrowserVisible)

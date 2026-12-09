@@ -173,7 +173,9 @@ void AboutBottomSheetView::Update()
     _forkName->SetPosition(RIGHT_X, y + NAME_Y);
     _forkBy->SetPosition(RIGHT_X, y + BY_Y);
     _buildLabel->SetPosition(BUILD_X, y + BUILD_Y);
-    _rangeLabel->SetPosition(RANGE_X, y + BUILD_Y);
+    // Under the commit so the two never print on top of each other, while the
+    // three command rows below stay exactly where they are.
+    _rangeLabel->SetPosition(RANGE_X, y + BUILD_Y + 10);
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetPosition(16, y + ROWS_Y + i * ROW_SPACING);
     _commitLabel->SetPosition(RANGE_X, y + BUILD_Y);
@@ -205,6 +207,12 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
         paint(_forkBy, body);
         paint(_buildLabel, faint);
         paint(_commitLabel, faint);
+        for (int i = 0; i < VISIBLE_ROWS; i++)
+        {
+            paint(_commandButtons[i], bright);
+            paint(_commandLabels[i], body);
+        }
+        paint(_rangeLabel, faint);
         BottomSheetView::Draw(graphicsContext);
 
         int logoY = _position.y + LOGO_Y;

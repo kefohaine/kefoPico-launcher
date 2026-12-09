@@ -587,10 +587,29 @@ void RomBrowserController::ShowLibrary()
 
 void RomBrowserController::ShowScreenshots()
 {
-    // The gallery is a process, not a sheet: let the Library sheet close first
-    // and App starts it once the dialog presenter is idle.
-    _screenshotsRequested = true;
-    HideLibrary();
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowScreenshots);
+}
+
+void RomBrowserController::HideScreenshots()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideScreenshots);
+}
+
+void RomBrowserController::ShowManageGames()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowManageGames);
+}
+
+void RomBrowserController::HideManageGames()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideManageGames);
+}
+
+void RomBrowserController::ShowCheatsForSelectedGame()
+{
+    const FileInfo* game = GetSelectedGame();
+    if (game && game->GetFileType() == &NdsFileType::sInstance)
+        ShowGameInfo(*game);
 }
 
 void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const

@@ -39,14 +39,15 @@ containing `LAUNCHER.nds`. Object files and other intermediates go to
 
 ## Library scan
 
-The Library sheet scans from `/` through every folder on the current drive, on
+The library scan walks from `/` through every folder on the current drive, on
 the IO thread. A file counts as a game when the browser's own classifier says so
 (NDS/GBA extensions and configured file associations), except `_picoboot.nds`,
-which is the launcher itself. The scan keeps a plain
-buffer rather than `std::vector`/`std::shared_ptr`: those pull in libstdc++'s
-exception-pool initializer, which allocates before `heap_init()` and turns the
-boot into a white screen. Rows and the four counts are shown once the scan
-completes; badges come from each entry in `tags.json`.
+which is the launcher itself. The scan keeps a plain buffer rather than
+`std::vector`/`std::shared_ptr`: those pull in libstdc++'s exception-pool
+initializer, which allocates before `heap_init()` and turns the boot into a
+white screen. The Library sheet shows the four counts; Manage Games shows the
+scanned list, where X toggles favorite and holding X toggles completed. Badges
+come from each entry in `tags.json`.
 
 ## Save files
 

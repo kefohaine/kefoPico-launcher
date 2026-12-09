@@ -155,6 +155,10 @@ private:
     void HandleHideDisplaySettingsTrigger();
     void HandleShowLibraryTrigger();
     void HandleHideLibraryTrigger();
+    void HandleShowManageGamesTrigger();
+    void HandleHideManageGamesTrigger();
+    void HandleShowScreenshotsTrigger();
+    void HandleHideScreenshotsTrigger();
     void HandleShowFiltersTrigger();
     void HandleHideFiltersTrigger();
     void HandleShowAboutTrigger();
