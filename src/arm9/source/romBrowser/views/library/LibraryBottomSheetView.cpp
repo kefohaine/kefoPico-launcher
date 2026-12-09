@@ -215,7 +215,7 @@ void LibraryBottomSheetView::Draw(GraphicsContext& graphicsContext)
         };
 
         paint(_titleLabel, bright);
-        const Rgb<8, 8, 8> tints[TILE_COUNT] = { body, body, kFavoriteRed, kCompletedGreen };
+        const Rgb<8, 8, 8> tints[TILE_COUNT] = { body, _materialColorScheme->primary, kFavoriteRed, kCompletedGreen };
         for (u32 i = 0; i < TILE_COUNT; i++)
         {
             paint(_tileNumbers[i], bright);

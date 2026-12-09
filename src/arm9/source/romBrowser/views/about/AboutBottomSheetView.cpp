@@ -13,6 +13,7 @@
 #include "kefoPicoIcon.h"
 #include "settingsIcon.h"
 #include "controllerIcon.h"
+#include "cheatSelector.h"
 #include "Version.h"
 #include "AboutBottomSheetView.h"
 
@@ -150,6 +151,9 @@ void AboutBottomSheetView::InitVram(const VramContext& vramContext)
 
     _items[0]->SetIconVramOffset(LoadSprite(*objVramManager, settingsIconTiles, settingsIconTilesLen));
     _items[1]->SetIconVramOffset(LoadSprite(*objVramManager, controllerIconTiles, controllerIconTilesLen));
+    u32 selectorOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
+    for (int i = 0; i < ITEM_COUNT; i++)
+        _items[i]->SetSelectorVramOffset(selectorOffset);
 }
 
 u32 AboutBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const
@@ -174,12 +178,13 @@ void AboutBottomSheetView::Update()
     _forkBy->SetPosition(RIGHT_X, y + BY_Y);
     _buildLabel->SetPosition(BUILD_X, y + BUILD_Y);
     _rangeLabel->SetPosition(RANGE_X, y + BUILD_Y);
+    int rowsY = _page == Page::Main ? ROWS_Y : 40;
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetPosition(16, y + ROWS_Y + i * ROW_SPACING);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
-        _commandButtons[i]->SetPosition(BUTTON_X, y + ROWS_Y + i * ROW_SPACING + 4);
-        _commandLabels[i]->SetPosition(ACTION_X, y + ROWS_Y + i * ROW_SPACING + 4);
+        _commandButtons[i]->SetPosition(BUTTON_X, y + rowsY + i * ROW_SPACING + 4);
+        _commandLabels[i]->SetPosition(ACTION_X, y + rowsY + i * ROW_SPACING + 4);
     }
     BottomSheetView::Update();
 }
