@@ -35,7 +35,9 @@ deleter and the delete rules.
 
 ## Added
 
-- The project is renamed **kefoPico** and versioned **1.0.0**.
+- The project is renamed **kefoPico**, versioned **1.0.0**, and hosted as
+  [kefohaine/kefoPico-launcher](https://github.com/kefohaine/kefoPico-launcher).
+- The Info sheet uses the kefoPico icon from `Documents/icon.bmp`.
 - Brightness on a DSi: five levels through its MCU. The DS Lite keeps its four
   levels; those are the only two consoles with a brightness row.
 - Documentation is organized as [README](../README.md), [USER](USER.md),

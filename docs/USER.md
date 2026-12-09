@@ -96,9 +96,9 @@ not work in the theme selector. The screen flashes while the picture is taken.
 ## Launch tracking
 
 Every launch records the launch count and the last-played date for that ROM
-file, unless `"launchTracking": false` is set in `settings.json`. The recently
-library sheet and the most-launched star use those records.
-Turning tracking off stops new records; what was recorded before stays visible.
+file, unless `"launchTracking": false` is set in `settings.json`. The library
+sheet and the most-launched star use those records. Turning tracking off stops
+new records; what was recorded before stays visible.
 Favorites and completed marks keep working.
 
 ## Save slots

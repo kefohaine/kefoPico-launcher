@@ -5,6 +5,8 @@ A lightweight, minimalist game launcher for the Nintendo DS family, built from
 [Pico Launcher Enhanced](https://github.com/rasalopa/pico-launcher-enhanced) by
 rasalopa.
 
+Repository: [kefohaine/kefoPico-launcher](https://github.com/kefohaine/kefoPico-launcher)
+
 kefoPico keeps the parts that make the browser pleasant to use — app bar buttons
 instead of hidden actions, favorites, recently played sorting and a library —
 while staying small and running on the official Pico Loader. It is compatible with

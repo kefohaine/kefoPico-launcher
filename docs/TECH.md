@@ -28,6 +28,16 @@ make
 The output is `LAUNCHER.nds`. CI builds with the
 `skylyrac/blocksds:slim-v1.16.0` image.
 
+## Library scan
+
+The Library sheet scans from `/` through every folder on the current drive, on
+the IO thread. A file counts as a game when the browser's own classifier says so
+(NDS/GBA extensions and configured file associations). The scan keeps a plain
+buffer rather than `std::vector`/`std::shared_ptr`: those pull in libstdc++'s
+exception-pool initializer, which allocates before `heap_init()` and turns the
+boot into a white screen. Rows and the four counts are shown once the scan
+completes; badges come from each entry in `gamedata.json`.
+
 ## Game data
 
 kefoPico stores per-game data in `/_pico/gamedata.json`. Regular users never need
