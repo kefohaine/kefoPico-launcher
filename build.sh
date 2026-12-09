@@ -9,7 +9,7 @@ git submodule update --init
 rm -rf build/arm7 build/arm9 build/arm7.elf build/arm7.map build/arm9.elf build/arm9.map
 
 # Build with the toolchain version the project targets.
-docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make
+docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make -f build-system/Makefile
 
 # Package the release layout: LAUNCHER.nds and _pico/ at the archive root.
 # Object files live in build/cache/, next to it.

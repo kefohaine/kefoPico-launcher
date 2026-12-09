@@ -65,15 +65,15 @@ all: $(ROM)
 
 clean:
 	@echo "  CLEAN"
-	$(V)$(MAKE) -f Makefile.arm9 clean --no-print-directory
-	$(V)$(MAKE) -f Makefile.arm7 clean --no-print-directory
+	$(V)$(MAKE) -f build-system/Makefile.arm9 clean --no-print-directory
+	$(V)$(MAKE) -f build-system/Makefile.arm7 clean --no-print-directory
 	$(V)$(RM) $(ROM) build $(SDIMAGE)
 
 arm9: checklibtwl
-	$(V)+$(MAKE) -f Makefile.arm9 --no-print-directory
+	$(V)+$(MAKE) -f build-system/Makefile.arm9 --no-print-directory
 
 arm7: checklibtwl
-	$(V)+$(MAKE) -f Makefile.arm7 --no-print-directory
+	$(V)+$(MAKE) -f build-system/Makefile.arm7 --no-print-directory
 
 checklibtwl:
 	$(MAKE) -C $(LIBTWL)

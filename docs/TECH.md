@@ -15,6 +15,7 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `assets/` — the cartridge icon used by the build.
 - `_pico/` — themes and loader files placed on the SD card.
 - `tools/` — desktop helper scripts.
+- `build-system/` — the Makefiles, invoked by `build.sh`.
 
 The ARM9 does everything; the ARM7 only serves it. Launching a game is a cold
 restart: no launcher state survives except what is written to the SD card.
@@ -160,8 +161,6 @@ Material-style carousel.
 
 ### Custom type
 
-![Horizontal display mode with a custom theme](images/HorizontalCustom.png)
-
 Custom themes add their own artwork. Required files:
 
 | Files | Size | Format | Description |
@@ -250,8 +249,6 @@ is visible, the rest is padding.
 - `cover.bmp` inside a folder
 
 Priority: user cover > game-code cover > generic placeholder.
-
-![Cover example](images/CoverExample.bmp)
 
 ## Tools
 
