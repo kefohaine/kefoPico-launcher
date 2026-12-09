@@ -6,8 +6,8 @@ Only what it adds or changes is listed here; everything else works as in the
 
 ## App bar and controls
 
-The app bar is **Back · Filters · Library · Preferences · About**. The gear still
-opens the display and sort settings, now inside Preferences.
+The app bar is **Back · Filter · Library · About**. Preferences and Keybinds are
+opened from About.
 
 | Input | Action |
 |---|---|
@@ -18,9 +18,9 @@ opens the display and sort settings, now inside Preferences.
 | START (hold) | Save a screenshot of both screens. |
 | L / R | In a name-sorted folder, jump by initial; still page lists and cheats. |
 
-## Filters
+## Filter
 
-The **Filters** sheet has **Mode** (Include/Exclude) and On/Off toggles for
+The **Filter** sheet has **Mode** (Include/Exclude) and On/Off toggles for
 Favorites, Completed and Played. Include keeps games with every tag that is On;
 Exclude drops games with any tag that is On; Off tags are ignored. Filters
 combine, apply per folder, and take effect when the sheet closes.
@@ -34,9 +34,8 @@ and controller badges for the tags they have.
 
 ## About
 
-**About** shows credits and the build, then opens **Keybinds** and **Saves**.
-Keybinds is the controls table; Saves lists the files under `/_pico/saves`.
-Both scroll with up/down; B returns to About.
+**About** shows credits and the build, then opens **Preferences** and
+**Keybinds**. Keybinds is the controls table, scrolled with up/down.
 
 ## Preferences
 

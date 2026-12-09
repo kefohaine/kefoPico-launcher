@@ -5,7 +5,6 @@
 #include "backIcon.h"
 #include "filtersIcon.h"
 #include "libraryIcon.h"
-#include "settingsIcon.h"
 #include "aboutIcon.h"
 #include "hGridIcon.h"
 #include "vGridIcon.h"
@@ -21,7 +20,7 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     const IRomBrowserViewFactory* romBrowserViewFactory)
     : _viewModel(viewModel)
 {
-    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 4);
+    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 3);
     AddChildTail(_appBarView.GetPointer());
 
     _appBarView->SetButtonAction(APP_BAR_BUTTON_BACK, [] (IconButtonView* sender, void* arg)
@@ -35,10 +34,6 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     _appBarView->SetButtonAction(APP_BAR_BUTTON_LIBRARY, [] (IconButtonView* sender, void* arg)
     {
         ((RomBrowserAppBarViewModel*)arg)->ShowLibrary();
-    }, _viewModel);
-    _appBarView->SetButtonAction(APP_BAR_BUTTON_DISPLAY_SETTINGS, [] (IconButtonView* sender, void* arg)
-    {
-        ((RomBrowserAppBarViewModel*)arg)->ShowDisplaySettings();
     }, _viewModel);
     _appBarView->SetButtonAction(APP_BAR_BUTTON_ABOUT, [] (IconButtonView* sender, void* arg)
     {
@@ -64,10 +59,6 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         u32 libraryIconVramOffset = objVramManager->Alloc(libraryIconTilesLen);
         dma_ntrCopy32(3, libraryIconTiles, objVramManager->GetVramAddress(libraryIconVramOffset), libraryIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_LIBRARY, libraryIconVramOffset);
-
-        u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
-        dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);
-        _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, settingsIconVramOffset);
 
         u32 aboutIconVramOffset = objVramManager->Alloc(aboutIconTilesLen);
         dma_ntrCopy32(3, aboutIconTiles, objVramManager->GetVramAddress(aboutIconVramOffset), aboutIconTilesLen);

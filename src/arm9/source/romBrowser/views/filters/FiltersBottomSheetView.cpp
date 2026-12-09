@@ -33,7 +33,7 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
     , _materialColorScheme(materialColorScheme)
 {
     _titleLabel = Label2DView::CreateShared(128, 16, 25, fontRepository->GetFont(FontType::Medium11));
-    _titleLabel->SetText("Filters");
+    _titleLabel->SetText("Filter");
     AddChildTail(_titleLabel.GetPointer());
 
     for (int i = 0; i < ITEM_COUNT; i++)

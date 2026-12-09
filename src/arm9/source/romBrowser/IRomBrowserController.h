@@ -62,6 +62,8 @@ public:
     /// @brief The about sheet, reached from the app bar's info button.
     virtual void ShowAbout() = 0;
     virtual void HideAbout() = 0;
+    virtual void ShowKeybinds() = 0;
+    virtual void HideKeybinds() = 0;
     virtual void GotoSettingsScreen() = 0;
 
     virtual void Update() = 0;

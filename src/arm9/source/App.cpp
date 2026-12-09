@@ -28,6 +28,7 @@
 #include "romBrowser/views/library/LibraryBottomSheetView.h"
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
+#include "romBrowser/views/about/KeybindsBottomSheetView.h"
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
@@ -427,6 +428,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideAboutTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowKeybinds:
+        {
+            HandleShowKeybindsTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideKeybinds:
+        {
+            HandleHideKeybindsTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowSavePicker:
         {
             HandleShowSavePickerTrigger();
@@ -526,6 +537,20 @@ void App::HandleShowAboutTrigger()
 }
 
 void App::HandleHideAboutTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowKeybindsTrigger()
+{
+    auto dialog = KeybindsBottomSheetView::CreateShared(&_romBrowserController,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(dialog));
+}
+
+void App::HandleHideKeybindsTrigger()
 {
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())

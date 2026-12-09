@@ -25,8 +25,8 @@ are listed.
 
 ## Changed
 
-- App bar is Back, Filters, Library, Preferences and About. Recently played is a
-  sort mode; Library lists every game with badges. Filters are Mode
+- App bar is Back, Filter, Library and About; Preferences lives inside About. Recently played is a
+  sort mode; Library lists every game with badges. Filter is Mode
   Include/Exclude plus On/Off tag toggles.
 - Games start from next-to-ROM saves; `/_pico/saves` mirrors them and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.

@@ -52,6 +52,8 @@ public:
     void HideFilters() override;
     void ShowAbout() override;
     void HideAbout() override;
+    void ShowKeybinds() override;
+    void HideKeybinds() override;
     void GotoSettingsScreen() override;
 
     void Update() override;

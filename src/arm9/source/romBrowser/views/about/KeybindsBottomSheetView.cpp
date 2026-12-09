@@ -1,0 +1,141 @@
+#include "common.h"
+#include "core/mini-printf.h"
+#include "gui/GraphicsContext.h"
+#include "gui/input/InputProvider.h"
+#include "gui/FocusManager.h"
+#include "themes/material/MaterialColorScheme.h"
+#include "themes/IFontRepository.h"
+#include "KeybindsBottomSheetView.h"
+
+#define TITLE_X             20
+#define TITLE_Y             16
+#define ROWS_Y              44
+#define ROW_SPACING         24
+#define BUTTON_X            20
+#define BUTTON_WIDTH        72
+#define ACTION_X            96
+#define ACTION_WIDTH        144
+#define RANGE_X             200
+#define RANGE_WIDTH         40
+
+static const struct { const char* button; const char* action; } kCommands[] =
+{
+    { "X",        "favorite. hold: completed" },
+    { "Y",        "cheats for this game" },
+    { "L R",      "previous or next initial" },
+    { "SELECT+A", "random game in this folder" },
+    { "START",    "hold: save a screenshot" },
+    { "B",        "folder up, or close a panel" },
+    { "X",        "in cheats: every cheat off" },
+};
+static const int kCommandCount = sizeof(kCommands) / sizeof(kCommands[0]);
+
+KeybindsBottomSheetView::KeybindsBottomSheetView(IRomBrowserController* controller,
+    const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
+    : _controller(controller)
+    , _materialColorScheme(materialColorScheme)
+{
+    _titleLabel = AddLabel(fontRepository, FontType::Medium11, 128, 25, "Keybinds", Alignment::Start);
+    for (int i = 0; i < VISIBLE_ROWS; i++)
+    {
+        _buttons[i] = AddLabel(fontRepository, FontType::Medium10, BUTTON_WIDTH, 10, "", Alignment::Start);
+        _actions[i] = AddLabel(fontRepository, FontType::Regular10, ACTION_WIDTH, 40, "", Alignment::Start);
+    }
+    _rangeLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 16, "", Alignment::End);
+    ShowFrom(0);
+}
+
+SharedPtr<Label2DView> KeybindsBottomSheetView::AddLabel(const IFontRepository* fontRepository,
+    FontType fontType, u32 width, u32 maxChars, const char* text, Alignment alignment)
+{
+    auto label = Label2DView::CreateShared(width, 16, maxChars, fontRepository->GetFont(fontType));
+    label->SetHorizontalAlignment(alignment);
+    label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+    label->SetText(text);
+    AddChildTail(label.GetPointer());
+    return label;
+}
+
+void KeybindsBottomSheetView::ShowFrom(int scroll)
+{
+    int maxScroll = kCommandCount > VISIBLE_ROWS ? kCommandCount - VISIBLE_ROWS : 0;
+    if (scroll > maxScroll) scroll = maxScroll;
+    if (scroll < 0) scroll = 0;
+    _scroll = scroll;
+    for (int i = 0; i < VISIBLE_ROWS; i++)
+    {
+        int idx = scroll + i;
+        _buttons[i]->SetText(idx < kCommandCount ? kCommands[idx].button : "");
+        _actions[i]->SetText(idx < kCommandCount ? kCommands[idx].action : "");
+    }
+    char text[16];
+    int last = scroll + VISIBLE_ROWS;
+    if (last > kCommandCount) last = kCommandCount;
+    mini_snprintf(text, sizeof(text), "%d-%d of %d", scroll + 1, last, kCommandCount);
+    _rangeLabel->SetText(text);
+}
+
+void KeybindsBottomSheetView::Update()
+{
+    int y = _position.y;
+    _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
+    _rangeLabel->SetPosition(RANGE_X, y + TITLE_Y + 4);
+    for (int i = 0; i < VISIBLE_ROWS; i++)
+    {
+        int rowY = y + ROWS_Y + i * ROW_SPACING;
+        _buttons[i]->SetPosition(BUTTON_X, rowY);
+        _actions[i]->SetPosition(ACTION_X, rowY);
+    }
+    BottomSheetView::Update();
+}
+
+void KeybindsBottomSheetView::Draw(GraphicsContext& graphicsContext)
+{
+    graphicsContext.SetClipArea(GetBounds());
+    u32 oldPrio = graphicsContext.SetPriority(1);
+    const auto back = _materialColorScheme->GetColor(md::sys::color::surfaceContainerLow);
+    _titleLabel->SetBackgroundColor(back);
+    _titleLabel->SetForegroundColor(_materialColorScheme->onSurface);
+    _rangeLabel->SetBackgroundColor(back);
+    _rangeLabel->SetForegroundColor(_materialColorScheme->outline);
+    for (int i = 0; i < VISIBLE_ROWS; i++)
+    {
+        _buttons[i]->SetBackgroundColor(back);
+        _buttons[i]->SetForegroundColor(_materialColorScheme->onSurface);
+        _actions[i]->SetBackgroundColor(back);
+        _actions[i]->SetForegroundColor(_materialColorScheme->onSurfaceVariant);
+    }
+    BottomSheetView::Draw(graphicsContext);
+    graphicsContext.SetPriority(oldPrio);
+    graphicsContext.ResetClipArea();
+}
+
+bool KeybindsBottomSheetView::HandleInput(const InputProvider& inputProvider, FocusManager& focusManager)
+{
+    if (inputProvider.Triggered(InputKey::B))
+    {
+        Close();
+        return true;
+    }
+    return false;
+}
+
+SharedPtr<View> KeybindsBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
+    FocusMoveDirection direction, View* source)
+{
+    if (direction == FocusMoveDirection::Up)
+        ShowFrom(_scroll - 1);
+    else if (direction == FocusMoveDirection::Down)
+        ShowFrom(_scroll + 1);
+    return nullptr;
+}
+
+void KeybindsBottomSheetView::Focus(FocusManager& focusManager)
+{
+    focusManager.Focus(_titleLabel->SharedFromThis());
+}
+
+void KeybindsBottomSheetView::Close()
+{
+    _controller->HideKeybinds();
+}

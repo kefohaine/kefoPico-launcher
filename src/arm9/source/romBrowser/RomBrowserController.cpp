@@ -550,6 +550,16 @@ void RomBrowserController::HideAbout()
     _stateMachine.Fire(RomBrowserStateTrigger::HideAbout);
 }
 
+void RomBrowserController::ShowKeybinds()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowKeybinds);
+}
+
+void RomBrowserController::HideKeybinds()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideKeybinds);
+}
+
 void RomBrowserController::HideDisplaySettings()
 {
     if (_saveSettingsPending)

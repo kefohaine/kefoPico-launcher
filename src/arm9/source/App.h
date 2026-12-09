@@ -159,6 +159,8 @@ private:
     void HandleHideFiltersTrigger();
     void HandleShowAboutTrigger();
     void HandleHideAboutTrigger();
+    void HandleShowKeybindsTrigger();
+    void HandleHideKeybindsTrigger();
     void HandleShowSavePickerTrigger();
     void HandleHideSavePickerTrigger();
     void CloseSheetIfLeavingFilters();
