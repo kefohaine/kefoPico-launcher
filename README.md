@@ -56,21 +56,16 @@ flashcarts.net does. Keep the Pico Loader files made for that card in `/_pico`.
 
 ## Building from source
 
-The build is tested with [BlocksDS](https://blocksds.skylyrac.net/docs/setup/)
-v1.16.x, the version CI uses. With it installed (WSL, MSYS2 or Linux):
+Run the build script:
 
 ```sh
-git submodule update --init
-make
+./build.sh
 ```
 
-Or build with Docker, without installing BlocksDS locally:
-
-```sh
-docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make
-```
-
-The launcher is written to the repository root as `LAUNCHER.nds`.
+It uses [BlocksDS](https://blocksds.skylyrac.net/docs/setup/) v1.16.x inside the
+`skylyrac/blocksds:slim-v1.16.0` Docker image, so Docker must be running. It
+writes `build/LAUNCHER.nds` and the ready-to-install
+`build/Pico_Launcher.zip`.
 
 ## Documentation
 

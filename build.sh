@@ -5,14 +5,17 @@ cd "$(dirname "$0")"
 
 git submodule update --init
 
-# Build with the toolchain version CI uses.
+# Build with the toolchain version the project targets.
 docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make
 
-# Package the same layout CI releases: LAUNCHER.nds and _pico/ at the root.
-rm -rf Pico_Launcher Pico_Launcher.zip
-mkdir Pico_Launcher
-cp -r _pico LAUNCHER.nds Pico_Launcher/
-(cd Pico_Launcher && zip -r ../Pico_Launcher.zip .)
-rm -rf Pico_Launcher
+mkdir -p build
+mv -f LAUNCHER.nds build/LAUNCHER.nds
 
-echo "Built LAUNCHER.nds and Pico_Launcher.zip"
+# Package the release layout: LAUNCHER.nds and _pico/ at the archive root.
+rm -rf build/Pico_Launcher build/Pico_Launcher.zip
+mkdir build/Pico_Launcher
+cp -r _pico build/LAUNCHER.nds build/Pico_Launcher/
+(cd build/Pico_Launcher && zip -r ../Pico_Launcher.zip .)
+rm -rf build/Pico_Launcher
+
+echo "Built build/LAUNCHER.nds and build/Pico_Launcher.zip"

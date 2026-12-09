@@ -18,15 +18,15 @@ kefoPico is a Nintendo DS homebrew ROM built with
 The ARM9 does everything; the ARM7 only serves it. Launching a game is a cold
 restart: no launcher state survives except what is written to the SD card.
 
-Building (BlocksDS v1.16.x):
+Building:
 
 ```sh
-git submodule update --init
-make
+./build.sh
 ```
 
-The output is `LAUNCHER.nds`. CI builds with the
-`skylyrac/blocksds:slim-v1.16.0` image.
+The script builds with BlocksDS v1.16.x in the
+`skylyrac/blocksds:slim-v1.16.0` image and writes `build/LAUNCHER.nds` and
+`build/Pico_Launcher.zip`.
 
 ## Library scan
 
