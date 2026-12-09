@@ -13,14 +13,24 @@ public:
         _romBrowserController->NavigateUp();
     }
 
-    void ShowMenu()
+    void ShowFilters()
     {
-        _romBrowserController->ShowMenu();
+        _romBrowserController->ShowFilters();
+    }
+
+    void ShowLibrary()
+    {
+        _romBrowserController->ShowLibrary();
     }
 
     void ShowDisplaySettings()
     {
         _romBrowserController->ShowDisplaySettings();
+    }
+
+    void ShowAbout()
+    {
+        _romBrowserController->ShowAbout();
     }
 
     constexpr RomBrowserLayout GetRomBrowserLayout() const

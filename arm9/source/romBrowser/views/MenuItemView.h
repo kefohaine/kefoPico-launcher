@@ -1,0 +1,97 @@
+#pragma once
+#include "core/SharedPtr.h"
+#include "core/math/Rgb.h"
+#include "gui/views/ViewContainer.h"
+#include "gui/views/Label2DView.h"
+#include "gui/Alignment.h"
+
+class GraphicsContext;
+class InputProvider;
+class FocusManager;
+class MaterialColorScheme;
+class IFontRepository;
+class IVramManager;
+
+/// @brief A sheet made of MenuItemViews, which call it with their index on A or a tap.
+class IMenuItemHost
+{
+public:
+    virtual void Activate(int index) = 0;
+
+protected:
+    ~IMenuItemHost() = default;
+};
+
+/// @brief One row of a sheet: an icon, its name and optional state text.
+///        A tap or A runs it; the sheet decides what that means.
+class MenuItemView : public ViewContainer
+{
+    SHARED_ONLY(MenuItemView)
+
+public:
+    static constexpr int HEIGHT = 24;
+
+    /// @brief The filters sheet has an icon before the name and room for a
+    ///        state. The completed/played states are shorter, which leaves
+    ///        the name more room. The save picker's rows have no icon, so the
+    ///        name starts at the left, and a date at the end, which is narrower.
+    enum class Layout
+    {
+        Menu,
+        MenuShortState,
+        SavePicker
+    };
+
+    void Update() override;
+    void Draw(GraphicsContext& graphicsContext) override;
+    bool HandleInput(const InputProvider& inputProvider, FocusManager& focusManager) override;
+    void HandlePenDown(const Point& touchPoint, FocusManager& focusManager) override;
+    void HandlePenMove(const Point& touchPoint, FocusManager& focusManager) override;
+    void HandlePenUp(const Point& lastTouchPoint, FocusManager& focusManager) override;
+
+    Rectangle GetBounds() const override
+    {
+        return Rectangle(_position.x, _position.y, _width, HEIGHT);
+    }
+
+    void SetIconVramOffset(u32 vramOffset)
+    {
+        _iconVramOffset = vramOffset;
+        _hasIcon = true;
+    }
+    void SetSelectorVramOffset(u32 vramOffset) { _selectorVramOffset = vramOffset; }
+
+    /// @brief A filter that is on draws its name and icon in its color.
+    void SetActive(bool active) { _active = active; }
+
+    /// @brief Off is faded and inert.
+    void SetEnabled(bool enabled) { _enabled = enabled; }
+
+    /// @brief Changes the text at the end, for an item made with one.
+    void SetStateText(const char* stateText) { _stateLabel->SetText(stateText); }
+
+private:
+    IMenuItemHost* _sheet;
+    int _index;
+    int _width;
+    int _nameX;
+    int _stateWidth;
+    Rgb<8, 8, 8> _activeColor;
+    const MaterialColorScheme* _materialColorScheme;
+    SharedPtr<Label2DView> _nameLabel;
+    /// Small gray text at the end of the item, when one was given.
+    SharedPtr<Label2DView> _stateLabel;
+    u32 _iconVramOffset = 0;
+    u32 _selectorVramOffset = 0;
+    bool _hasIcon = false;
+    bool _active = false;
+    bool _enabled = true;
+    bool _penDown = false;
+
+    /// @param width A cell of the sheet.
+    /// @param stateText Text at the end of the item, or nullptr for none.
+    MenuItemView(IMenuItemHost* sheet, int index, int width, const char* name,
+        const char* stateText, const Rgb<8, 8, 8>& activeColor,
+        const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository,
+        Layout layout = Layout::Menu);
+};

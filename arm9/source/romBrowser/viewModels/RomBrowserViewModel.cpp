@@ -28,9 +28,16 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
                 SdFolderSortType::LastModified, SdFolderSortDirection::Descending, false);
             break;
         }
+        case RomBrowserSortMode::RecentlyPlayed:
+        {
+            filterSortParams = SdFolderFilterSortParams(
+                SdFolderSortType::LastPlayed, SdFolderSortDirection::Descending, false);
+            break;
+        }
     }
     filterSortParams.favoritesOnly = romBrowserController->IsFavoritesFilterEnabled();
     filterSortParams.completedFilter = romBrowserController->GetCompletedFilter();
+    filterSortParams.playedFilter = romBrowserController->GetPlayedFilter();
     filterSortParams.hideEmptyFolders = romBrowserController->GetRomBrowserDisplaySettings().hideEmptyFolders;
     filterSortParams.hideSavesFolders = romBrowserController->GetSaveLocation() == SaveLocation::SavesFolder;
     filterSortParams.gameDataService = romBrowserController->GetGameDataService();

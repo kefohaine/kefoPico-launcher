@@ -49,6 +49,14 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
             if (completed != (filterSortParams.completedFilter == CompletedFilter::Only))
                 continue;
         }
+        if (filterSortParams.playedFilter != PlayedFilter::All && filterSortParams.gameDataService &&
+            classification != FileTypeClassification::Folder)
+        {
+            const auto* entry = filterSortParams.gameDataService->GetEntry(file->GetFileName());
+            bool played = entry && entry->launchCount > 0;
+            if (played != (filterSortParams.playedFilter == PlayedFilter::Only))
+                continue;
+        }
         if (filterSortParams.hideEmptyFolders &&
             classification == FileTypeClassification::Folder && file->IsEmptyFolder())
         {
@@ -76,6 +84,27 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
             }
             switch (sortType)
             {
+                case SdFolderSortType::LastPlayed:
+                {
+                    // Most recent first, with never-played games last whatever
+                    // the direction says; ties stay alphabetical.
+                    const auto* gameData = filterSortParams.gameDataService;
+                    const auto* entryA = gameData ? gameData->GetEntry(a->GetFileName()) : nullptr;
+                    const auto* entryB = gameData ? gameData->GetEntry(b->GetFileName()) : nullptr;
+                    const char* playedA = entryA ? entryA->lastPlayed.GetString() : "";
+                    const char* playedB = entryB ? entryB->lastPlayed.GetString() : "";
+                    bool hasA = playedA[0] != 0;
+                    bool hasB = playedB[0] != 0;
+                    if (hasA != hasB)
+                        return hasA;
+                    if (hasA)
+                    {
+                        int cmp = strcmp(playedA, playedB);
+                        if (cmp != 0)
+                            return cmp > 0;
+                    }
+                    return CompareName(a, b);
+                }
                 case SdFolderSortType::Name:
                 default:
                 {

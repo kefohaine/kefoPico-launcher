@@ -18,19 +18,12 @@
 #define PICO_LOADER_9_PATH    "/_pico/picoLoader9.bin"
 #define PICO_LOADER_7_PATH    "/_pico/picoLoader7.bin"
 
-// the DS screen refreshes 59.8261 times a second
-#define FRAMES_PER_10000_SECONDS  598261
-
 typedef void (*pico_loader_9_func_t)(void);
 
 static pload_params_t sLoadParams;
 static char sLauncherPath[256] alignas(32);
 static PicoLoaderBootDrive sBootDrive;
 static const pload_cheats_t* sCheatData = nullptr;
-static PicoLoaderGameLanguage sGameLanguage = PLOAD_GAME_LANGUAGE_AUTO;
-static bool sCountPlayTime = false;
-static u16 sExitComboKeys = 0;
-static u32 sPlayFrames = 0;
 
 pload_params_t* pload_getLoadParams()
 {
@@ -50,47 +43,6 @@ void pload_setLauncherPath(const char* launcherPath)
 void pload_setCheatData(const pload_cheats_t* cheatData)
 {
     sCheatData = cheatData;
-}
-
-void pload_setGameLanguage(PicoLoaderGameLanguage gameLanguage)
-{
-    sGameLanguage = gameLanguage;
-}
-
-void pload_setCountPlayTime(bool countPlayTime)
-{
-    sCountPlayTime = countPlayTime;
-}
-
-void pload_setExitComboKeys(u16 exitComboKeys)
-{
-    sExitComboKeys = exitComboKeys;
-}
-
-void pload_setPlayFramesArgument(const char* argument)
-{
-    constexpr u32 prefixLength = sizeof(PLOAD_PLAY_FRAMES_ARGUMENT) - 1;
-    if (strncmp(argument, PLOAD_PLAY_FRAMES_ARGUMENT, prefixLength) == 0)
-    {
-        sPlayFrames = strtoul(argument + prefixLength, nullptr, 10);
-    }
-}
-
-u32 pload_getPlaySeconds()
-{
-    return (u32)((u64)sPlayFrames * 10000 / FRAMES_PER_10000_SECONDS);
-}
-
-u16 pload_readApiVersion()
-{
-    const auto file = std::make_unique<File>();
-    u16 apiVersion = 0;
-    if (file->Open(PICO_LOADER_7_PATH, FA_OPEN_EXISTING | FA_READ) == FR_OK)
-    {
-        file->Seek(offsetof(pload_header7_t, apiVersion));
-        file->ReadExact(&apiVersion, sizeof(apiVersion));
-    }
-    return apiVersion;
 }
 
 void pload_start()
@@ -151,19 +103,6 @@ void pload_start()
     if (header->apiVersion >= 3)
     {
         header->v3.cheats = sCheatData;
-    }
-    if (header->apiVersion >= 4)
-    {
-        header->v4.gameLanguage = sGameLanguage;
-    }
-    // only Pico Loader Enhanced has this part; the official loader has code there
-    if (header->enhanced.magic == PLOAD_ENHANCED_MAGIC)
-    {
-        header->enhanced.flags = sCountPlayTime ? PLOAD_ENHANCED_FLAG_COUNT_PLAY_TIME : 0;
-        // builds from before the exit combo have their code there; 16-bit store, as
-        // byte writes to vram are lost
-        if ((u32)header->entryPoint >= 0x06000000 + sizeof(pload_header7_t))
-            header->enhanced.exitComboKeys = sExitComboKeys;
     }
     mem_setVramCMapping(MEM_VRAM_C_ARM7_00000);
     mem_setVramDMapping(MEM_VRAM_D_ARM7_20000);

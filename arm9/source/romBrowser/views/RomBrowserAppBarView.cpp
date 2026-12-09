@@ -3,8 +3,10 @@
 #include "gui/GraphicsContext.h"
 #include "gui/VramContext.h"
 #include "backIcon.h"
+#include "filtersIcon.h"
+#include "libraryIcon.h"
 #include "settingsIcon.h"
-#include "moreIcon.h"
+#include "infoIcon.h"
 #include "hGridIcon.h"
 #include "vGridIcon.h"
 #include "bannerListIcon.h"
@@ -19,20 +21,28 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     const IRomBrowserViewFactory* romBrowserViewFactory)
     : _viewModel(viewModel)
 {
-    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 2);
+    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 4);
     AddChildTail(_appBarView.GetPointer());
 
     _appBarView->SetButtonAction(APP_BAR_BUTTON_BACK, [] (IconButtonView* sender, void* arg)
     {
         ((RomBrowserAppBarViewModel*)arg)->NavigateUp();
     }, _viewModel);
-    _appBarView->SetButtonAction(APP_BAR_BUTTON_MENU, [] (IconButtonView* sender, void* arg)
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_FILTERS, [] (IconButtonView* sender, void* arg)
     {
-        ((RomBrowserAppBarViewModel*)arg)->ShowMenu();
+        ((RomBrowserAppBarViewModel*)arg)->ShowFilters();
+    }, _viewModel);
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_LIBRARY, [] (IconButtonView* sender, void* arg)
+    {
+        ((RomBrowserAppBarViewModel*)arg)->ShowLibrary();
     }, _viewModel);
     _appBarView->SetButtonAction(APP_BAR_BUTTON_DISPLAY_SETTINGS, [] (IconButtonView* sender, void* arg)
     {
         ((RomBrowserAppBarViewModel*)arg)->ShowDisplaySettings();
+    }, _viewModel);
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_INFO, [] (IconButtonView* sender, void* arg)
+    {
+        ((RomBrowserAppBarViewModel*)arg)->ShowAbout();
     }, _viewModel);
 }
 
@@ -47,23 +57,21 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         dma_ntrCopy32(3, backIconTiles, objVramManager->GetVramAddress(backIconVramOffset), backIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_BACK, backIconVramOffset);
 
+        u32 filtersIconVramOffset = objVramManager->Alloc(filtersIconTilesLen);
+        dma_ntrCopy32(3, filtersIconTiles, objVramManager->GetVramAddress(filtersIconVramOffset), filtersIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_FILTERS, filtersIconVramOffset);
+
+        u32 libraryIconVramOffset = objVramManager->Alloc(libraryIconTilesLen);
+        dma_ntrCopy32(3, libraryIconTiles, objVramManager->GetVramAddress(libraryIconVramOffset), libraryIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_LIBRARY, libraryIconVramOffset);
+
         u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
         dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, settingsIconVramOffset);
 
-        u32 moreIconVramOffset = objVramManager->Alloc(moreIconTilesLen);
-        dma_ntrCopy32(3, moreIconTiles, objVramManager->GetVramAddress(moreIconVramOffset), moreIconTilesLen);
-        _appBarView->SetButtonIcon(APP_BAR_BUTTON_MENU, moreIconVramOffset);
-
-        // u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
-        // dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);
-        // _appBarView->SetButtonIcon(APP_BAR_BUTTON_SETTINGS, settingsIconVramOffset);
-
-        // u32 recentIconVramOffset = objVramManager->Alloc(recentIconTilesLen);
-        // dma_ntrCopy32(3, recentIconTiles, objVramManager->GetVramAddress(recentIconVramOffset), recentIconTilesLen);
-        // _appBarView->SetButtonIcon(APP_BAR_BUTTON_RECENT, recentIconVramOffset);
-
-        // u32 displaySettingsIconVramOffset;
+        u32 infoIconVramOffset = objVramManager->Alloc(infoIconTilesLen);
+        dma_ntrCopy32(3, infoIconTiles, objVramManager->GetVramAddress(infoIconVramOffset), infoIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_INFO, infoIconVramOffset);
         // switch (_viewModel->GetRomBrowserLayout())
         // {
         //     case RomBrowserLayout::HorizontalIconGrid:

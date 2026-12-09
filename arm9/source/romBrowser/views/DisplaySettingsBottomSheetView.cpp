@@ -12,6 +12,8 @@
 #include "brightness2Icon.h"
 #include "brightness3Icon.h"
 #include "brightness4Icon.h"
+#include "brightness5Icon.h"
+#include "recentIcon.h"
 #include "recentIcon.h"
 #include "gamesIcon.h"
 #include "picturesIcon.h"
@@ -58,18 +60,18 @@ static RomBrowserLayout sRomBrowserDisplayModes[4] =
     [3] = RomBrowserLayout::CoverFlow
 };
 
-static RomBrowserSortMode sRomBrowserSortModes[4] =
+static RomBrowserSortMode sRomBrowserSortModes[3] =
 {
     [0] = RomBrowserSortMode::NameAscending,
     [1] = RomBrowserSortMode::NameDescending,
-    [2] = RomBrowserSortMode::LastModified
+    [2] = RomBrowserSortMode::RecentlyPlayed
 };
 
 DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     DisplaySettingsViewModel* viewModel, const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository)
     : _viewModel(viewModel)
-    , _hasBacklightLevels(viewModel->HasBacklightLevels())
+    , _backlightLevelCount(viewModel->GetBacklightLevelCount())
     , _titleLabel(Label2DView::CreateShared(128, 16, 25, fontRepository->GetFont(FontType::Medium11)))
     , _themeButton(IconButton2DView::CreateShared(
         IconButtonView::Type::Standard,
@@ -86,7 +88,7 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     , _brightnessLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel->SetText(u"Display Settings");
+    _titleLabel->SetText(u"Preferences");
     AddChildTail(_titleLabel.GetPointer());
 
     _themeButton->SetAction([] (IconButtonView*, void* arg)
@@ -106,13 +108,12 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     AddChildTail(_layoutLabel.GetPointer());
     _sortingLabel->SetText(u"Sorting");
     AddChildTail(_sortingLabel.GetPointer());
-    // On a console without the DS Lite's levels the brightness row is left out
-    // rather than offering four buttons that do nothing (issue #27), which is
-    // how the sheet looked before the row existed. The label and buttons are
-    // still made, so the vram and layout code need no special case; they are
-    // just never added to the sheet, and MoveFocus never moves down to them.
+    // On a console without levels the brightness row is left out rather than
+    // offering buttons that do nothing. The label and all five buttons are
+    // still made, so the vram and layout code need no special case; the extra
+    // ones are just never added and MoveFocus never moves down to them.
     _brightnessLabel->SetText(u"Light");
-    if (_hasBacklightLevels)
+    if (_backlightLevelCount > 0)
         AddChildTail(_brightnessLabel.GetPointer());
 
     for (auto& layoutOption : _layoutOptions)
@@ -127,11 +128,11 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
         AddChildTail(sortOption.GetPointer());
     }
 
-    for (auto& brightnessOption : _brightnessOptions)
+    for (u32 i = 0; i < _brightnessOptions.size(); i++)
     {
-        brightnessOption = CreateBrightnessOptionIconButton();
-        if (_hasBacklightLevels)
-            AddChildTail(brightnessOption.GetPointer());
+        _brightnessOptions[i] = CreateBrightnessOptionIconButton();
+        if (i < (u32)_backlightLevelCount)
+            AddChildTail(_brightnessOptions[i].GetPointer());
     }
 }
 
@@ -223,12 +224,14 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
         // sort options
         _sortOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameAscendingIconTiles, sortNameAscendingIconTilesLen));
         _sortOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameDescendingIconTiles, sortNameDescendingIconTilesLen));
+        _sortOptions[2]->SetIconVramOffset(LoadIcon(*objVramManager, recentIconTiles, recentIconTilesLen));
 
-        // brightness options (DS Lite backlight levels)
+        // brightness options (DS Lite and DSi backlight levels)
         _brightnessOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, brightness1IconTiles, brightness1IconTilesLen));
         _brightnessOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, brightness2IconTiles, brightness2IconTilesLen));
         _brightnessOptions[2]->SetIconVramOffset(LoadIcon(*objVramManager, brightness3IconTiles, brightness3IconTilesLen));
         _brightnessOptions[3]->SetIconVramOffset(LoadIcon(*objVramManager, brightness4IconTiles, brightness4IconTilesLen));
+        _brightnessOptions[4]->SetIconVramOffset(LoadIcon(*objVramManager, brightness5IconTiles, brightness5IconTilesLen));
     }
 }
 
@@ -276,15 +279,14 @@ void DisplaySettingsBottomSheetView::Update()
     // no option lights up while the level is -1 (firmware level untouched)
     int backlightLevel = _viewModel->GetBacklightLevel();
     x = 70;
-    idx = 0;
-    for (auto& brightnessOption : _brightnessOptions)
+    for (int i = 0; i < _backlightLevelCount; i++)
     {
+        auto& brightnessOption = _brightnessOptions[i];
         brightnessOption->SetPosition(x, _position.y + 102);
-        brightnessOption->SetState((int)idx == backlightLevel
+        brightnessOption->SetState(i == backlightLevel
             ? IconButtonView::State::ToggleSelected
             : IconButtonView::State::ToggleUnselected);
         x += 32;
-        idx++;
     }
 }
 
@@ -409,40 +411,37 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
             else //if (direction == FocusMoveDirection::Down)
             {
                 // nothing below the sorting row on a console without levels
-                if (!_hasBacklightLevels)
+                if (_backlightLevelCount == 0)
                     return nullptr;
-                if (idx >= (int)_brightnessOptions.size())
-                    idx = _brightnessOptions.size() - 1;
+                if (idx >= _backlightLevelCount)
+                    idx = _backlightLevelCount - 1;
                 return _brightnessOptions[idx];
             }
         }
         idx++;
     }
-    idx = 0;
-    for (auto& brightnessOption : _brightnessOptions)
+    for (int i = 0; i < _backlightLevelCount; i++)
     {
-        if (currentFocus.GetPointer() == brightnessOption.GetPointer())
+        if (currentFocus.GetPointer() == _brightnessOptions[i].GetPointer())
         {
             if (direction == FocusMoveDirection::Left)
             {
-                if (--idx < 0)
-                    idx += _brightnessOptions.size();
-                return _brightnessOptions[idx];
+                if (--i < 0)
+                    i += _backlightLevelCount;
+                return _brightnessOptions[i];
             }
             else if (direction == FocusMoveDirection::Right)
             {
-                if (++idx >= (int)_brightnessOptions.size())
-                    idx = 0;
-                return _brightnessOptions[idx];
+                if (++i >= _backlightLevelCount)
+                    i = 0;
+                return _brightnessOptions[i];
             }
             else if (direction == FocusMoveDirection::Up)
             {
-                if (idx >= (int)_sortOptions.size())
-                    idx = _sortOptions.size() - 1;
-                return _sortOptions[idx];
+                int target = i < (int)_sortOptions.size() ? i : (int)_sortOptions.size() - 1;
+                return _sortOptions[target];
             }
         }
-        idx++;
     }
     return nullptr;
 }

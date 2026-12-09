@@ -5,6 +5,7 @@
 #include "viewModels/RomBrowserViewModel.h"
 #include "RomBrowserStateMachine.h"
 #include "core/task/TaskQueue.h"
+#include "picoLoader7.h"
 #include "IRomBrowserController.h"
 #include "CoverRepository.h"
 #include "IconRepository.h"
@@ -33,39 +34,23 @@ public:
     bool SelectedHasSaveSlots() const override;
     u32 FindNewSaveSlotOfSelected() const override;
     void LaunchSelectedOnSaveSlot(u32 saveSlot) override;
-    PicoLoaderGameLanguage GetGameLanguageOfSelected() const override;
-    u32 GetGameLanguageMaskOfSelected() const override;
-    void SetGameLanguageOfSelected(PicoLoaderGameLanguage gameLanguage) override;
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
-    void SetFilters(bool favoritesOnly, CompletedFilter completedFilter) override;
+    void SetFilters(bool favoritesOnly, CompletedFilter completedFilter,
+        PlayedFilter playedFilter) override;
     bool IsFavoritesFilterEnabled() const override { return _favoritesFilter; }
     CompletedFilter GetCompletedFilter() const override { return _completedFilter; }
+    PlayedFilter GetPlayedFilter() const override { return _playedFilter; }
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;
-    void ShowRecents() override;
-    void HideRecents() override;
-    void ShowFavorites() override;
-    void HideFavorites() override;
-    void ShowStatistics() override;
-    void HideStatistics() override;
-    void ShowMenu() override;
-    void HideMenu() override;
+    void ShowLibrary() override;
+    void HideLibrary() override;
+    void ShowFilters() override;
+    void HideFilters() override;
     void ShowAbout() override;
     void HideAbout() override;
-    bool CanDeleteSelected() const override;
-    void RequestDeleteSelected() override;
-    void CancelDelete() override;
-    void ConfirmDelete() override;
-    const char* GetDeleteRomFileName() const override { return _deleteRomFileName; }
-    const char* GetDeleteSaveFileName() const override
-    {
-        return !_deleteHasSave ? "" : _deleteSaveInFolder ? _deleteFolderSaveFileName : _deleteSaveFileName;
-    }
-    bool DeleteKeepsSave() const override { return _deleteKeepsSave; }
-    u32 GetDeleteExtraSaveCount() const override { return _deleteExtraSaveCount; }
     void GotoSettingsScreen() override;
 
     void Update() override;
@@ -91,16 +76,15 @@ public:
     const IBannerRepository& GetBannerRepository() const override { return *_bannerRepository; }
     const ICheatRepository& GetCheatRepository() const override { return *_cheatRepository; }
     IGameDataService* GetGameDataService() override { return _gameDataService; }
+    bool IsGameFile(const char* fileName) const override;
 
     void SetRomBrowserDisplaySettings(const RomBrowserDisplaySettings& romBrowserDisplaySettings) override;
 
-    int GetBacklightLevel() const override
-    {
-        return _appSettingsService->GetAppSettings().backlightLevel;
-    }
+    int GetBacklightLevel() const override;
 
     void SetBacklightLevel(int level) override;
     bool HasBacklightLevels() const override;
+    int GetBacklightLevelCount() const override;
 
     const RomBrowserDisplaySettings& GetRomBrowserDisplaySettings() const override
     {
@@ -141,6 +125,7 @@ private:
     TaskQueueBase* _bgTaskQueue;
     bool _favoritesFilter = false;
     CompletedFilter _completedFilter = CompletedFilter::All;
+    PlayedFilter _playedFilter = PlayedFilter::All;
     bool _bigStepJumpPending = false;
     TCHAR _triggerGameCode[8];
 
@@ -152,21 +137,6 @@ private:
     /// @brief Which saves of the rom in the current folder are on the card, bit N for
     ///        "<name>.savN", looking each one up. Slot 0 is not looked for.
     u16 FindSaveSlotsOnCard(const char* romFileName) const;
-    TCHAR _deleteRomFileName[256];
-    TCHAR _deleteSaveFileName[256];
-    /// @brief "saves/<name>.sav", or empty when the saves folder setting does not apply.
-    TCHAR _deleteFolderSaveFileName[256];
-    bool _deleteHasSave = false;
-    /// @brief Whether the save shown in the dialog is the one in the saves folder.
-    bool _deleteSaveInFolder = false;
-    /// @brief Whether the save stays when the game goes, see RequestDeleteSelected.
-    bool _deleteKeepsSave = false;
-    /// @brief Whether the slot saves (.sav1 to .sav9) go with the game. Only for games
-    ///        the loader keeps the save of, since only those have slots.
-    bool _deleteSaveSlots = false;
-    /// @brief How many slot saves were found, for the dialog's wording only.
-    u32 _deleteExtraSaveCount = 0;
-    volatile bool _deleteCompleted = false;
 
     std::unique_ptr<SdFolder> _sdFolder;
     SharedPtr<RomBrowserViewModel> _romBrowserViewModel;
@@ -192,10 +162,6 @@ private:
     ///        names the save itself.
     char _launchSavePath[sizeof(pload_params_t::savePath)];
     char _launchRefusedText[40] = "";
-    /// @brief Whether the card's Pico Loader can set a game's language (API 4), read once on
-    ///        the io thread after the first listing shows. False until then.
-    volatile bool _loaderSetsGameLanguage = false;
-    bool _loaderApiVersionQueued = false;
     bool _saveSettingsPending = false;
     std::unique_ptr<CoverRepository> _coverRepository;
     std::unique_ptr<IconRepository> _iconRepository;
@@ -208,7 +174,8 @@ private:
     void HandleFolderLoadDoneTrigger();
     void BackfillFavoritePaths();
     void HandleLaunchTrigger();
-    /// @brief The highlighted entry when it is a game, which is what the menu acts on.
+    /// @brief The highlighted entry when it is a game, which is what the
+    ///        filters sheet acts on.
     const FileInfo* GetSelectedGame() const;
     /// @brief The game code of an entry of the folder, when its file info is loaded.
     const char* FindGameCode(int index) const;
@@ -224,7 +191,5 @@ private:
     LaunchRefusal ResolveSavePath();
     bool SetSavesFolderPath(char* savePath, const TCHAR* gamePath, u32 folderLength,
         const char* saveFileName) const;
-    /// @brief Deletes one save of the game being deleted, the one in the saves folder first.
-    static void DeleteSave(const char* folderSaveFileName, const char* saveFileName);
     void LoadCheats() const;
 };

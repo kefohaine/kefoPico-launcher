@@ -30,12 +30,12 @@ private:
     {
         APP_BAR_BUTTON_BACK = 0,
 
-        // Recents, the favorites and completed filters, delete and the panels
-        // that sat behind long presses are all written out in the menu this
-        // button opens: six buttons down to three, one more than upstream.
-        APP_BAR_BUTTON_MENU,
+        // Filters, library, preferences and info, in the order they read on
+        // the bar; the menu they used to live behind is gone.
+        APP_BAR_BUTTON_FILTERS,
+        APP_BAR_BUTTON_LIBRARY,
         APP_BAR_BUTTON_DISPLAY_SETTINGS,
-        // APP_BAR_BUTTON_SETTINGS
+        APP_BAR_BUTTON_INFO
     };
 
     RomBrowserAppBarViewModel* _viewModel;

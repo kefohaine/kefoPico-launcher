@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert an image to a Pico Launcher custom icon:
 32x32 BMP, 4bpp indexed, uncompressed, with palette color 0 as transparent
-(see docs/Customization.md and BmpFileIconData.cpp).
+(see docs/TECH.md and BmpFileIconData.cpp).
 
 Usage: python3 tools/png2iconbmp.py input.png output.bmp
 """

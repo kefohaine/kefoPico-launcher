@@ -30,10 +30,11 @@ protected:
 
 private:
     DisplaySettingsViewModel* _viewModel;
-    /// @brief Whether the console has backlight levels, read once when the
-    ///        sheet is made. Without them the brightness row is never added to
-    ///        the sheet, so neither drawing nor focus may reach it.
-    bool _hasBacklightLevels;
+    /// @brief Number of backlight levels, read once when the sheet is made:
+    ///        4 on a DS Lite, 5 on a DSi, 0 on an original DS or a 3DS. Without
+    ///        levels the brightness row is never added to the sheet, so neither
+    ///        drawing nor focus may reach it.
+    int _backlightLevelCount;
 
     SharedPtr<Label2DView> _titleLabel;
     SharedPtr<IconButton2DView> _themeButton;
@@ -46,8 +47,9 @@ private:
     SharedPtr<Label2DView> _brightnessLabel;
 
     std::array<SharedPtr<IconButton2DView>, 4> _layoutOptions;
-    std::array<SharedPtr<IconButton2DView>, /*3*/2> _sortOptions;
-    std::array<SharedPtr<IconButton2DView>, 4> _brightnessOptions;
+    std::array<SharedPtr<IconButton2DView>, 3> _sortOptions;
+    /// @brief Up to five options; only the first _backlightLevelCount are shown.
+    std::array<SharedPtr<IconButton2DView>, 5> _brightnessOptions;
 
     const MaterialColorScheme* _materialColorScheme;
 

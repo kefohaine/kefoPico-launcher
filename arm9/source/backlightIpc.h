@@ -1,18 +1,25 @@
 #pragma once
 
-/// @brief Sets the DS Lite backlight level (0 = low .. 3 = max) through the
-///        ARM7. Fire-and-forget: the ARM7 applies it on its main thread (the
-///        PMIC shares the SPI bus with the touch screen) and only after
-///        detecting a DS Lite — on the original DS the backlight register
-///        mirrors the control register and must not be written. The level
-///        persists into the launched game until the console powers off.
+/// @brief Sets a backlight level through the ARM7. \p level is a 0-based index
+///        in the console's range (0 = lowest). Fire-and-forget: the ARM7 applies
+///        it on its main thread (the PMIC/MCU bus is shared with the touch
+///        screen) and only on hardware it has identified as able to take it.
+///        The level is not stored by the launcher; on a DSi the hardware keeps
+///        it as the system brightness.
 void backlight_setLevel(unsigned int level);
 
-/// @brief Registers the reply handler and asks the ARM7 whether this console
-///        has backlight levels at all. Call once after the ARM7 is up.
+/// @brief Registers the reply handler and asks the ARM7 for the level count and
+///        the level the console is on right now. Call once after the ARM7 is up.
 void backlight_init();
 
-/// @brief Whether the console has the DS Lite's four backlight levels. True
-///        until the ARM7 has answered, so nothing is hidden by mistake; false
-///        on the original DS, the DSi, and a 3DS running in DSi mode.
+/// @brief Number of backlight levels: 4 on a DS Lite, 5 on a DSi, 0 on an
+///        original DS or a 3DS. Returns 4 until the ARM7 answers, so nothing is
+///        hidden by mistake.
+int backlight_getLevelCount();
+
+/// @brief The level the console is on right now, or -1 until the ARM7 answers
+///        or when it has no levels. Read live; never persisted.
+int backlight_getLevel();
+
+/// @brief Whether the console has backlight levels at all.
 bool backlight_hasLevels();

@@ -46,7 +46,7 @@ RomBrowserTopScreenView::RomBrowserTopScreenView(
     // custom theme can move or hide it away from its own top art; clamp to the
     // screen so a malformed theme.json can't place the OBJs at coordinates that
     // wrap in OAM. The game count that used to sit in the top-left corner now
-    // opens the statistics panel instead.
+    // lives in the library sheet instead.
     auto launchInfoLayout = romBrowserViewFactory->GetTopLaunchInfoLayout();
     _launchInfoHidden = launchInfoLayout.hidden;
     _launchInfoCentered = launchInfoLayout.centered;
@@ -174,10 +174,8 @@ void RomBrowserTopScreenView::Update()
     ViewContainer::Update();
 }
 
-// The star goes to the game launched most, by the same comparator that orders
-// the statistics panel's list (LaunchedMoreThan), so the two never disagree:
-// ties go to the name that sorts first, not to whichever was stored first. Play
-// time is not consulted: only games left with the in-game exit have any.
+// The star goes to the game launched most, by LaunchedMoreThan: ties go to the
+// name that sorts first, not to whichever was stored first.
 void RomBrowserTopScreenView::RefreshMostPlayed(u32 gameDataVersion)
 {
     _mostPlayedFileName = "";

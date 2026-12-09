@@ -2,7 +2,7 @@
 #include "core/SharedPtr.h"
 #include "romBrowser/views/BottomSheetView.h"
 #include "gui/views/Label2DView.h"
-#include "romBrowser/views/menu/MenuBottomSheetView.h"
+#include "romBrowser/views/MenuItemView.h"
 #include "romBrowser/viewModels/SavePickerViewModel.h"
 
 class MaterialColorScheme;

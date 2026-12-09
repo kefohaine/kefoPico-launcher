@@ -128,7 +128,7 @@ private:
     VramState _vramStateBeforeMakeBottomScreenView;
     VramState _vramStateAfterMakeBottomScreenView;
     bool _changeDisplayMode = false;
-    // Set when a navigation started from a panel (recents/favorites/delete), so
+    // Set when a navigation started from a panel (recents/favorites), so
     // the folder that loads takes focus onto its game instead of leaving it on
     // the app-bar button that opened the panel. Consumed at FolderLoadDone.
     bool _focusListAfterFolderLoad = false;
@@ -153,21 +153,15 @@ private:
     void HandleHideGameInfoTrigger();
     void HandleShowDisplaySettingsTrigger();
     void HandleHideDisplaySettingsTrigger();
-    void HandleShowRecentsTrigger();
-    void HandleHideRecentsTrigger();
-    void HandleShowFavoritesTrigger();
-    void HandleHideFavoritesTrigger();
-    void HandleShowStatisticsTrigger();
-    void HandleHideStatisticsTrigger();
-    void HandleShowDeleteConfirmTrigger();
-    void HandleHideDeleteConfirmTrigger();
-    void HandleShowMenuTrigger();
-    void HandleHideMenuTrigger();
+    void HandleShowLibraryTrigger();
+    void HandleHideLibraryTrigger();
+    void HandleShowFiltersTrigger();
+    void HandleHideFiltersTrigger();
     void HandleShowAboutTrigger();
     void HandleHideAboutTrigger();
     void HandleShowSavePickerTrigger();
     void HandleHideSavePickerTrigger();
-    void CloseSheetIfLeavingMenu();
+    void CloseSheetIfLeavingFilters();
     void HandleNavigateTrigger();
     void HandleFolderLoadDoneTrigger();
     void HandleChangeDisplayModeTrigger(RomBrowserState newState);
