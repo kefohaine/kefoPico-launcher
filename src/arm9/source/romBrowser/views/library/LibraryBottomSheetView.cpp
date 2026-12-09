@@ -15,7 +15,6 @@
 #include "checkIcon.h"
 #include "recentIcon.h"
 #include "cheatSelector.h"
-#include "Version.h"
 #include "LibraryBottomSheetView.h"
 
 // Everything is placed from the sheet's top edge, which rests at y 32 once the
@@ -23,10 +22,6 @@
 #define TITLE_X             20
 #define TITLE_Y             16
 #define TITLE_WIDTH         128
-
-#define VERSION_X           140
-#define VERSION_WIDTH       96
-#define VERSION_DY          3
 
 #define TILES_X             20
 #define TILE_WIDTH          54
@@ -57,10 +52,6 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     , _focusManager(focusManager)
 {
     _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Library");
-
-    char text[16];
-    FormatLauncherVersion(text, sizeof(text), false);
-    _versionLabel = AddLabel(fontRepository, FontType::Medium7_5, VERSION_WIDTH, 32, text, Alignment::End);
 
     static const char* const kCaptions[TILE_COUNT] = { "in storage", "played", "favorites", "completed" };
     for (u32 i = 0; i < TILE_COUNT; i++)
@@ -140,7 +131,6 @@ void LibraryBottomSheetView::Update()
 {
     int y = _position.y;
     _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
-    _versionLabel->SetPosition(VERSION_X, y + TITLE_Y + VERSION_DY);
     for (u32 i = 0; i < TILE_COUNT; i++)
     {
         int tileX = TILES_X + (int)i * TILE_WIDTH;
@@ -214,7 +204,6 @@ void LibraryBottomSheetView::Draw(GraphicsContext& graphicsContext)
         };
 
         paint(_titleLabel, bright);
-        paint(_versionLabel, faint);
         const Rgb<8, 8, 8> tints[TILE_COUNT] = { body, body, kFavoriteRed, kCompletedGreen };
         for (u32 i = 0; i < TILE_COUNT; i++)
         {

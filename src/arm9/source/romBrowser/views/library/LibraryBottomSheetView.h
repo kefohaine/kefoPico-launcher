@@ -39,7 +39,6 @@ private:
     FocusManager* _focusManager;
 
     SharedPtr<Label2DView> _titleLabel;
-    SharedPtr<Label2DView> _versionLabel;
     SharedPtr<Label2DView> _tileNumbers[TILE_COUNT];
     SharedPtr<Label2DView> _tileCaptions[TILE_COUNT];
     u32 _tileIconVramOffsets[TILE_COUNT] = {};

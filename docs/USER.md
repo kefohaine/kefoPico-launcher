@@ -27,8 +27,8 @@ folder, and take effect when the sheet closes.
 ## Library
 
 **Library** shows games in storage, played, favorites and completed, over a
-scrollable list of every game from the card root, subfolders included. Rows
-carry heart, check and clock badges.
+scrollable list of every game from the card root, subfolders included.
+`_picoboot.nds` is excluded. Rows carry heart, check and clock badges.
 
 ## Info
 

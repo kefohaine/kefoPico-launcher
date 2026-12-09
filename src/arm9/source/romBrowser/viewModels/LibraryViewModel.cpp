@@ -96,7 +96,8 @@ namespace
                     }
                     strcpy(pending[pendingCount++].path, path);
                 }
-                else if (controller->IsGameFile(fileInfo.fname))
+                else if (strcasecmp(fileInfo.fname, "_picoboot.nds") != 0 &&
+                    controller->IsGameFile(fileInfo.fname))
                 {
                     AddGame(fileInfo.fname, path,
                         controller->GetGameDataService()->GetEntry(fileInfo.fname));
