@@ -20,10 +20,10 @@ opened from About, each in its own sheet.
 
 ## Filter
 
-The **Filter** sheet has **Mode** (Include/Exclude) and On/Off toggles for
-Favorites, Completed and Played. Include keeps games with every tag that is On;
-Exclude drops games with any tag that is On; Off tags are ignored. Filters
-combine, apply per folder, and take effect when the sheet closes.
+The **Filter** sheet has **Favorites**, **Completed** and **Played** toggles.
+Each starts on **Show** and can be switched to **Hide**: Show keeps games with
+that tag visible, Hide drops them. Filters combine, apply per folder, and take
+effect when the sheet closes.
 
 ## Library
 

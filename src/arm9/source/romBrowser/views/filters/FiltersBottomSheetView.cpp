@@ -6,7 +6,6 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "cheatSelector.h"
-#include "filtersIcon.h"
 #include "heartIcon.h"
 #include "checkIcon.h"
 #include "gamesIcon.h"
@@ -24,7 +23,7 @@
 // In the order of FiltersBottomSheetView::Item.
 static const char* const kEntryNames[] =
 {
-    "Mode", "Favorites", "Completed", "Played"
+    "Favorites", "Completed", "Played"
 };
 
 FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewModel,
@@ -38,11 +37,10 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
 
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        auto layout = i == ITEM_MODE ? MenuItemView::Layout::Menu : MenuItemView::Layout::MenuShortState;
         const Rgb<8, 8, 8>& color = i == ITEM_FAVORITES ? kFavoriteRed
             : i == ITEM_COMPLETED ? kCompletedGreen : materialColorScheme->primary;
         _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kEntryNames[i],
-            "", color, materialColorScheme, fontRepository, layout);
+            "", color, materialColorScheme, fontRepository, MenuItemView::Layout::MenuShortState);
         AddChildTail(_items[i].GetPointer());
     }
 }
@@ -55,9 +53,9 @@ void FiltersBottomSheetView::InitVram(const VramContext& vramContext)
     if (!objVramManager)
         return;
     static const unsigned int* const kTiles[ITEM_COUNT] =
-        { filtersIconTiles, heartIconTiles, checkIconTiles, gamesIconTiles };
+        { heartIconTiles, checkIconTiles, gamesIconTiles };
     static const u32 kTilesLength[ITEM_COUNT] =
-        { filtersIconTilesLen, heartIconTilesLen, checkIconTilesLen, gamesIconTilesLen };
+        { heartIconTilesLen, checkIconTilesLen, gamesIconTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -80,23 +78,17 @@ void FiltersBottomSheetView::Update()
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetPosition(ITEMS_X, y + ROWS_Y + i * ROW_SPACING);
 
-    _items[ITEM_MODE]->SetStateText(
-        _viewModel->GetFilterMode() == FilterMode::Include ? "Include" : "Exclude");
-    _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesFilterEnabled() ? "On" : "Off");
-    _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedFilterEnabled() ? "On" : "Off");
-    _items[ITEM_PLAYED]->SetStateText(_viewModel->IsPlayedFilterEnabled() ? "On" : "Off");
+    _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesHidden() ? "Hide" : "Show");
+    _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedHidden() ? "Hide" : "Show");
+    _items[ITEM_PLAYED]->SetStateText(_viewModel->IsPlayedHidden() ? "Hide" : "Show");
 
-    // Colours mean "On"; Off and Mode have no accent colour.
-    for (int i = 0; i < ITEM_COUNT; i++)
-        _items[i]->SetActive(true);
-    const Rgb<8, 8, 8>& off = _materialColorScheme->onSurfaceVariant;
-    _items[ITEM_MODE]->SetActiveColor(off);
-    _items[ITEM_FAVORITES]->SetActiveColor(_viewModel->IsFavoritesFilterEnabled()
-        ? kFavoriteRed : off);
-    _items[ITEM_COMPLETED]->SetActiveColor(_viewModel->IsCompletedFilterEnabled()
-        ? kCompletedGreen : off);
-    _items[ITEM_PLAYED]->SetActiveColor(_viewModel->IsPlayedFilterEnabled()
-        ? _materialColorScheme->primary : off);
+    // Colours mean Show; Hide has no accent colour. Every tag starts on Show.
+    _items[ITEM_FAVORITES]->SetActive(!_viewModel->IsFavoritesHidden());
+    _items[ITEM_FAVORITES]->SetActiveColor(kFavoriteRed);
+    _items[ITEM_COMPLETED]->SetActive(!_viewModel->IsCompletedHidden());
+    _items[ITEM_COMPLETED]->SetActiveColor(kCompletedGreen);
+    _items[ITEM_PLAYED]->SetActive(!_viewModel->IsPlayedHidden());
+    _items[ITEM_PLAYED]->SetActiveColor(_materialColorScheme->primary);
 
     BottomSheetView::Update();
 }
@@ -147,24 +139,21 @@ void FiltersBottomSheetView::Activate(int index)
 {
     switch (index)
     {
-        case ITEM_MODE:
-            _viewModel->ToggleFilterMode();
-            break;
         case ITEM_FAVORITES:
-            _viewModel->ToggleFavoritesFilter();
+            _viewModel->ToggleFavorites();
             break;
         case ITEM_COMPLETED:
-            _viewModel->ToggleCompletedFilter();
+            _viewModel->ToggleCompleted();
             break;
         case ITEM_PLAYED:
-            _viewModel->TogglePlayedFilter();
+            _viewModel->TogglePlayed();
             break;
     }
 }
 
 void FiltersBottomSheetView::Focus(FocusManager& focusManager)
 {
-    focusManager.Focus(_items[ITEM_MODE]);
+    focusManager.Focus(_items[ITEM_FAVORITES]);
 }
 
 void FiltersBottomSheetView::Close()

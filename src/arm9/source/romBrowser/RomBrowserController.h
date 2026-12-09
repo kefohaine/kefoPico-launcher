@@ -36,12 +36,10 @@ public:
     void LaunchSelectedOnSaveSlot(u32 saveSlot) override;
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
-    void SetFilters(FilterMode filterMode, bool favoritesFilter,
-        bool completedFilter, bool playedFilter) override;
-    FilterMode GetFilterMode() const override { return _filterMode; }
-    bool IsFavoritesFilterEnabled() const override { return _favoritesFilter; }
-    bool IsCompletedFilterEnabled() const override { return _completedFilter; }
-    bool IsPlayedFilterEnabled() const override { return _playedFilter; }
+    void SetFilters(bool hideFavorites, bool hideCompleted, bool hidePlayed) override;
+    bool IsFavoritesHidden() const override { return _hideFavorites; }
+    bool IsCompletedHidden() const override { return _hideCompleted; }
+    bool IsPlayedHidden() const override { return _hidePlayed; }
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
@@ -128,10 +126,9 @@ private:
     IBgmService* _bgmService;
     TaskQueueBase* _ioTaskQueue;
     TaskQueueBase* _bgTaskQueue;
-    FilterMode _filterMode = FilterMode::Include;
-    bool _favoritesFilter = false;
-    bool _completedFilter = false;
-    bool _playedFilter = false;
+    bool _hideFavorites = false;
+    bool _hideCompleted = false;
+    bool _hidePlayed = false;
     bool _bigStepJumpPending = false;
     TCHAR _triggerGameCode[8];
 

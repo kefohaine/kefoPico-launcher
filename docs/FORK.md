@@ -29,7 +29,7 @@ are listed.
   from About as sheets. Recently played is a sort mode. Library is a hub with
   totals and three actions — Manage Games, View Screenshots and Toggle Cheats —
   each opening its own sheet. The screenshot gallery is a sheet, not a separate
-  process. Filter is Mode Include/Exclude plus On/Off tag toggles.
+  process. Filter has Hide/Show toggles for Favorites, Completed and Played.
 - Games start from next-to-ROM saves; `/_pico/saves` mirrors them and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.
 - `gamedata.json` is now `tags.json`.

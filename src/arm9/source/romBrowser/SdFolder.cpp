@@ -34,8 +34,8 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
         {
             continue;
         }
-        bool anyFilter = filterSortParams.favoritesFilter || filterSortParams.completedFilter ||
-            filterSortParams.playedFilter;
+        bool anyFilter = filterSortParams.hideFavorites || filterSortParams.hideCompleted ||
+            filterSortParams.hidePlayed;
         if (anyFilter && filterSortParams.gameDataService &&
             classification != FileTypeClassification::Folder)
         {
@@ -43,14 +43,9 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
             bool favorite = entry && entry->favorite;
             bool completed = entry && entry->completed;
             bool played = entry && entry->launchCount > 0;
-            bool include = filterSortParams.filterMode == FilterMode::Include;
-            auto matches = [include] (bool tag)
-            {
-                return include ? tag : !tag;
-            };
-            if ((filterSortParams.favoritesFilter && !matches(favorite)) ||
-                (filterSortParams.completedFilter && !matches(completed)) ||
-                (filterSortParams.playedFilter && !matches(played)))
+            if ((filterSortParams.hideFavorites && favorite) ||
+                (filterSortParams.hideCompleted && completed) ||
+                (filterSortParams.hidePlayed && played))
             {
                 continue;
             }

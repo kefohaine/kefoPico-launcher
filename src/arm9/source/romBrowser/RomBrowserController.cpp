@@ -532,9 +532,9 @@ void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* 
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleFavorite(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    if (_favoritesFilter)
+    if (_hideFavorites)
     {
-        // an unfavorited game must drop out of the filtered view
+        // hiding favorites: toggling the mark adds or removes the game from the view
         _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
     }
 }
@@ -546,20 +546,18 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleCompleted(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    if (_completedFilter)
+    if (_hideCompleted)
     {
-        // with Only a game unmarked as completed drops out of the view, with Hidden a marked one
+        // hiding completed: toggling the mark adds or removes the game from the view
         _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
     }
 }
 
-void RomBrowserController::SetFilters(FilterMode filterMode, bool favoritesFilter,
-    bool completedFilter, bool playedFilter)
+void RomBrowserController::SetFilters(bool hideFavorites, bool hideCompleted, bool hidePlayed)
 {
-    _filterMode = filterMode;
-    _favoritesFilter = favoritesFilter;
-    _completedFilter = completedFilter;
-    _playedFilter = playedFilter;
+    _hideFavorites = hideFavorites;
+    _hideCompleted = hideCompleted;
+    _hidePlayed = hidePlayed;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }
 

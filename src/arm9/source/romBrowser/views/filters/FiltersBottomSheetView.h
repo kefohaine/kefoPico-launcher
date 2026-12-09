@@ -10,8 +10,8 @@ class MaterialColorScheme;
 class IFontRepository;
 class IVramManager;
 
-/// @brief The filters sheet behind the app bar's funnel button: Mode
-///        (Include/Exclude) plus On/Off favorite, completed and played tags.
+/// @brief The filters sheet behind the app bar's funnel button: Hide/Show
+///        toggles for favorite, completed and played games.
 class FiltersBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(FiltersBottomSheetView)
@@ -33,8 +33,7 @@ protected:
 private:
     enum Item
     {
-        ITEM_MODE = 0,
-        ITEM_FAVORITES,
+        ITEM_FAVORITES = 0,
         ITEM_COMPLETED,
         ITEM_PLAYED,
         ITEM_COUNT

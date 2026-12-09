@@ -52,7 +52,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by kefohaine", Alignment::Center);
 
     if (kLauncherRepo[0] != 0)
-        mini_snprintf(text, sizeof(text), "https://github.com/%s", kLauncherRepo);
+        mini_snprintf(text, sizeof(text), "github.com/%s", kLauncherRepo);
     else
         text[0] = 0;
     strcpy(_buildText, text);

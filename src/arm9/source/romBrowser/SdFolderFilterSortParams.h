@@ -1,7 +1,6 @@
 #pragma once
 #include "SdFolderSortType.h"
 #include "SdFolderSortDirection.h"
-#include "FilterMode.h"
 
 class IGameDataService;
 
@@ -11,13 +10,10 @@ public:
     SdFolderSortType sortType = SdFolderSortType::Name;
     SdFolderSortDirection sortDirection = SdFolderSortDirection::Ascending;
     bool includeHiddenFiles = false;
-    /// @brief Include keeps games with every enabled tag; Exclude drops games
-    ///        with any enabled tag. Requires gameDataService.
-    FilterMode filterMode = FilterMode::Include;
-    /// @brief Enabled favorite/completed/played filters.
-    bool favoritesFilter = false;
-    bool completedFilter = false;
-    bool playedFilter = false;
+    /// @brief When true, games with that tag are dropped. Requires gameDataService.
+    bool hideFavorites = false;
+    bool hideCompleted = false;
+    bool hidePlayed = false;
     /// @brief When true, folders with no visible content are dropped. Relies
     ///        on FileInfo::IsEmptyFolder() already being populated (see
     ///        SdFolderFactory::HasVisibleContent) - this flag itself does no SD
