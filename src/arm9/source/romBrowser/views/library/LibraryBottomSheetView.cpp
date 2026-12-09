@@ -11,7 +11,7 @@
 #include "../MarkerColors.h"
 #include "folderIcon.h"
 #include "gamesIcon.h"
-#include "starMarker.h"
+#include "smallHeartIconFilled.h"
 #include "checkIcon.h"
 #include "gamesIcon.h"
 #include "picturesIcon.h"
@@ -99,14 +99,14 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
     _objVramManager = objVramManager;
 
     static const unsigned int* const kTiles[TILE_COUNT] =
-        { folderIconTiles, gamesIconTiles, starMarkerTiles, checkIconTiles };
+        { folderIconTiles, gamesIconTiles, smallHeartIconFilledTiles, checkIconTiles };
     static const u32 kTilesLength[TILE_COUNT] =
-        { folderIconTilesLen, gamesIconTilesLen, starMarkerTilesLen, checkIconTilesLen };
+        { folderIconTilesLen, gamesIconTilesLen, smallHeartIconFilledTilesLen, checkIconTilesLen };
     for (u32 i = 0; i < TILE_COUNT; i++)
         _tileIconVramOffsets[i] = LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
 
     _listOffsets.selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
-    _listOffsets.favoriteVramOffset = LoadSprite(*objVramManager, starMarkerTiles, starMarkerTilesLen);
+    _listOffsets.favoriteVramOffset = LoadSprite(*objVramManager, smallHeartIconFilledTiles, smallHeartIconFilledTilesLen);
     _listOffsets.completedVramOffset = LoadSprite(*objVramManager, checkIconTiles, checkIconTilesLen);
     _listOffsets.playedVramOffset = LoadSprite(*objVramManager, gamesIconTiles, gamesIconTilesLen);
     _screenshotButton->SetGraphics(IconButton2DView::UploadGraphics(*objVramManager));

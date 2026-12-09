@@ -4,7 +4,8 @@
 #include "gui/VramContext.h"
 #include "gui/GraphicsContext.h"
 #include "gui/input/InputProvider.h"
-#include "starMarker.h"
+#include "smallHeartIcon.h"
+#include "smallHeartIconFilled.h"
 #include "../IRomBrowserController.h"
 #include "NdsGameDetailsBottomSheetView.h"
 
@@ -30,9 +31,11 @@ void NdsGameDetailsBottomSheetView::InitVram(const VramContext& vramContext)
     const auto objVramManager = vramContext.GetObjVramManager();
     if (objVramManager)
     {
+        _smallHeartIconVramOffset = objVramManager->Alloc(smallHeartIconTilesLen);
+        dma_ntrCopy32(3, smallHeartIconTiles, objVramManager->GetVramAddress(_smallHeartIconVramOffset), smallHeartIconTilesLen);
 
-        _smallHeartIconFilledVramOffset = objVramManager->Alloc(starMarkerTilesLen);
-        dma_ntrCopy32(3, starMarkerTiles, objVramManager->GetVramAddress(_smallHeartIconFilledVramOffset), starMarkerTilesLen);
+        _smallHeartIconFilledVramOffset = objVramManager->Alloc(smallHeartIconFilledTilesLen);
+        dma_ntrCopy32(3, smallHeartIconFilledTiles, objVramManager->GetVramAddress(_smallHeartIconFilledVramOffset), smallHeartIconFilledTilesLen);
 
         _favoriteChip->SetIcon(true, _smallHeartIconFilledVramOffset);
     }
