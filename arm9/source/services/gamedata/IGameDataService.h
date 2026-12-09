@@ -65,21 +65,6 @@ public:
     virtual bool RecordSaveLaunch(const char* fileName, u32 saveSlot, bool newSave,
         const char* lastPlayedDateTime, const char* gameCode = nullptr) = 0;
 
-    /// @brief Stores the language picked for the given rom file, by file name like
-    ///        the save slot. PLOAD_GAME_LANGUAGE_AUTO, the console's, creates no
-    ///        entry. Returns true when it wrote (the caller should then save).
-    virtual bool SetGameLanguage(const char* fileName, PicoLoaderGameLanguage gameLanguage,
-        const char* gameCode = nullptr) = 0;
-
-    /// @brief Drops the entry for a deleted rom file. By file name, matching how
-    ///        marks are stored.
-    virtual void RemoveEntry(const char* fileName) = 0;
-
-    /// @brief Closes the session opened by the last RecordLaunch and credits its
-    ///        game with \p playSeconds, which is 0 after a power-off.
-    /// @return True when there was a session to close (the caller should save).
-    virtual bool CloseOpenSession(u32 playSeconds) = 0;
-
     /// @brief Unordered access to all entries, for building derived lists
     ///        (e.g. recents). Indices are only valid until the next mutation.
     virtual u32 GetEntryCount() const = 0;

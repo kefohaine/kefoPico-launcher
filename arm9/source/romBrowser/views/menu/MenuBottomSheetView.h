@@ -20,11 +20,11 @@ protected:
     ~IMenuItemHost() = default;
 };
 
-/// @brief One entry of the menu: an icon, its name and, for New save, Language and
-///        Completed, the save it would start, the language the game starts in or what
-///        the completed filter does. A tap or A runs it; the
-///        sheet decides what that means. The save picker lists its saves with these too,
-///        without an icon and with the date each save was last started on.
+/// @brief One entry of the menu: an icon, its name and, for New save and
+///        Completed, the save it would start or what the completed filter does.
+///        A tap or A runs it; the sheet decides what that means. The save picker
+///        lists its saves with these too, without an icon and with the date each
+///        save was last started on.
 class MenuItemView : public ViewContainer
 {
     SHARED_ONLY(MenuItemView)
@@ -65,7 +65,7 @@ public:
     /// @brief A filter that is on draws its name and icon in its color.
     void SetActive(bool active) { _active = active; }
 
-    /// @brief Off is faded and inert, like the delete button was on a folder.
+    /// @brief Off is faded and inert.
     void SetEnabled(bool enabled) { _enabled = enabled; }
 
     /// @brief Changes the text at the end, for an item made with one.
@@ -80,7 +80,7 @@ private:
     Rgb<8, 8, 8> _activeColor;
     const MaterialColorScheme* _materialColorScheme;
     SharedPtr<Label2DView> _nameLabel;
-    /// Small gray text at the end of the item: in the menu only New save, Language and
+    /// Small gray text at the end of the item: in the menu only New save and
     /// Completed have one, in the save picker the saves with a date.
     SharedPtr<Label2DView> _stateLabel;
     u32 _iconVramOffset = 0;
@@ -101,16 +101,13 @@ private:
 /// @brief The sheet behind the app bar's "more" button: what the bar used to
 ///        hold as icons, and behind long presses, written out.
 ///
-/// Recently played, favorites, statistics and delete in two columns, then New save,
-/// which names the save it would start, next to Language, which names the language
-/// the game starts in, then the two filters, in their color while on. Picking a
-/// panel replaces this sheet with it; a filter changes and the sheet stays, to apply
-/// it when the sheet closes; New save launches the highlighted game; Language moves
-/// it to its next language and the sheet stays. Delete is faded while a folder is
-/// highlighted. New save and Language are only there for a DS game, the filters
-/// moving up into their row otherwise. New save is faded when all its saves are
-/// taken, and Language without a game code or with a loader that can't set a
-/// language. A small button at the right of the title opens the about sheet.
+/// Recently played, favorites and statistics in two columns, then New save, which
+/// names the save it would start, then the two filters, in their color while on.
+/// Picking a panel replaces this sheet with it; a filter changes and the sheet
+/// stays, to apply it when the sheet closes; New save launches the highlighted
+/// game. New save is only there for a DS game, the filters moving up into its
+/// row otherwise. New save is faded when all its saves are taken. A small button
+/// at the right of the title opens the about sheet.
 class MenuBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(MenuBottomSheetView)
@@ -138,9 +135,7 @@ private:
         ITEM_RECENTS = 0,
         ITEM_FAVORITES,
         ITEM_STATISTICS,
-        ITEM_DELETE,
         ITEM_NEW_SAVE,
-        ITEM_LANGUAGE,
         ITEM_FAVORITES_FILTER,
         ITEM_COMPLETED_FILTER,
         ITEM_COUNT
@@ -151,8 +146,8 @@ private:
     SharedPtr<Label2DView> _titleLabel;
     SharedPtr<IconButton2DView> _aboutButton;
     SharedPtr<MenuItemView> _items[ITEM_COUNT];
-    /// @brief Whether New save and Language are in the sheet: when they aren't, their items
-    ///        are made but never added, so they are neither drawn nor reached.
+    /// @brief Whether New save is in the sheet: when it isn't, its item is made
+    ///        but never added, so it is neither drawn nor reached.
     bool _isDsGame = false;
 
     MenuBottomSheetView(SharedPtr<MenuViewModel> viewModel,

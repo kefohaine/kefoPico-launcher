@@ -20,10 +20,6 @@ public:
     const GameSaveInfo* GetSaveInfo(const char* fileName, u32 saveSlot) const override;
     bool RecordSaveLaunch(const char* fileName, u32 saveSlot, bool newSave,
         const char* lastPlayedDateTime, const char* gameCode = nullptr) override;
-    bool SetGameLanguage(const char* fileName, PicoLoaderGameLanguage gameLanguage,
-        const char* gameCode = nullptr) override;
-    void RemoveEntry(const char* fileName) override;
-    bool CloseOpenSession(u32 playSeconds) override;
     u32 GetEntryCount() const override { return _entryCount; }
     const GameDataEntry& GetEntryByIndex(u32 index) const override { return _entries[index]; }
     u32 GetVersion() const override { return _version; }
@@ -53,9 +49,6 @@ private:
     ///        set would overwrite the file and destroy every mark and play stat
     ///        it still holds.
     bool _loadFailed = false;
-    String<char, FF_LFN_BUF> _sessionGameFileName;
-    String<char, 8> _sessionGameCode;
-    String<char, 20> _sessionStart;
 
     GameDataEntry* Find(const char* fileName);
     /// @brief Returns nullptr when the name cannot be stored (too long), so
@@ -63,6 +56,5 @@ private:
     GameDataEntry* GetOrCreateEntry(const char* fileName, const char* gameCode);
     const GameSaves* FindGameSaves(const GameDataEntry& entry) const;
     GameSaves& GetOrCreateGameSaves(GameDataEntry& entry);
-    void ClearSession();
     void Load();
 };

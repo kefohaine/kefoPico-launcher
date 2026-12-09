@@ -8,7 +8,6 @@
 #include "gui/OamBuilder.h"
 #include "gui/input/InputProvider.h"
 #include "../MarkerColors.h"
-#include "../PlayTime.h"
 #include "RecentListItemView.h"
 
 #define HEART_X            4
@@ -42,24 +41,17 @@ void RecentListItemView::SetEntry(const GameDataEntry* entry, int index)
     _index = index;
     _nameLabel->SetText(entry->fileName.GetString());
     char subtitle[16];
-    if (_viewModel->GetKind() == GameListKind::Favorites)
+    // show the last-played date: "YYYY-MM-DD HH:MM" -> "DD/MM HH:MM"
+    const char* lastPlayed = entry->lastPlayed.GetString();
+    if (strlen(lastPlayed) >= 16)
     {
-        FormatPlayTime(subtitle, sizeof(subtitle), entry->playSeconds);
+        mini_snprintf(subtitle, sizeof(subtitle), "%c%c/%c%c %c%c:%c%c",
+            lastPlayed[8], lastPlayed[9], lastPlayed[5], lastPlayed[6],
+            lastPlayed[11], lastPlayed[12], lastPlayed[14], lastPlayed[15]);
     }
     else
     {
-        // recents show the last-played date: "YYYY-MM-DD HH:MM" -> "DD/MM HH:MM"
-        const char* lastPlayed = entry->lastPlayed.GetString();
-        if (strlen(lastPlayed) >= 16)
-        {
-            mini_snprintf(subtitle, sizeof(subtitle), "%c%c/%c%c %c%c:%c%c",
-                lastPlayed[8], lastPlayed[9], lastPlayed[5], lastPlayed[6],
-                lastPlayed[11], lastPlayed[12], lastPlayed[14], lastPlayed[15]);
-        }
-        else
-        {
-            subtitle[0] = 0;
-        }
+        subtitle[0] = 0;
     }
     _dateLabel->SetText(subtitle);
 }

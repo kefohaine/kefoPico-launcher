@@ -23,7 +23,6 @@ public:
             || state == RomBrowserState::Recents
             || state == RomBrowserState::Favorites
             || state == RomBrowserState::Statistics
-            || state == RomBrowserState::DeleteConfirm
             || state == RomBrowserState::Menu
             || state == RomBrowserState::About
             || state == RomBrowserState::SavePicker

@@ -12,7 +12,6 @@ enum class RomBrowserState
     Recents,
     Favorites,
     Statistics,
-    DeleteConfirm,
     Menu,
     About,
     SavePicker

@@ -11,7 +11,6 @@
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
 #include "../MarkerColors.h"
-#include "../PlayTime.h"
 #include "folderIcon.h"
 #include "gamesIcon.h"
 #include "smallHeartIconFilled.h"
@@ -50,13 +49,8 @@
 #define HEADING_Y           70
 #define HEADING_WIDTH       160
 
-// The library's total play time, on the heading's line against the right edge.
-#define TOTAL_X             140
-#define TOTAL_WIDTH         96
-
 // Rank, name and count on one line, the count against the right edge so the
-// three numbers line up and read as a column. The count carries the game's play
-// time after it when there is any, "12x  3h20".
+// three numbers line up and read as a column.
 #define ROW_FIRST_Y         82
 #define ROW_SPACING         14
 #define RANK_X              20
@@ -119,14 +113,6 @@ StatisticsBottomSheetView::StatisticsBottomSheetView(SharedPtr<StatisticsViewMod
 
     _headingLabel = AddLabel(fontRepository, FontType::Medium7_5, HEADING_WIDTH, 32, "Most played");
 
-    char playTime[16];
-    FormatPlayTime(playTime, sizeof(playTime), _viewModel->GetTotalPlaySeconds());
-    if (playTime[0] != 0)
-    {
-        mini_snprintf(text, sizeof(text), "%s played", playTime);
-        _totalLabel = AddLabel(fontRepository, FontType::Medium7_5, TOTAL_WIDTH, 24, text, Alignment::End);
-    }
-
     char name[FF_LFN_BUF + 1];
     _topCount = std::min(_viewModel->GetTopCount(), TOP_COUNT);
     for (u32 t = 0; t < _topCount; t++)
@@ -136,11 +122,7 @@ StatisticsBottomSheetView::StatisticsBottomSheetView(SharedPtr<StatisticsViewMod
         _rankLabels[t] = AddLabel(fontRepository, FontType::Regular10, RANK_WIDTH, 3, text);
         CopyNameWithoutExtension(name, sizeof(name), entry.fileName.GetString());
         _nameLabels[t] = AddLabel(fontRepository, FontType::Regular10, NAME_WIDTH, NAME_MAX_CHARS, name);
-        FormatPlayTime(playTime, sizeof(playTime), entry.playSeconds);
-        if (playTime[0] != 0)
-            mini_snprintf(text, sizeof(text), "%ux  %s", entry.launchCount, playTime);
-        else
-            mini_snprintf(text, sizeof(text), "%ux", entry.launchCount);
+        mini_snprintf(text, sizeof(text), "%ux", entry.launchCount);
         _countLabels[t] = AddLabel(fontRepository, FontType::Regular10, COUNT_WIDTH, 24, text, Alignment::End);
     }
 
@@ -226,8 +208,6 @@ void StatisticsBottomSheetView::Update()
     }
     if (_headingLabel)
         _headingLabel->SetPosition(HEADING_X, y + HEADING_Y);
-    if (_totalLabel)
-        _totalLabel->SetPosition(TOTAL_X, y + HEADING_Y);
     for (u32 t = 0; t < _topCount; t++)
     {
         int rowY = y + ROW_FIRST_Y + (int)t * ROW_SPACING;
@@ -291,7 +271,6 @@ void StatisticsBottomSheetView::Draw(GraphicsContext& graphicsContext)
         }
 
         paint(_headingLabel, body);
-        paint(_totalLabel, faint);
         for (u32 t = 0; t < _topCount; t++)
         {
             paint(_rankLabels[t], faint);

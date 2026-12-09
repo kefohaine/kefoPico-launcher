@@ -27,8 +27,6 @@
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/recents/RecentsBottomSheetView.h"
 #include "romBrowser/views/statistics/StatisticsBottomSheetView.h"
-#include "romBrowser/viewModels/DeleteConfirmViewModel.h"
-#include "romBrowser/views/deleteconfirm/DeleteConfirmBottomSheetView.h"
 #include "romBrowser/views/menu/MenuBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
@@ -429,16 +427,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideStatisticsTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowDeleteConfirm:
-        {
-            HandleShowDeleteConfirmTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideDeleteConfirm:
-        {
-            HandleHideDeleteConfirmTrigger();
-            break;
-        }
         case RomBrowserStateTrigger::ShowMenu:
         {
             HandleShowMenuTrigger();
@@ -575,22 +563,6 @@ void App::HandleHideStatisticsTrigger()
         _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-void App::HandleShowDeleteConfirmTrigger()
-{
-    CloseSheetIfLeavingMenu();
-    auto deleteConfirmViewModel = SharedPtr<DeleteConfirmViewModel>::MakeShared(&_romBrowserController);
-    auto deleteConfirmDialog = DeleteConfirmBottomSheetView::CreateShared(
-        std::move(deleteConfirmViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(deleteConfirmDialog));
-}
-
-void App::HandleHideDeleteConfirmTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
 void App::HandleShowMenuTrigger()
 {
     auto menuViewModel = SharedPtr<MenuViewModel>::MakeShared(&_romBrowserController);
@@ -650,10 +622,9 @@ void App::CloseSheetIfLeavingMenu()
 
 void App::HandleNavigateTrigger()
 {
-    // navigation can also start from inside the recents/favorites/delete sheets
+    // navigation can also start from inside the recents/favorites sheets
     auto previousState = _romBrowserController.GetStateMachine().GetPreviousState();
-    if (previousState == RomBrowserState::Recents || previousState == RomBrowserState::Favorites ||
-        previousState == RomBrowserState::DeleteConfirm)
+    if (previousState == RomBrowserState::Recents || previousState == RomBrowserState::Favorites)
     {
         _dialogPresenter.CloseDialog();
         // Focus stays on the app-bar button while the sheet closes (the presenter

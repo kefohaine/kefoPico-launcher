@@ -9,15 +9,10 @@
 #include "core/math/RgbMixer.h"
 #include "gui/GraphicsContext.h"
 #include "gui/Gx.h"
-#include "romBrowser/views/deleteconfirm/DeleteConfirmBottomSheetView.h"
-#include "settings/viewModels/ThemeDeleteConfirmViewModel.h"
 #include "settings/viewModels/ThemeListViewModel.h"
 #include "themes/ThemeInfoFactory.h"
 #include "themes/ThemeFactory.h"
 #include "SettingsProcess.h"
-
-/// How long the sheet shows how a delete went before it closes by itself.
-#define DELETE_RESULT_FRAMES    120
 
 SettingsProcess::SettingsProcess(IAppSettingsService& appSettingsService)
     : _mainObjPltt(GFX_PLTT_OBJ_MAIN)
@@ -161,8 +156,6 @@ void SettingsProcess::LoadTheme()
     _theme = ThemeFactory().CreateFromThemeInfo(themeInfo.get());
     themeInfo.reset();
     _theme->LoadRomBrowserResources(_mainVramContext, _subVramContext);
-    // _topBackground = _theme->CreateRomBrowserTopBackground();
-    // _topBackground->LoadResources(*_theme, _subVramContext);
     _bottomBackground = _theme->CreateRomBrowserBottomBackground();
     _bottomBackground->LoadResources(*_theme, _mainVramContext);
 }
@@ -212,12 +205,7 @@ void SettingsProcess::Update()
     {
         HandleInput();
     }
-    SyncDeleteSheet();
 
-    // if (_topBackground)
-    // {
-    //     _topBackground->Update();
-    // }
     if (_bottomBackground)
     {
         _bottomBackground->Update();
@@ -232,11 +220,7 @@ void SettingsProcess::Update()
 void SettingsProcess::HandleInput()
 {
     _focusManager.Update(_inputRepeater);
-    // While a delete is asked for, running or showing its result, taps belong
-    // to the sheet; the list behind it must not take them, even in the frame
-    // before the sheet appears.
-    bool toSheet = _dialogPresenter.IsBottomSheetVisible()
-        || _settingsController->GetDeleteState() != ThemeDeleteState::None;
+    bool toSheet = _dialogPresenter.IsBottomSheetVisible();
     Point touchPoint;
     if (_inputRepeater.Triggered(InputKey::Touch) &&
         _inputRepeater.GetCurrentTouchPoint(touchPoint))
@@ -268,56 +252,6 @@ void SettingsProcess::HandleInput()
     }
 }
 
-void SettingsProcess::SyncDeleteSheet()
-{
-    switch (_settingsController->GetDeleteState())
-    {
-        case ThemeDeleteState::Confirming:
-        {
-            if (!_deleteSheetShown)
-            {
-                auto viewModel = SharedPtr<ThemeDeleteConfirmViewModel>::MakeShared(_settingsController.get());
-                _dialogPresenter.ShowDialog(DeleteConfirmBottomSheetView::CreateShared(
-                    std::move(viewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository()));
-                _deleteSheetShown = true;
-            }
-            break;
-        }
-        case ThemeDeleteState::Finished:
-        {
-            // the sheet shows how it went for a moment, then closes by itself
-            // once: a partial delete restarts the selector here, and the sheet
-            // must keep its result on screen while the selector fades out
-            if (++_deleteResultFrames == DELETE_RESULT_FRAMES)
-            {
-                _settingsController->EndDeleteTheme();
-            }
-            break;
-        }
-        case ThemeDeleteState::None:
-        {
-            // Forget the sheet at once: mashing A cancels it and asks again
-            // while it is still sliding out, and that new request must get a
-            // sheet of its own (the presenter queues it behind the old one).
-            _deleteResultFrames = 0;
-            _deleteSheetShown = false;
-            // The delete sheet is the only one this screen has, so with no
-            // delete asked for, any sheet still up is closed. CloseDialog does
-            // nothing until a sheet is fully up, so it is asked every frame.
-            if (_dialogPresenter.IsBottomSheetVisible())
-            {
-                _dialogPresenter.CloseDialog();
-            }
-            break;
-        }
-        case ThemeDeleteState::Deleting:
-        {
-            _settingsController->UpdateDeleteTheme();
-            break;
-        }
-    }
-}
-
 void SettingsProcess::Draw()
 {
     gx_reset();
@@ -345,10 +279,6 @@ void SettingsProcess::Draw()
     mainGraphicsContext.SetPriority(3);
     subGraphicsContext.SetPriority(2);
 
-    // if (_topBackground)
-    // {
-    //     _topBackground->Draw(subGraphicsContext);
-    // }
     if (_bottomBackground)
     {
         _bottomBackground->Draw(mainGraphicsContext);
@@ -382,10 +312,6 @@ void SettingsProcess::VBlank()
     }
     _mainObjPltt.VBlank();
 
-    // if (_topBackground)
-    // {
-    //     _topBackground->VBlank();
-    // }
     if (_bottomBackground)
     {
         _bottomBackground->VBlank();

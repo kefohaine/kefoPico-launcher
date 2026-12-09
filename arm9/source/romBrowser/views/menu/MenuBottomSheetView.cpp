@@ -16,9 +16,7 @@
 #include "recentIcon.h"
 #include "smallHeartIconFilled.h"
 #include "statsIcon.h"
-#include "trashIcon.h"
 #include "plusIcon.h"
-#include "languageIcon.h"
 #include "heartIcon.h"
 #include "checkIcon.h"
 #include "infoIcon.h"
@@ -79,9 +77,7 @@ static constexpr MenuEntry kEntries[] =
     { "Recently played", 0, 0 },
     { "Favorites", 0, 1 },
     { "Statistics", 1, 0 },
-    { "Delete game", 1, 1 },
     { "New save", 2, 0 },
-    { "Language", 2, 1 },
     { "Only favorites", 3, 0 },
     { "Completed", 3, 1 }
 };
@@ -90,15 +86,6 @@ static const char* GetCompletedFilterName(CompletedFilter completedFilter)
 {
     return completedFilter == CompletedFilter::Hidden ? "Hidden"
         : completedFilter == CompletedFilter::Only ? "Only" : "All";
-}
-
-// By PicoLoaderGameLanguage, from Japanese to Korean.
-static constexpr const char* kGameLanguageNames[] =
-    { "Japanese", "English", "French", "German", "Italian", "Spanish", "Chinese", "Korean" };
-
-static const char* GetGameLanguageName(PicoLoaderGameLanguage gameLanguage)
-{
-    return gameLanguage == PLOAD_GAME_LANGUAGE_AUTO ? "Console" : kGameLanguageNames[gameLanguage];
 }
 
 MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const char* name,
@@ -259,7 +246,6 @@ MenuBottomSheetView::MenuBottomSheetView(SharedPtr<MenuViewModel> viewModel,
     for (int i = 0; i < ITEM_COUNT; i++)
     {
         const char* stateText = i == ITEM_NEW_SAVE && newSaveSlot != 0 ? newSaveText
-            : i == ITEM_LANGUAGE ? GetGameLanguageName(_viewModel->GetGameLanguage())
             : i == ITEM_COMPLETED_FILTER ? GetCompletedFilterName(_viewModel->GetCompletedFilter()) : nullptr;
         _items[i] = MenuItemView::CreateShared(this, i, CELL_WIDTH,
             kEntries[i].name, stateText, i == ITEM_COMPLETED_FILTER ? kCompletedGreen : kFavoriteRed,
@@ -269,7 +255,6 @@ MenuBottomSheetView::MenuBottomSheetView(SharedPtr<MenuViewModel> viewModel,
             AddChildTail(_items[i].GetPointer());
     }
     _items[ITEM_NEW_SAVE]->SetEnabled(newSaveSlot != 0);
-    _items[ITEM_LANGUAGE]->SetEnabled(_viewModel->CanPickGameLanguage());
 }
 
 void MenuBottomSheetView::InitVram(const VramContext& vramContext)
@@ -280,11 +265,11 @@ void MenuBottomSheetView::InitVram(const VramContext& vramContext)
     if (!objVramManager)
         return;
     static const unsigned int* const kTiles[ITEM_COUNT] =
-        { recentIconTiles, smallHeartIconFilledTiles, statsIconTiles, trashIconTiles, plusIconTiles,
-          languageIconTiles, heartIconTiles, checkIconTiles };
+        { recentIconTiles, smallHeartIconFilledTiles, statsIconTiles, plusIconTiles,
+          heartIconTiles, checkIconTiles };
     static const u32 kTilesLength[ITEM_COUNT] =
-        { recentIconTilesLen, smallHeartIconFilledTilesLen, statsIconTilesLen, trashIconTilesLen, plusIconTilesLen,
-          languageIconTilesLen, heartIconTilesLen, checkIconTilesLen };
+        { recentIconTilesLen, smallHeartIconFilledTilesLen, statsIconTilesLen, plusIconTilesLen,
+          heartIconTilesLen, checkIconTilesLen };
     _aboutButton->SetIconVramOffset(LoadSprite(*objVramManager, infoIconTiles, infoIconTilesLen));
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
@@ -332,7 +317,6 @@ void MenuBottomSheetView::Update()
         int x = ITEMS_X + kEntries[i].column * CELL_WIDTH;
         _items[i]->SetPosition(x, y + ROWS_Y + GetRow(i) * ROW_SPACING);
     }
-    _items[ITEM_DELETE]->SetEnabled(_viewModel->CanDeleteSelected());
     _items[ITEM_FAVORITES_FILTER]->SetActive(_viewModel->IsFavoritesFilterEnabled());
     _items[ITEM_COMPLETED_FILTER]->SetActive(_viewModel->GetCompletedFilter() != CompletedFilter::All);
     BottomSheetView::Update();
@@ -423,18 +407,9 @@ void MenuBottomSheetView::Activate(int index)
         case ITEM_STATISTICS:
             _viewModel->ShowStatistics();
             break;
-        case ITEM_DELETE:
-            // faded on a folder and inert with it: the controller checks too
-            _viewModel->RequestDeleteSelected();
-            break;
         case ITEM_NEW_SAVE:
             // faded and inert without a free save: the view model checks
             _viewModel->StartNewSave();
-            break;
-        case ITEM_LANGUAGE:
-            // faded and inert while there is no language to pick: the view model checks
-            _viewModel->PickNextGameLanguage();
-            _items[ITEM_LANGUAGE]->SetStateText(GetGameLanguageName(_viewModel->GetGameLanguage()));
             break;
         case ITEM_FAVORITES_FILTER:
             // the filters apply when the menu closes, see MenuViewModel::Close

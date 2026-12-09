@@ -18,25 +18,19 @@
 #define KEY_FAVORITE          "favorite"
 #define KEY_COMPLETED         "completed"
 #define KEY_LAUNCH_COUNT      "launchCount"
-#define KEY_PLAY_MINUTES      "playMinutes"
-#define KEY_PLAY_SECONDS      "playSeconds"
 #define KEY_LAST_PLAYED       "lastPlayed"
 #define KEY_PATH              "path"
 #define KEY_SAVE_SLOT         "saveSlot"
-#define KEY_GAME_LANGUAGE     "gameLanguage"
 #define KEY_SAVES             "saves"
 #define KEY_SAVE_NAME         "name"
-#define KEY_SESSION_GAME      "sessionGame"
-#define KEY_SESSION_GAME_CODE "sessionGameCode"
-#define KEY_SESSION_START     "sessionStart"
 
 // ArduinoJson silently drops data when its pool is exhausted, so the pool is
 // sized from the entry count (write) or file size (read) instead of a fixed
 // JSON_RESERVED_SIZE like settings.json uses.
 // The per-entry budget is generous on purpose. Strings are LINKED, not copied:
 // every key and value here is a const char* that ArduinoJson stores as a pointer
-// (StringStoragePolicy::Link), so an entry only costs its ~8 16-byte VariantSlots
-// - on the order of 128 bytes, not the 440 reserved. Do NOT "correct" this by
+// (StringStoragePolicy::Link), so an entry only costs its ~6 16-byte VariantSlots
+// - on the order of 96 bytes, not the 440 reserved. Do NOT "correct" this by
 // adding the fileName and path lengths: those bytes live in _entries and in the
 // parse buffer, never in the pool.
 #define JSON_POOL_BASE_SIZE       4096
@@ -241,30 +235,6 @@ void JsonGameDataService::RecordLaunch(const char* fileName, const char* gameCod
     entry->launchCount++;
     entry->lastPlayed = lastPlayedDateTime;
     entry->path = fullPath;
-    // a play session opens now and closes at the next launcher boot
-    _sessionGameFileName = fileName;
-    _sessionGameCode = isUsableGameCode(gameCode) ? gameCode : "";
-    _sessionStart = lastPlayedDateTime;
-    _version++;
-}
-
-bool JsonGameDataService::CloseOpenSession(u32 playSeconds)
-{
-    if (_sessionStart.GetString()[0] == 0)
-        return false;
-
-    // by name, like every other lookup: a rom renamed since its launch gets nothing
-    if (auto* entry = Find(_sessionGameFileName.GetString()))
-        entry->playSeconds += playSeconds;
-    ClearSession();
-    return true;
-}
-
-void JsonGameDataService::ClearSession()
-{
-    _sessionStart = "";
-    _sessionGameFileName = "";
-    _sessionGameCode = "";
     _version++;
 }
 
@@ -333,38 +303,12 @@ bool JsonGameDataService::RecordSaveLaunch(const char* fileName, u32 saveSlot, b
     return changed;
 }
 
-bool JsonGameDataService::SetGameLanguage(const char* fileName, PicoLoaderGameLanguage gameLanguage,
-    const char* gameCode)
-{
-    // the console's language is what a game without an entry gets already
-    if (gameLanguage == PLOAD_GAME_LANGUAGE_AUTO && !Find(fileName))
-        return false;
-    auto* entry = GetOrCreateEntry(fileName, gameCode);
-    if (!entry)
-        return false;
-    entry->gameLanguage = (u8)gameLanguage;
-    _version++;
-    return true;
-}
-
-void JsonGameDataService::RemoveEntry(const char* fileName)
-{
-    GameDataEntry* entry = Find(fileName);
-    if (!entry)
-        return;
-    if (entry->gameSavesIndex != GameDataEntry::kNoGameSaves)
-        _gameSaves[entry->gameSavesIndex].inUse = false;
-    _entryCount--;
-    *entry = _entries[_entryCount];
-    _version++;
-}
-
 void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
 {
     // The file existed but this run could not read it, so memory holds at most
     // a fraction of what is on the card. A save rewrites the whole file, and the
     // prune below drops every default-valued entry, so writing now would destroy
-    // marks and play time for good. Better to lose this session's changes.
+    // marks and statistics for good. Better to lose this session's changes.
     if (_loadFailed)
     {
         LOG_ERROR("Game data not saved: the existing file failed to load\n");
@@ -387,9 +331,8 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
                 hasSaveInfo |= !isEmpty(save);
         }
         // entries reset back to all-default state are pruned on write
-        if (!entry.favorite && !entry.completed && entry.launchCount == 0 && entry.playMinutes == 0 &&
-            entry.playSeconds == 0 && entry.saveSlot == 0 && entry.gameLanguage == PLOAD_GAME_LANGUAGE_AUTO &&
-            !hasSaveInfo)
+        if (!entry.favorite && !entry.completed && entry.launchCount == 0 &&
+            entry.saveSlot == 0 && !hasSaveInfo)
             continue;
         auto game = games[entry.fileName.GetString()].to<JsonObject>();
         if (entry.gameCode.GetString()[0] != 0)
@@ -400,18 +343,12 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
             game[KEY_COMPLETED] = true;
         if (entry.launchCount > 0)
             game[KEY_LAUNCH_COUNT] = entry.launchCount;
-        if (entry.playMinutes > 0)
-            game[KEY_PLAY_MINUTES] = entry.playMinutes;
-        if (entry.playSeconds > 0)
-            game[KEY_PLAY_SECONDS] = entry.playSeconds;
         if (entry.lastPlayed.GetString()[0] != 0)
             game[KEY_LAST_PLAYED] = entry.lastPlayed.GetString();
         if (entry.path.GetString()[0] != 0)
             game[KEY_PATH] = entry.path.GetString();
         if (entry.saveSlot != 0)
             game[KEY_SAVE_SLOT] = entry.saveSlot;
-        if (entry.gameLanguage != PLOAD_GAME_LANGUAGE_AUTO)
-            game[KEY_GAME_LANGUAGE] = entry.gameLanguage;
         if (hasSaveInfo)
         {
             auto saves = game[KEY_SAVES].to<JsonObject>();
@@ -427,13 +364,6 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
                     saveJson[KEY_LAST_PLAYED] = save.lastPlayed.GetString();
             }
         }
-    }
-    if (_sessionStart.GetString()[0] != 0)
-    {
-        json[KEY_SESSION_GAME] = _sessionGameFileName.GetString();
-        if (_sessionGameCode.GetString()[0] != 0)
-            json[KEY_SESSION_GAME_CODE] = _sessionGameCode.GetString();
-        json[KEY_SESSION_START] = _sessionStart.GetString();
     }
     if (json.overflowed())
     {
@@ -588,16 +518,11 @@ void JsonGameDataService::Load()
         entry->favorite = item.value()[KEY_FAVORITE] | false;
         entry->completed = item.value()[KEY_COMPLETED] | false;
         entry->launchCount = item.value()[KEY_LAUNCH_COUNT] | 0u;
-        entry->playMinutes = item.value()[KEY_PLAY_MINUTES] | 0u;
-        entry->playSeconds = item.value()[KEY_PLAY_SECONDS] | 0u;
         entry->lastPlayed = item.value()[KEY_LAST_PLAYED] | "";
         entry->path = item.value()[KEY_PATH] | "";
         // a slot this build can't name a save for falls back to the regular one
         u32 saveSlot = item.value()[KEY_SAVE_SLOT] | 0u;
         entry->saveSlot = saveSlot <= kMaxSaveSlot ? (u8)saveSlot : 0;
-        // like the loader, anything past Korean is the console's language
-        u32 gameLanguage = item.value()[KEY_GAME_LANGUAGE] | (u32)PLOAD_GAME_LANGUAGE_AUTO;
-        entry->gameLanguage = gameLanguage <= PLOAD_GAME_LANGUAGE_KOREAN ? gameLanguage : PLOAD_GAME_LANGUAGE_AUTO;
         for (auto saveJson : item.value()[KEY_SAVES].as<JsonObjectConst>())
         {
             // "0" to "9"; like saveSlot, one this build has no save for is dropped
@@ -617,7 +542,4 @@ void JsonGameDataService::Load()
                 GetOrCreateGameSaves(*entry).saves[key[0] - '0'] = save;
         }
     }
-    _sessionGameFileName = json[KEY_SESSION_GAME] | "";
-    _sessionGameCode = json[KEY_SESSION_GAME_CODE] | "";
-    _sessionStart = json[KEY_SESSION_START] | "";
 }

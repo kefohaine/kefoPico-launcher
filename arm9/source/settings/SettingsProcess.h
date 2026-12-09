@@ -52,12 +52,10 @@ private:
     Animator<int> _fadeAnimator;
 
     TaskQueue<32, sizeof(TaskBase) + 32> _ioTaskQueue;
-    /// 4 KB, as in App: FatFs puts its long name buffer on this stack in every
-    /// call, and the theme delete walks folders from this thread.
+    /// 4 KB, as in App: FatFs puts its long name buffer on this stack in every call.
     u32 _ioTaskThreadStack[4096 / 4];
 
     std::unique_ptr<ITheme> _theme;
-    std::unique_ptr<IThemeBackground> _topBackground;
     std::unique_ptr<IThemeBackground> _bottomBackground;
 
     IAppSettingsService& _appSettingsService;
@@ -71,8 +69,6 @@ private:
     FocusManager _focusManager;
     /// After _focusManager and _mainObjDialogVram: it reads both when built.
     DialogPresenter _dialogPresenter;
-    bool _deleteSheetShown = false;
-    int _deleteResultFrames = 0;
 
     ChipView::VramToken _chipViewVram;
     IconButton2DView::VramToken _iconButtonViewVram;
@@ -90,7 +86,6 @@ private:
     void MainLoop();
     void Update();
     void HandleInput();
-    void SyncDeleteSheet();
     void Draw();
     void VBlank();
     void VCountIrq();

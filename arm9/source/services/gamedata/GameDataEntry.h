@@ -2,7 +2,6 @@
 #include <string.h>
 #include "core/String.h"
 #include "fat/ff.h"
-#include "picoLoader7.h"
 
 /// @brief The name PicoDex gave one of a game's saves, and when the game was last
 ///        started on it. See IGameDataService::GetSaveInfo.
@@ -34,11 +33,6 @@ struct GameDataEntry
     ///        the two would then disagree (issue #7).
     String<char, 8> gameCode;
     u32 launchCount = 0;
-    /// @brief Play time from older versions, which timed the clock until the next
-    ///        launcher boot. Kept in the file, no longer added to or shown.
-    u32 playMinutes = 0;
-    /// @brief Play time Pico Loader Enhanced measured, from the frames the game ran.
-    u32 playSeconds = 0;
     bool favorite = false;
     /// @brief Marked as finished by the user (long-press X in the browser).
     bool completed = false;
@@ -47,9 +41,6 @@ struct GameDataEntry
     ///        0 is the regular .sav, 1 to IGameDataService::kMaxSaveSlot use
     ///        .sav1 to .sav9.
     u8 saveSlot = 0;
-    /// @brief The language the game starts in, a PicoLoaderGameLanguage:
-    ///        PLOAD_GAME_LANGUAGE_AUTO for the console's.
-    u8 gameLanguage = PLOAD_GAME_LANGUAGE_AUTO;
     /// @brief "YYYY-MM-DD HH:MM", empty when never launched. Lexicographic
     ///        order equals chronological order.
     String<char, 20> lastPlayed;
@@ -63,9 +54,8 @@ struct GameDataEntry
     u16 gameSavesIndex = kNoGameSaves;
 };
 
-/// @brief Orders games by launches, ties by file name regardless of case, so
-///        the star on the top screen and the statistics panel's list are built
-///        from the same rule and never name different games.
+/// @brief Orders games by launches, ties by file name regardless of case, for
+///        the most-launched star on the top screen.
 inline bool LaunchedMoreThan(const GameDataEntry& a, const GameDataEntry& b)
 {
     return a.launchCount > b.launchCount ||

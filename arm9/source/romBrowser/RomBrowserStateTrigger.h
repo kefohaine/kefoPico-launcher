@@ -19,8 +19,6 @@ enum class RomBrowserStateTrigger
     HideFavorites,
     ShowStatistics,
     HideStatistics,
-    ShowDeleteConfirm,
-    HideDeleteConfirm,
     ShowMenu,
     HideMenu,
     ShowAbout,

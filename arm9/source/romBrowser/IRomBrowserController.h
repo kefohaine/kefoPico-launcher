@@ -41,13 +41,6 @@ public:
     virtual u32 FindNewSaveSlotOfSelected() const = 0;
     /// @brief Launches the highlighted game with that save, as the save picker would.
     virtual void LaunchSelectedOnSaveSlot(u32 saveSlot) = 0;
-    /// @brief The language the highlighted DS game starts in.
-    virtual PicoLoaderGameLanguage GetGameLanguageOfSelected() const = 0;
-    /// @brief The languages the loader lets the highlighted DS game start in, bit N for
-    ///        PicoLoaderGameLanguage N, or 0 without a game code or with a loader that
-    ///        can't set a language.
-    virtual u32 GetGameLanguageMaskOfSelected() const = 0;
-    virtual void SetGameLanguageOfSelected(PicoLoaderGameLanguage gameLanguage) = 0;
     virtual void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
     virtual void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
     /// @brief Sets both filters and rebuilds the browser's list, which from the menu
@@ -71,28 +64,6 @@ public:
     /// @brief The about sheet, reached from the menu.
     virtual void ShowAbout() = 0;
     virtual void HideAbout() = 0;
-    /// @brief Whether the highlighted entry can be deleted at all. Folders and
-    ///        support files cannot, so the app bar dims its delete button rather
-    ///        than offering one that does nothing.
-    virtual bool CanDeleteSelected() const = 0;
-    virtual void RequestDeleteSelected() = 0;
-    virtual void CancelDelete() = 0;
-    virtual void ConfirmDelete() = 0;
-    /// @brief File that will be deleted. Deliberately a dedicated buffer, NOT
-    ///        _triggerFileInfo: the launch flows overwrite that one, and a
-    ///        delete must never act on anything but the file the user saw.
-    virtual const char* GetDeleteRomFileName() const = 0;
-    /// @brief Save file that goes with the game, empty when there is none. It is
-    ///        deleted along with the game unless DeleteKeepsSave says it stays.
-    ///        Valid while the delete confirmation is shown.
-    virtual const char* GetDeleteSaveFileName() const = 0;
-    /// @brief Whether deleting the game leaves its save alone, as for a rom an
-    ///        emulator runs. Valid while the delete confirmation is shown.
-    virtual bool DeleteKeepsSave() const = 0;
-    /// @brief How many save slot files (.sav1 to .sav9) go with the game, on top of
-    ///        the save GetDeleteSaveFileName names. Valid while the delete
-    ///        confirmation is shown.
-    virtual u32 GetDeleteExtraSaveCount() const = 0;
     virtual void GotoSettingsScreen() = 0;
 
     virtual void Update() = 0;

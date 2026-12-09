@@ -110,47 +110,6 @@ void RomBrowserController::LaunchSelectedOnSaveSlot(u32 saveSlot)
     LaunchSaveSlot(saveSlot);
 }
 
-PicoLoaderGameLanguage RomBrowserController::GetGameLanguageOfSelected() const
-{
-    const auto* entry = _gameDataService->GetEntry(GetSelectedGame()->GetFileName());
-    return entry ? (PicoLoaderGameLanguage)entry->gameLanguage : PLOAD_GAME_LANGUAGE_AUTO;
-}
-
-// the languages Pico Loader accepts for the region the game code ends in
-// (NdsLoader::GetSupportedLanguagesByRegion)
-u32 RomBrowserController::GetGameLanguageMaskOfSelected() const
-{
-    const char* gameCode = FindGameCode(_romBrowserViewModel->GetSelectedItem());
-    if (!_loaderSetsGameLanguage || !gameCode)
-        return 0;
-    switch (gameCode[3])
-    {
-        case 'A':
-        case 'O':
-            return 0xFF; // sold in every region: any
-        case 'J':
-            return 0x01; // Japanese
-        case 'E':
-        case 'T':
-            return 0x26; // English, French and Spanish
-        case 'U':
-            return 0x02; // English
-        case 'C':
-            return 0x40; // Chinese
-        case 'K':
-            return 0x80; // Korean
-        default:
-            return 0x3E; // English, French, German, Italian and Spanish
-    }
-}
-
-void RomBrowserController::SetGameLanguageOfSelected(PicoLoaderGameLanguage gameLanguage)
-{
-    const char* gameCode = FindGameCode(_romBrowserViewModel->GetSelectedItem());
-    if (_gameDataService->SetGameLanguage(GetSelectedGame()->GetFileName(), gameLanguage, gameCode))
-        _gameDataService->SaveAsync(_ioTaskQueue);
-}
-
 const FileInfo* RomBrowserController::GetSelectedGame() const
 {
     if (!_romBrowserViewModel.IsValid())
@@ -317,76 +276,6 @@ void RomBrowserController::ShowStatistics()
     _stateMachine.Fire(RomBrowserStateTrigger::ShowStatistics);
 }
 
-// only games: deleting folders would need recursion, and deleting random
-// support files from the launcher is asking for trouble. The app bar asks the
-// same question to decide whether to dim its delete button, so the button and
-// the action can never disagree about what is deletable.
-bool RomBrowserController::CanDeleteSelected() const
-{
-    return GetSelectedGame() != nullptr;
-}
-
-void RomBrowserController::RequestDeleteSelected()
-{
-    if (!CanDeleteSelected())
-        return;
-    int selectedItem = _romBrowserViewModel->GetSelectedItem();
-    const auto& item = _romBrowserViewModel->GetFileInfoManager().GetItem(selectedItem);
-
-    StringUtil::Copy(_deleteRomFileName, item.GetFileName(),
-        sizeof(_deleteRomFileName) / sizeof(_deleteRomFileName[0]));
-    // "<name minus extension>.sav" is the save convention used by the loader
-    // and by the gba emulators next to their roms
-    StringUtil::Copy(_deleteSaveFileName, _deleteRomFileName,
-        sizeof(_deleteSaveFileName) / sizeof(_deleteSaveFileName[0]));
-    TCHAR* dot = strrchr(_deleteSaveFileName, '.');
-    if (dot)
-        *dot = 0;
-    strlcat(_deleteSaveFileName, ".sav", sizeof(_deleteSaveFileName));
-    // An emulator run through a file association may not follow that convention, and a
-    // "<name>.sav" next to its rom may then be the save of a DS game with the same name,
-    // so deleting such a rom keeps that save. The dialog says it stays.
-    _deleteKeepsSave = !item.GetFileType()->HasKnownSave();
-    // With the saves folder on, the loader looks in "saves/" first, so that is the save
-    // that goes with the game when it is there. Only when the folder has none does the
-    // save next to the game go, as before: with a folder save present, the one next to
-    // it may belong to a game of another system with the same name.
-    _deleteFolderSaveFileName[0] = 0;
-    if (_appSettingsService->GetAppSettings().saveLocation == SaveLocation::SavesFolder &&
-        item.GetFileType()->UsesLoaderSave() &&
-        strlen(_deleteSaveFileName) + 6 < sizeof(_deleteFolderSaveFileName))
-    {
-        strcpy(_deleteFolderSaveFileName, "saves/");
-        strcat(_deleteFolderSaveFileName, _deleteSaveFileName);
-    }
-    // Existence checks drive only the confirm dialog's wording; ConfirmDelete
-    // deletes the save without checking it is there, so a wrong answer here
-    // never leaves the save behind. At worst the dialog names the save next
-    // to the game while the one in the folder is what goes.
-    FILINFO fileInfo;
-    _deleteSaveInFolder = _deleteFolderSaveFileName[0] != 0 &&
-        f_stat(_deleteFolderSaveFileName, &fileInfo) == FR_OK;
-    _deleteHasSave = _deleteSaveInFolder || f_stat(_deleteSaveFileName, &fileInfo) == FR_OK;
-    // The slot saves hold the game's progress just like the regular one, and nothing else
-    // would ever clean them up. Only a game the loader keeps the save of has slots: for an
-    // emulator's rom, a "<name>.sav1" next to it would belong to a DS game.
-    _deleteSaveSlots = !_deleteKeepsSave && item.GetFileType()->UsesLoaderSave();
-    _deleteExtraSaveCount = 0;
-    if (_deleteSaveSlots && !item.AreSaveSlotsIncomplete())
-    {
-        // noted when the folder was read, in either place, so counting them reads nothing
-        _deleteExtraSaveCount = __builtin_popcount(item.GetSaveSlots() & ~1u);
-    }
-    else if (_deleteSaveSlots)
-    {
-        // The saves folder wasn't read to its end, so look for each one: the dialog
-        // must not name fewer saves than ConfirmDelete deletes.
-        _deleteExtraSaveCount = __builtin_popcount(FindSaveSlotsOnCard(_deleteRomFileName));
-    }
-
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowDeleteConfirm);
-}
-
 void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const
 {
     rtc_datetime_t dateTime;
@@ -395,65 +284,6 @@ void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) co
     mini_snprintf(buffer, bufferLength, "20%02x-%02x-%02x %02x:%02x",
         dateTime.date.year, dateTime.date.month, dateTime.date.monthDay,
         dateTime.time.hour, dateTime.time.minute);
-}
-
-void RomBrowserController::CancelDelete()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideDeleteConfirm);
-}
-
-void RomBrowserController::ConfirmDelete()
-{
-    _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
-    {
-        FRESULT result = f_unlink(_deleteRomFileName);
-        if (result != FR_OK)
-        {
-            LOG_ERROR("Couldn't delete file (%d)\n", result);
-        }
-        else if (!_deleteKeepsSave)
-        {
-            DeleteSave(_deleteFolderSaveFileName, _deleteSaveFileName);
-            if (_deleteSaveSlots)
-            {
-                // Heap-allocated so it doesn't live on the io task's stack.
-                // "saves/<name>.savN", with the name alone at +6 for the save next to the game
-                const u32 slotPathLength = 6 + 256;
-                auto slotPath = std::make_unique<TCHAR[]>(slotPathLength);
-                strcpy(slotPath.get(), "saves/");
-                for (u32 slot = 1; slot <= IGameDataService::kMaxSaveSlot; slot++)
-                {
-                    if (BuildSaveFileName(_deleteRomFileName, slot, &slotPath[6], slotPathLength - 6))
-                    {
-                        DeleteSave(_deleteFolderSaveFileName[0] != 0 ? slotPath.get() : "", &slotPath[6]);
-                    }
-                }
-            }
-        }
-        _deleteCompleted = true;
-        return TaskResult<void>::Completed();
-    });
-}
-
-// Deletes the save without checking it is there: its name is derived from the rom and
-// f_unlink harmlessly returns FR_NO_FILE when there is none. Do NOT gate on a main-thread
-// existence check — SD access from that thread is unreliable and used to skip this. The
-// saves folder goes first; only when it has nothing does the save next to the rom go, as
-// before. Any other failure leaves both alone: the dialog named the folder save, so no
-// other file may go.
-void RomBrowserController::DeleteSave(const char* folderSaveFileName, const char* saveFileName)
-{
-    FRESULT saveResult = folderSaveFileName[0] == 0
-        ? FR_NO_PATH
-        : f_unlink(folderSaveFileName);
-    if (saveResult == FR_NO_FILE || saveResult == FR_NO_PATH)
-    {
-        f_unlink(saveFileName);
-    }
-    else if (saveResult != FR_OK)
-    {
-        LOG_ERROR("Couldn't delete %s (%d)\n", folderSaveFileName, saveResult);
-    }
 }
 
 void RomBrowserController::HideStatistics()
@@ -529,15 +359,6 @@ bool RomBrowserController::HasBacklightLevels() const
 
 void RomBrowserController::Update()
 {
-    if (_deleteCompleted)
-    {
-        _deleteCompleted = false;
-        // the deleted game's favorite/stats entry goes with it
-        _gameDataService->RemoveEntry(_deleteRomFileName);
-        _gameDataService->SaveAsync(_ioTaskQueue);
-        // reload the current folder so the deleted file disappears
-        NavigateToPath(".");
-    }
     _stateMachine.Update();
     if (_stateMachine.HasStateChanged())
     {
@@ -548,12 +369,6 @@ void RomBrowserController::Update()
         case RomBrowserState::Start:
         {
             LOG_DEBUG("RomBrowserState::Start\n");
-            // a launcher boot closes the session the last launch opened, with the
-            // play time Pico Loader Enhanced measured
-            if (_gameDataService->CloseOpenSession(pload_getPlaySeconds()))
-            {
-                _gameDataService->SaveAsync(_ioTaskQueue);
-            }
             const auto& lastUsed = _appSettingsService->GetAppSettings().lastUsedFilePath;
             if (strlen(lastUsed.GetString()) != 0)
             {
@@ -567,16 +382,6 @@ void RomBrowserController::Update()
         }
         case RomBrowserState::Browser:
         {
-            // once, a frame after the first listing shows, so it waits behind that listing's icons
-            if (!_loaderApiVersionQueued && !_stateMachine.HasStateChanged())
-            {
-                _loaderApiVersionQueued = true;
-                _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
-                {
-                    _loaderSetsGameLanguage = pload_readApiVersion() >= 4;
-                    return TaskResult<void>::Completed();
-                });
-            }
             break;
         }
         case RomBrowserState::LoadingFolder:
@@ -895,7 +700,6 @@ void RomBrowserController::BeginLaunch()
     if (_triggerFileInfo.GetFileType()->UsesLoaderSave())
     {
         const auto* entry = _gameDataService->GetEntry(_triggerFileInfo.GetFileName());
-        pload_setGameLanguage(entry ? (PicoLoaderGameLanguage)entry->gameLanguage : PLOAD_GAME_LANGUAGE_AUTO);
         u32 lastSaveSlot = entry ? entry->saveSlot : 0;
         // Only a game with more than one save shows the picker, where the dates and names
         // go. One that already has them keeps its main save's date current too, for when
@@ -925,8 +729,6 @@ void RomBrowserController::BeginLaunch()
         _gameDataService->RecordLaunch(_triggerFileInfo.GetFileName(), gameCode, fullPath, lastPlayed);
         gameDataChanged = true;
     }
-    pload_setCountPlayTime(_appSettingsService->GetAppSettings().launchTracking);
-    pload_setExitComboKeys(_appSettingsService->GetAppSettings().exitComboKeys);
     if (gameDataChanged)
         _gameDataService->SaveAsync(_ioTaskQueue);
     _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
