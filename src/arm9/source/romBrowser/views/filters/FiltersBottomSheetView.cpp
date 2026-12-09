@@ -3,6 +3,7 @@
 #include "gui/VramContext.h"
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
+#include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "cheatSelector.h"
@@ -12,13 +13,13 @@
 #include "../MarkerColors.h"
 #include "FiltersBottomSheetView.h"
 
-#define TITLE_X             20
-#define TITLE_Y             16
+#define TITLE_X             sheet::TitleX
+#define TITLE_Y             sheet::Padding
 
-#define ITEMS_X             16
-#define ITEM_WIDTH          224
-#define ROWS_Y              40
-#define ROW_SPACING         24
+#define ITEMS_X             sheet::Border
+#define ITEM_WIDTH          sheet::ContentWidth
+#define ROWS_Y              sheet::Below(TITLE_Y, sheet::TitleHeight)
+#define ROW_SPACING         sheet::MenuRowHeight
 
 // In the order of FiltersBottomSheetView::Item.
 static const char* const kEntryNames[] =
@@ -31,7 +32,8 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
     : _viewModel(std::move(viewModel))
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel = Label2DView::CreateShared(128, 16, 25, fontRepository->GetFont(FontType::Medium11));
+    _titleLabel = Label2DView::CreateShared(sheet::TitleWidth, sheet::TitleHeight, 25,
+        fontRepository->GetFont(FontType::Medium11));
     _titleLabel->SetText("Filter");
     AddChildTail(_titleLabel.GetPointer());
 

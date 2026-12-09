@@ -7,6 +7,7 @@
 #include "gui/palette/DirectPalette.h"
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
+#include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "lnhChipLogo.h"
@@ -26,13 +27,13 @@
 #define LOGO_Y              10
 #define NAME_Y              46
 #define BY_Y                58
-#define BUILD_X             16
+#define BUILD_X             sheet::Border
 #define BUILD_WIDTH         168
 #define BUILD_Y             74
 #define COMMIT_X            184
 #define COMMIT_WIDTH        56
-#define ROWS_Y              94
-#define ROW_SPACING         24
+#define ROWS_Y              sheet::Below(BUILD_Y, sheet::RowHeight)
+#define ROW_SPACING         sheet::MenuRowHeight
 
 static const char* const kItemNames[2] = { "Preferences", "Keybinds" };
 
@@ -65,7 +66,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
 
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        _items[i] = MenuItemView::CreateShared(this, i, 224, kItemNames[i], nullptr,
+        _items[i] = MenuItemView::CreateShared(this, i, sheet::ContentWidth, kItemNames[i], nullptr,
             materialColorScheme->primary, materialColorScheme, fontRepository);
         AddChildTail(_items[i].GetPointer());
     }
@@ -121,7 +122,7 @@ void AboutBottomSheetView::Update()
     _buildLabel->SetPosition(BUILD_X, y + BUILD_Y);
     _commitLabel->SetPosition(COMMIT_X, y + BUILD_Y);
     for (int i = 0; i < ITEM_COUNT; i++)
-        _items[i]->SetPosition(16, y + ROWS_Y + i * ROW_SPACING);
+        _items[i]->SetPosition(sheet::Border, y + ROWS_Y + i * ROW_SPACING);
     BottomSheetView::Update();
 }
 

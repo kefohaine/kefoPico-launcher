@@ -3,6 +3,7 @@
 #include "gui/VramContext.h"
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
+#include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "folderIcon.h"
@@ -12,17 +13,17 @@
 #include "cheatSelector.h"
 #include "ManageGamesBottomSheetView.h"
 
-#define TITLE_X             20
-#define TITLE_Y             16
-#define TITLE_WIDTH         128
+#define TITLE_X             sheet::TitleX
+#define TITLE_Y             sheet::Padding
+#define TITLE_WIDTH         sheet::TitleWidth
 
-#define MESSAGE_X           20
-#define MESSAGE_Y           52
+#define MESSAGE_X           sheet::TitleX
+#define MESSAGE_Y           LIST_Y
 #define MESSAGE_WIDTH       200
 
-#define LIST_X              16
-#define LIST_Y              44
-#define LIST_WIDTH          224
+#define LIST_X              sheet::Border
+#define LIST_Y              sheet::Below(TITLE_Y, sheet::TitleHeight)
+#define LIST_WIDTH          sheet::ContentWidth
 #define LIST_HEIGHT         136
 
 #define LONG_PRESS_FRAMES   30

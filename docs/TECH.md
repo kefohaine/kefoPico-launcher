@@ -37,6 +37,16 @@ The script builds with BlocksDS v1.16.x in the
 containing `LAUNCHER.nds`. Object files and other intermediates go to
 `build/cache/`.
 
+## Sheet layout
+
+Bottom sheets share their vertical rhythm through `gui/views/SheetLayout.h`.
+Content starts `sheet::Padding` (16 px) below the sheet's top edge, and each
+block after it starts `sheet::Spacing` (8 px) below the previous block's bottom.
+Nothing is anchored to the sheet's bottom edge: a taller title or an extra line
+pushes the rest of the content down with it. The same header fixes the border
+inset (`Border`, 16 px), content width (224 px), title/row/menu heights and the
+16 px icon and 64x32 selector sizes, so sheets use one set of measurements.
+
 ## Library scan
 
 The library scan walks from `/` through every folder on the current drive, on

@@ -3,30 +3,27 @@
 #include "gui/GraphicsContext.h"
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
+#include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "ScreenshotsBottomSheetView.h"
 
-#define TITLE_X             20
-#define TITLE_Y             16
-#define TITLE_WIDTH         128
+#define TITLE_X             sheet::TitleX
+#define TITLE_Y             sheet::Padding
+#define TITLE_WIDTH         sheet::TitleWidth
 
 #define SORT_X              140
-#define SORT_Y              16
+#define SORT_Y              TITLE_Y
 #define SORT_WIDTH          96
 
-#define STATUS_X            20
-#define STATUS_Y            36
+#define STATUS_X            sheet::TitleX
+#define STATUS_Y            sheet::Below(TITLE_Y, sheet::TitleHeight)
 #define STATUS_WIDTH        200
 
-#define ROWS_Y              54
+#define ROWS_Y              sheet::Below(STATUS_Y, sheet::RowHeight)
 #define ROW_SPACING         20
-#define ROW_WIDTH           224
+#define ROW_WIDTH           sheet::ContentWidth
 #define ROW_MAX_CHARS       64
-
-#define HINT_X              20
-#define HINT_Y              174
-#define HINT_WIDTH          224
 
 ScreenshotsBottomSheetView::ScreenshotsBottomSheetView(SharedPtr<ScreenshotsViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
@@ -36,8 +33,6 @@ ScreenshotsBottomSheetView::ScreenshotsBottomSheetView(SharedPtr<ScreenshotsView
     _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Screenshots", Alignment::Start);
     _sortLabel = AddLabel(fontRepository, FontType::Regular10, SORT_WIDTH, 20, "", Alignment::End);
     _statusLabel = AddLabel(fontRepository, FontType::Regular10, STATUS_WIDTH, 40, "", Alignment::Start);
-    _hintLabel = AddLabel(fontRepository, FontType::Medium7_5, HINT_WIDTH, 40,
-        "A: favorite.   L/R: sort.", Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
         _rows[i] = AddLabel(fontRepository, FontType::Regular10, ROW_WIDTH, ROW_MAX_CHARS, "", Alignment::Start);
 }
@@ -94,7 +89,6 @@ void ScreenshotsBottomSheetView::Update()
     _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
     _sortLabel->SetPosition(SORT_X, y + SORT_Y);
     _statusLabel->SetPosition(STATUS_X, y + STATUS_Y);
-    _hintLabel->SetPosition(HINT_X, y + HINT_Y);
     for (int i = 0; i < VISIBLE_ROWS; i++)
         _rows[i]->SetPosition(TITLE_X, y + ROWS_Y + i * ROW_SPACING);
 
@@ -112,7 +106,7 @@ void ScreenshotsBottomSheetView::Update()
     else if (_viewModel->GetCount() == 0)
         _statusLabel->SetText("No screenshots.");
     else
-        _statusLabel->SetText("");
+        _statusLabel->SetText("A: favorite.  L/R: sort.");
 
     BottomSheetView::Update();
 }
@@ -125,7 +119,6 @@ void ScreenshotsBottomSheetView::Draw(GraphicsContext& graphicsContext)
         auto backColor = _materialColorScheme->GetColor(md::sys::color::surfaceContainerLow);
         const Rgb<8, 8, 8>& bright = _materialColorScheme->onSurface;
         const Rgb<8, 8, 8>& body = _materialColorScheme->onSurfaceVariant;
-        const Rgb<8, 8, 8>& faint = _materialColorScheme->outline;
 
         auto paint = [&](const SharedPtr<Label2DView>& label, const Rgb<8, 8, 8>& color)
         {
@@ -139,7 +132,6 @@ void ScreenshotsBottomSheetView::Draw(GraphicsContext& graphicsContext)
         paint(_titleLabel, bright);
         paint(_sortLabel, body);
         paint(_statusLabel, body);
-        paint(_hintLabel, faint);
         for (int i = 0; i < VISIBLE_ROWS; i++)
         {
             int idx = _scroll + i;

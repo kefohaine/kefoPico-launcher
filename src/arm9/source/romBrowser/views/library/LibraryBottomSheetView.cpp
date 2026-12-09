@@ -8,6 +8,7 @@
 #include "themes/IFontRepository.h"
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
+#include "gui/views/SheetLayout.h"
 #include "../MarkerColors.h"
 #include "folderIcon.h"
 #include "gamesIcon.h"
@@ -20,25 +21,25 @@
 
 // Everything is placed from the sheet's top edge, which rests at y 32 once the
 // sheet is open.
-#define TITLE_X             20
-#define TITLE_Y             16
-#define TITLE_WIDTH         128
+#define TITLE_X             sheet::TitleX
+#define TITLE_Y             sheet::Padding
+#define TITLE_WIDTH         sheet::TitleWidth
 
-#define TILES_X             20
+#define TILES_X             sheet::TitleX
 #define TILE_WIDTH          54
-#define TILE_Y              34
+#define TILE_Y              sheet::Below(TITLE_Y, sheet::TitleHeight)
 #define TILE_ICON_DX        7
 #define TILE_NUMBER_DX      27
 #define TILE_NUMBER_DY      1
 #define TILE_NUMBER_WIDTH   32
-#define CAPTION_Y           52
+#define CAPTION_Y           (TILE_Y + 18)
 
-#define ITEMS_X             16
-#define ITEM_WIDTH          224
-#define ITEMS_Y             68
-#define ITEM_SPACING        24
+#define ITEMS_X             sheet::Border
+#define ITEM_WIDTH          sheet::ContentWidth
+#define ITEMS_Y             sheet::Below(CAPTION_Y, sheet::RowHeight)
+#define ITEM_SPACING        sheet::MenuRowHeight
 
-#define ICON_SIZE           16
+#define ICON_SIZE           sheet::IconSize
 
 LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)

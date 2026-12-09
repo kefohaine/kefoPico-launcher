@@ -27,14 +27,13 @@ protected:
     void Close() override;
 
 private:
-    static constexpr int VISIBLE_ROWS = 6;
+    static constexpr int VISIBLE_ROWS = 5;
 
     SharedPtr<ScreenshotsViewModel> _viewModel;
     const MaterialColorScheme* _materialColorScheme;
     SharedPtr<Label2DView> _titleLabel;
     SharedPtr<Label2DView> _sortLabel;
     SharedPtr<Label2DView> _statusLabel;
-    SharedPtr<Label2DView> _hintLabel;
     SharedPtr<Label2DView> _rows[VISIBLE_ROWS];
 
     int _selected = 0;

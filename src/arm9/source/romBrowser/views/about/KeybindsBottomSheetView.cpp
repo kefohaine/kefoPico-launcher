@@ -3,17 +3,17 @@
 #include "gui/GraphicsContext.h"
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
+#include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "../../IRomBrowserController.h"
 #include "KeybindsBottomSheetView.h"
 
-#define TITLE_X             20
-#define TITLE_Y             16
-// Start the list just under the title's 16 px label, rather than stretching
-// the last row to the sheet's bottom edge.
-#define ROWS_Y              (TITLE_Y + 20)
-#define ROW_SPACING         24
+#define TITLE_X             sheet::TitleX
+#define TITLE_Y             sheet::Padding
+// Start the list just under the title, then step by one standard menu row.
+#define ROWS_Y              sheet::Below(TITLE_Y, sheet::TitleHeight)
+#define ROW_SPACING         sheet::MenuRowHeight
 #define BUTTON_X            20
 #define BUTTON_WIDTH        72
 #define ACTION_X            96
@@ -38,7 +38,7 @@ KeybindsBottomSheetView::KeybindsBottomSheetView(IRomBrowserController* controll
     : _controller(controller)
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, 128, 25, "Keybinds", Alignment::Start);
+    _titleLabel = AddLabel(fontRepository, FontType::Medium11, sheet::TitleWidth, 25, "Keybinds", Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
         _buttons[i] = AddLabel(fontRepository, FontType::Regular10, BUTTON_WIDTH, 10, "", Alignment::Start);
