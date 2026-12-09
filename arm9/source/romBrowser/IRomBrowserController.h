@@ -97,13 +97,16 @@ public:
     virtual void SetRomBrowserDisplaySettings(
         const RomBrowserDisplaySettings& romBrowserDisplaySettings) = 0;
 
-    /// @brief DS Lite backlight level (0..3), or -1 when the user never
-    ///        picked one (the firmware's level is left untouched then).
+    /// @brief The level the console is on right now (0-based), or -1 until the
+    ///        ARM7 reports it. Read live; never stored by the launcher.
     virtual int GetBacklightLevel() const = 0;
+    /// @brief Applies a level immediately; it is not written to settings.
     virtual void SetBacklightLevel(int level) = 0;
-    /// @brief Whether this console has backlight levels to set (the DS Lite
-    ///        does; the original DS, the DSi and the 3DS do not).
+    /// @brief Whether this console has backlight levels to set.
     virtual bool HasBacklightLevels() const = 0;
+    /// @brief Number of backlight levels: 4 on a DS Lite, 5 on a DSi, 0 on an
+    ///        original DS or a 3DS.
+    virtual int GetBacklightLevelCount() const = 0;
 
     virtual const FileInfo& GetTriggerFileInfo() const = 0;
 };

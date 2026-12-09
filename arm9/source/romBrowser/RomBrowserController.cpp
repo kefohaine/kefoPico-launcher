@@ -31,11 +31,6 @@ RomBrowserController::RomBrowserController(
     , _ioTaskQueue(ioTaskQueue), _bgTaskQueue(bgTaskQueue)
     , _fileTypeProvider(appSettingsService->GetAppSettings())
 {
-    // restore the user's backlight level at boot (harmless to re-apply when
-    // this process is re-entered from the settings screen)
-    int backlightLevel = appSettingsService->GetAppSettings().backlightLevel;
-    if (backlightLevel >= 0)
-        backlight_setLevel(backlightLevel);
 }
 
 void RomBrowserController::NavigateToPath(const TCHAR* name)
@@ -340,16 +335,20 @@ void RomBrowserController::SetRomBrowserDisplaySettings(
 
 void RomBrowserController::SetBacklightLevel(int level)
 {
-    if (level < 0 || level > 3)
+    if (level < 0 || level > 4)
         return;
-    auto& appSettings = _appSettingsService->GetAppSettings();
-    if (appSettings.backlightLevel != level)
-    {
-        appSettings.backlightLevel = (s8)level;
-        _saveSettingsPending = true;
-    }
-    // apply immediately; no browser rebuild is needed for this
+    // apply immediately and keep it in memory only
     backlight_setLevel(level);
+}
+
+int RomBrowserController::GetBacklightLevel() const
+{
+    return backlight_getLevel();
+}
+
+int RomBrowserController::GetBacklightLevelCount() const
+{
+    return backlight_getLevelCount();
 }
 
 bool RomBrowserController::HasBacklightLevels() const

@@ -67,6 +67,11 @@ public:
         return _romBrowserController->HasBacklightLevels();
     }
 
+    int GetBacklightLevelCount() const
+    {
+        return _romBrowserController->GetBacklightLevelCount();
+    }
+
     void Close()
     {
         _romBrowserController->HideDisplaySettings();

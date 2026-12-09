@@ -80,13 +80,10 @@ public:
 
     void SetRomBrowserDisplaySettings(const RomBrowserDisplaySettings& romBrowserDisplaySettings) override;
 
-    int GetBacklightLevel() const override
-    {
-        return _appSettingsService->GetAppSettings().backlightLevel;
-    }
-
+    int GetBacklightLevel() const override;
     void SetBacklightLevel(int level) override;
     bool HasBacklightLevels() const override;
+    int GetBacklightLevelCount() const override;
 
     const RomBrowserDisplaySettings& GetRomBrowserDisplaySettings() const override
     {

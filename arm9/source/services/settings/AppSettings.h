@@ -11,9 +11,6 @@ public:
     String<char, 16> language = "english";
     String<char, 64> theme = "material";
     String<char, 256> lastUsedFilePath = "";
-    /// @brief DS Lite backlight level (0 = low .. 3 = max), or -1 to leave
-    ///        the firmware's level untouched.
-    s8 backlightLevel = -1;
     SaveLocation saveLocation = SaveLocation::NextToRom;
     /// @brief Whether a launch is recorded in the game data (launch count
     ///        and last played). Off, nothing about launches is written;

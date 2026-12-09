@@ -78,6 +78,52 @@ static bool hasPmicBacklightLevels()
     return (levels & 0xF0) == 0x40 && (mirror & 0xF0) == 0x40;
 }
 
+/// @brief Whether this is a 3DS/2DS running in DSi mode. The probe is the one
+///        TWiLight Menu++ uses: MCU register 0x71 reads back 0xD2 on a DSi and
+///        something else on a 3DS. The original value is restored, and the
+///        result is cached because it costs two I2C transfers. The 3DS has no
+///        DSi-style brightness register, so its brightness must stay with the
+///        system.
+static bool sIs3DS = false;
+static bool sIs3DSKnown = false;
+
+static bool is3DS()
+{
+    if (!sIs3DSKnown)
+    {
+        u8 backup = mcu_readReg(0x71);
+        mcu_writeReg(0x71, 0xD2);
+        sIs3DS = mcu_readReg(0x71) != 0xD2;
+        mcu_writeReg(0x71, backup);
+        sIs3DSKnown = true;
+    }
+    return sIs3DS;
+}
+
+static u8 getBacklightLevelCount()
+{
+    if (isDSiMode())
+        return is3DS() ? 0 : 5;
+    return hasPmicBacklightLevels() ? 4 : 0;
+}
+
+/// @brief The level the console is on right now. Read on every ask; never
+///        stored by the launcher. A DSi keeps its level in the MCU, a DS Lite
+///        in its PMIC; the original DS and 3DS have none to read.
+static u8 getCurrentBacklightLevel()
+{
+    if (isDSiMode())
+    {
+        if (is3DS())
+            return 0;
+        u8 level = mcu_readReg(MCU_REG_BACKLIGHT);
+        return level > 4 ? 4 : level;
+    }
+    if (hasPmicBacklightLevels())
+        return pmic_readRegister(PMIC_REG_BACKLIGHT) & PMIC_BACKLIGHT_MASK;
+    return 0;
+}
+
 // BIOS sleep turns the DS Lite backlight off. Keep the level that was active
 // before sleeping so it can be restored immediately after the lid wakes the
 // console. On the original DS this register mirrors the control register, so
@@ -183,28 +229,45 @@ static void backlightIpcHandler(u32 channel, u32 data, void* arg)
         sBacklightAskPending = 1;
         return;
     }
-    sPendingBacklight = (data & PMIC_BACKLIGHT_MASK) + 1;
+    sPendingBacklight = (data & 0x0F) + 1;
 }
 
 static void applyPendingBacklight()
 {
     if (mem_swapByte(0, &sBacklightAskPending) != 0)
     {
-        // the same test the level write relies on below
-        ipc_sendFifoMessage(IPC_CHANNEL_PMIC, hasPmicBacklightLevels() ? 1 : 0);
+        // count in the low byte, current level in the next one
+        u32 reply = getBacklightLevelCount() | ((u32)getCurrentBacklightLevel() << 8);
+        ipc_sendFifoMessage(IPC_CHANNEL_PMIC, reply);
     }
     u8 pending = mem_swapByte(0, &sPendingBacklight);
     if (pending != 0)
     {
-        u8 backlight = pmic_readRegister(PMIC_REG_BACKLIGHT);
+        u8 level = pending - 1;
+        if (isDSiMode())
+        {
+            // A 3DS owns its brightness; MCU 0x41 is not a brightness register
+            // there, so never write it.
+            if (is3DS())
+                return;
+            if (level > 4)
+                level = 4;
+            // Both panels on, as libnds does before writing the level.
+            u8 control = pmic_readRegister(PMIC_REG_CONTROL);
+            pmic_writeRegister(PMIC_REG_CONTROL,
+                control | PMIC_CONTROL_BOTTOM_BACKLIGHT_ENABLE | PMIC_CONTROL_TOP_BACKLIGHT_ENABLE);
+            mcu_writeReg(MCU_REG_BACKLIGHT, level);
+        }
         // DS Lite only. On the original DS registers 4..7F are MIRRORS of
         // 0..3, so this read actually hit the control register — writing it
         // back with modified low bits would clobber the sound amplifier there.
-        // On a DSi or 3DS the write would land on bits that do nothing.
-        if (hasPmicBacklightLevels())
+        else if (hasPmicBacklightLevels())
         {
+            if (level > 3)
+                level = 3;
+            u8 backlight = pmic_readRegister(PMIC_REG_BACKLIGHT);
             pmic_writeRegister(PMIC_REG_BACKLIGHT,
-                (backlight & ~PMIC_BACKLIGHT_MASK) | (pending - 1));
+                (backlight & ~PMIC_BACKLIGHT_MASK) | level);
         }
     }
 }
