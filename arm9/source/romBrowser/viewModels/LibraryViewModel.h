@@ -1,8 +1,5 @@
 #pragma once
-#include <memory>
-#include <vector>
 #include "../IRomBrowserController.h"
-#include "services/gamedata/IGameDataService.h"
 
 /// @brief One game found by the library scan.
 struct LibraryGame
@@ -15,21 +12,21 @@ struct LibraryGame
 };
 
 /// @brief View model for the library sheet. Scans the whole SD card on the IO
-///        thread, from the root through every subfolder, and exposes the games
-///        it finds with their marks. The sheet polls Poll() until it returns
-///        true, which happens once when the scan is done.
+///        thread and exposes the games it finds. The scan state is a plain
+///        file-static buffer, not std::vector/std::shared_ptr: those pull in
+///        libstdc++'s exception pool initializer, which allocates before the
+///        launcher's heap exists and leaves a white screen.
 class LibraryViewModel
 {
 public:
     explicit LibraryViewModel(IRomBrowserController* romBrowserController);
 
-    /// @brief Returns true once, on the frame the scan has completed. Computes
-    ///        the counts from the scanned list at that point.
+    /// @brief Returns true once, on the frame the scan has completed.
     bool Poll();
 
-    bool IsScanning() const { return !_done; }
-    u32 GetGameCount() const { return _gameCount; }
-    const LibraryGame& GetGame(u32 index) const { return _state->games[index]; }
+    bool IsScanning() const;
+    u32 GetGameCount() const;
+    const LibraryGame& GetGame(u32 index) const;
     u32 GetPlayedCount() const { return _playedCount; }
     u32 GetFavoriteCount() const { return _favoriteCount; }
     u32 GetCompletedCount() const { return _completedCount; }
@@ -37,19 +34,10 @@ public:
     void Close() { _romBrowserController->HideLibrary(); }
 
 private:
-    struct ScanState
-    {
-        std::vector<LibraryGame> games;
-        volatile bool done = false;
-    };
-
     IRomBrowserController* _romBrowserController;
-    std::shared_ptr<ScanState> _state;
     bool _done = false;
     u32 _gameCount = 0;
     u32 _playedCount = 0;
     u32 _favoriteCount = 0;
     u32 _completedCount = 0;
-
-    void StartScan();
 };
