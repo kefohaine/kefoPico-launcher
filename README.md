@@ -83,7 +83,8 @@ Bug reports, ideas and pull requests are welcome.
 Icons by [icons8](https://icons8.com/).
 
 This project is licensed under the Zlib license. See `LICENSE`. Additional
-licenses may apply; see the `licenses/` directory.
+licenses may apply; see the `LICENSE` files next to the third-party sources and
+`licenses/newlib.txt`.
 
 ## Credits
 
