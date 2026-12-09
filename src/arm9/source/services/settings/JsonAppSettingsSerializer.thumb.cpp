@@ -166,6 +166,11 @@ void JsonAppSettingsSerializer::Serialize(const AppSettings* appSettings, const 
         LOG_ERROR("Error while writing settings file\n");
         return;
     }
+    if (file->Sync() != FR_OK)
+    {
+        LOG_ERROR("Error while flushing settings file\n");
+        return;
+    }
 
     LOG_DEBUG("Settings file written\n");
 }

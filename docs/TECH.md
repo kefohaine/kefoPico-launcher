@@ -14,8 +14,10 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `src/common/` — shared IPC, logging and the Pico Loader header.
 - `src/arm9/gfx` — sprites and the cartridge icon (`romIcon.png`).
 - `src/arm9/fonts` — bitmap fonts compiled into the launcher.
-- `_pico/` — the SD-card folder for themes, settings and loader files; kefoPico
-  does not bundle it.
+- `_pico/` — the stock SD-card folder for themes, settings and loader files;
+  kefoPico does not bundle it.
+- `_pico/custom/` — kefoPico-only data: `gamedata.json`, `saves/` and
+  `screenshots/`.
 - `tools/` — desktop helper scripts.
 - `builder/` — the Makefiles and newlib license, invoked by `build.sh`.
 - `libs/` — the libtwl submodule.
@@ -47,24 +49,24 @@ completes; badges come from each entry in `gamedata.json`.
 
 ## Save files
 
-kefoPico writes DS saves only under `/_pico/saves`. The folder
+kefoPico writes DS saves only under `/_pico/custom/saves`. The folder
 mirrors the game's folder: `/Games/nds/Some Game.nds` uses
-`/_pico/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav9` for extra slots. The
+`/_pico/custom/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav9` for extra slots. The
 path is passed to Pico Loader in `savePath`; the loader creates and writes the
-file. If the path would be too long or `/_pico/saves` cannot be created, the launch is
+file. If the path would be too long or `/_pico/custom/saves` cannot be created, the launch is
 refused instead of writing somewhere else.
 
-Saves are mirrored next to their ROMs. At startup, `/_pico/saves` is scanned and each
+Saves are mirrored next to their ROMs. At startup, `/_pico/custom/saves` is scanned and each
 save overwrites `/<same relative path>`; the paths written are kept in
-`/_pico/saves/.mirror`. Before each launch the selected save is mirrored again. On
-the next startup, entries in `.mirror` whose `/_pico/saves` file is gone have their
-outside copy removed. Only `/_pico/saves` is read; outside copies are mirrors.
+`/_pico/custom/saves/.mirror`. Before each launch the selected save is mirrored again. On
+the next startup, entries in `.mirror` whose `/_pico/custom/saves` file is gone have their
+outside copy removed. Only `/_pico/custom/saves` is read; outside copies are mirrors.
 Because the launcher does not run during a game, saves written during play are
 mirrored at the next startup/launch.
 
 ## Game data
 
-kefoPico stores per-game data in `/_pico/gamedata.json`. Regular users never need
+kefoPico stores per-game data in `/_pico/custom/gamedata.json`. Regular users never need
 to edit it; deleting it resets all favorites and library counts.
 
 ### Example
@@ -145,7 +147,7 @@ skipped. Years in `lastPlayed` are written as `20YY`.
   serializes only the keys above. Do not store tool-specific data here.
 - The file is pretty-printed and replaced in full on every save; entry order is
   not meaningful.
-- **Saves are atomic.** The launcher writes `/_pico/gamedata.tmp` and renames it
+- **Saves are atomic.** The launcher writes `/_pico/custom/gamedata.tmp` and renames it
   over `gamedata.json` once complete. On the next boot a leftover `.tmp` is
   deleted when the live file exists, and promoted to the live file when it does
   not. Do not delete it blindly.

@@ -52,20 +52,20 @@ gold star marks the most-launched game. Launches record a count and date unless
 
 ## Saves
 
-All DS saves live under `/_pico/saves`, mirroring the game folder:
-`/Games/nds/Some Game.nds` → `/_pico/saves/Games/nds/Some Game.sav`, with `.sav1` to
+All DS saves live under `/_pico/custom/saves`, mirroring the game folder:
+`/Games/nds/Some Game.nds` → `/_pico/custom/saves/Games/nds/Some Game.sav`, with `.sav1` to
 `.sav9` for extra slots. Games with the same name in different folders keep
 separate saves.
 
 The copy next to the ROM is a mirror. At startup and before each launch,
-`/_pico/saves` overwrites it. If a save is deleted from `/_pico/saves`, its mirror is
-removed at the next startup. Only files in `/_pico/saves` are read; the copies
+`/_pico/custom/saves` overwrites it. If a save is deleted from `/_pico/custom/saves`, its mirror is
+removed at the next startup. Only files in `/_pico/custom/saves` are read; the copies
 outside it are mirrors. During a game the launcher is not running, so in-game
 writes reach the mirror at the next startup/launch.
 
 Pressing A on a DS game with extra saves opens the picker; **New save** uses
 the lowest free slot. The picker opens on the last used slot. If the path is too
-long or `/_pico/saves` cannot be used, the launch is refused (`Name too long for Save
+long or `/_pico/custom/saves` cannot be used, the launch is refused (`Name too long for Save
 N`, `Folder path too long`, `Couldn't use saves`).
 
 ## Random, screenshots, music, DSi-only
@@ -73,7 +73,7 @@ N`, `Folder path too long`, `Couldn't use saves`).
 - **Random:** SELECT + A picks from the current folder after filters; SELECT
   alone does nothing.
 - **Screenshots:** hold START; writes `shotNNN_bot.bmp` and `shotNNN_top.bmp`
-  to `/_pico/screenshots`, except in the theme selector.
+  to `/_pico/custom/screenshots`, except in the theme selector.
 - **Per-folder music:** put `bgm.bcstm` directly in a folder; subfolders do not
   inherit it.
 - **DSi-only games:** on DS/DS Lite the launch is refused with `Needs a DSi or
@@ -93,5 +93,6 @@ their defaults; `gamedata.json` is kept.
 
 ## Data
 
-Favorites, completed marks, launch records and save-slot metadata live in
-`/_pico/gamedata.json`. See the [technical reference](TECH.md#game-data).
+kefoPico-only files live under `/_pico/custom/`: favorites, completed marks,
+launch records and save-slot metadata in `gamedata.json`, plus `saves/` and
+`screenshots/`. See the [technical reference](TECH.md#game-data).

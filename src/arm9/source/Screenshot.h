@@ -3,7 +3,7 @@
 #include "core/task/TaskQueue.h"
 #include "gui/StackVramManager.h"
 
-/// @brief Saves a screen to /_pico/screenshots as a 24bpp BMP, using the
+/// @brief Saves a screen to /_pico/custom/screenshots as a 24bpp BMP, using the
 ///        display capture unit.
 ///
 /// The capture unit belongs to the main engine and can only ever record what

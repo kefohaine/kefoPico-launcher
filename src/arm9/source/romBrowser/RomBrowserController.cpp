@@ -47,10 +47,10 @@ RomBrowserController::RomBrowserController(
 
 namespace
 {
-    constexpr const char* kSavesFolder = "/_pico/saves";
-    constexpr u32 kSavesFolderLength = 12; // strlen("/_pico/saves")
+    constexpr const char* kSavesFolder = "/_pico/custom/saves";
+    constexpr u32 kSavesFolderLength = 19; // strlen("/_pico/custom/saves")
 
-    // The save path for the current folder: /_pico/saves plus the current folder's path
+    // The save path for the current folder: /_pico/custom/saves plus the current folder's path
     // below the card root, so games with the same file name in different folders
     // never share a save.
     FRESULT BuildSavesFolderPath(TCHAR* buffer, u32 bufferLength)
@@ -162,8 +162,8 @@ namespace
         return FR_OK;
     }
 
-    constexpr const char* kMirrorManifest = "/_pico/saves/.mirror";
-    constexpr const char* kMirrorManifestTmp = "/_pico/saves/.mirror.tmp";
+    constexpr const char* kMirrorManifest = "/_pico/custom/saves/.mirror";
+    constexpr const char* kMirrorManifestTmp = "/_pico/custom/saves/.mirror.tmp";
 
     bool IsMirrorPath(const char* relativePath)
     {
@@ -209,9 +209,9 @@ namespace
                 u32 lineLength = strlen(line);
                 TCHAR savesPath[256];
                 TCHAR outsidePath[256];
-                if (13 + lineLength + 1 <= sizeof(savesPath) && 1 + lineLength + 1 <= sizeof(outsidePath))
+                if (20 + lineLength + 1 <= sizeof(savesPath) && 1 + lineLength + 1 <= sizeof(outsidePath))
                 {
-                    strcpy(savesPath, "/_pico/saves/");
+                    strcpy(savesPath, "/_pico/custom/saves/");
                     strcat(savesPath, line);
                     strcpy(outsidePath, "/");
                     strcat(outsidePath, line);
@@ -872,7 +872,7 @@ void RomBrowserController::HandleNavigateTrigger()
             // a single bounded worst case for the whole navigation.
             int readBudget = SdFolderFactory::kInitialReadBudget;
             // The saves of each DS game are noted from the matching folder under
-            // /_pico/saves, which the probe below would otherwise read for its emptiness.
+            // /_pico/custom/saves, which the probe below would otherwise read for its emptiness.
             SaveSlotIndex saveSlotIndex { *_newSdFolder };
             TCHAR savesFolderPath[256];
             if (BuildSavesFolderPath(savesFolderPath, sizeof(savesFolderPath)) == FR_OK)
@@ -1074,13 +1074,14 @@ void RomBrowserController::HandleGotoSettingsScreenTrigger()
 
 void RomBrowserController::UpdateLastUsedFilepath()
 {
-    f_getcwd(_navigatePath, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
-    int idx = strlcat(_navigatePath, "/", sizeof(_navigatePath));
-    if (_navigatePath[idx - 2] == '/')
+    // Build the full path once: it is both the loader's ROM path and the
+    // value saved for the next boot. Avoid the old manual append, whose
+    // idx-2 read was out of bounds when f_getcwd returned an empty path.
+    if (BuildCurrentFolderFilePath(_triggerFileInfo.GetFileName(), _navigatePath,
+        sizeof(_navigatePath) / sizeof(_navigatePath[0])) != FR_OK)
     {
-        _navigatePath[idx - 1] = 0;
+        return;
     }
-    strlcat(_navigatePath, _triggerFileInfo.GetFileName(), sizeof(_navigatePath));
     _appSettingsService->GetAppSettings().lastUsedFilePath = _navigatePath;
     _appSettingsService->Save();
 }
@@ -1106,9 +1107,9 @@ void RomBrowserController::SetPicoLoaderParams() const
     }
 }
 
-// Picks the save the loader uses. Every DS save lives under /_pico/saves at the
+// Picks the save the loader uses. Every DS save lives under /_pico/custom/saves at the
 // card root, in a folder mirroring the game's folder, with the usual slot name.
-// Files outside /_pico/saves are mirrors, never sources. If the folder cannot
+// Files outside /_pico/custom/saves are mirrors, never sources. If the folder cannot
 // be used, the launch is turned away rather than letting the loader write
 // somewhere else.
 RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()

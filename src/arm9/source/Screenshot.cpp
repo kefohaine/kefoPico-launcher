@@ -48,7 +48,8 @@ static_assert(EXT_PLTT_COPY_BYTES % 32 == 0, "ext palette copy must be whole cac
 #define BMP_HEADER_SIZE     54
 #define BMP_ROW_BYTES       (SCREEN_WIDTH * 3) // multiple of 4 already, no padding
 
-#define SCREENSHOT_DIR      "/_pico/screenshots"
+#define CUSTOM_DIR          "/_pico/custom"
+#define SCREENSHOT_DIR      CUSTOM_DIR "/screenshots"
 #define MAX_SCREENSHOTS     1000
 
 // Capture the composited main engine output (BG + 3D + OBJ) at full size. Bit 31
@@ -219,6 +220,8 @@ namespace
         if (!scratch)
             return false;
 
+        f_mkdir("/_pico");
+        f_mkdir(CUSTOM_DIR);
         FRESULT mkdirResult = f_mkdir(SCREENSHOT_DIR);
         if (mkdirResult != FR_OK && mkdirResult != FR_EXIST)
         {

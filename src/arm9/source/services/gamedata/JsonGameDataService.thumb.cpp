@@ -9,10 +9,11 @@
 
 #pragma GCC optimize("Os")
 
-#define GAME_DATA_FILE_PATH   "/_pico/gamedata.json"
+#define CUSTOM_DIR            "/_pico/custom"
+#define GAME_DATA_FILE_PATH   CUSTOM_DIR "/gamedata.json"
 // written first, then renamed over the real file, so an interrupted save cannot
 // leave the live file truncated (see SaveAsync)
-#define GAME_DATA_TEMP_PATH   "/_pico/gamedata.tmp"
+#define GAME_DATA_TEMP_PATH   CUSTOM_DIR "/gamedata.tmp"
 #define KEY_GAMES             "games"
 #define KEY_GAME_CODE         "gameCode"
 #define KEY_FAVORITE          "favorite"
@@ -386,6 +387,8 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
         bool written = false;
         {
             const auto file = std::make_unique<File>();
+            f_mkdir("/_pico");
+            f_mkdir(CUSTOM_DIR);
             if (file->Open(GAME_DATA_TEMP_PATH, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
             {
                 LOG_ERROR("Couldn't open game data temp file for writing\n");
