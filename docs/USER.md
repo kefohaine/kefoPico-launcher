@@ -29,12 +29,14 @@ combine, apply per folder, and take effect when the sheet closes.
 
 **Library** shows games in storage, played, favorites and completed, over a
 scrollable list of every game from the card root, subfolders included.
-`_picoboot.nds` is excluded. Rows carry heart, check and clock badges.
+`_picoboot.nds` is excluded. Rows show the game title and colored heart, check
+and controller badges for the tags they have.
 
 ## Info
 
-**Info** shows credits, the kefoPico version and build, the source repository,
-the icon and a controls cheat sheet. Up/down scrolls it; B closes it.
+**Info** shows credits and the build, then opens **Keybinds** and **Saves**.
+Keybinds is the controls table; Saves lists the files under `/_pico/saves`.
+Both scroll with up/down; B returns to Info.
 
 ## Preferences
 

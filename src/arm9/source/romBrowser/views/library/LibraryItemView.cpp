@@ -101,5 +101,5 @@ void LibraryItemView::Draw(GraphicsContext& graphicsContext)
     if (_game->completed)
         drawBadge(_vramOffsets.completedVramOffset, COMPLETED_X, kCompletedGreen);
     if (_game->played)
-        drawBadge(_vramOffsets.playedVramOffset, PLAYED_X, kCompletedGreen);
+        drawBadge(_vramOffsets.playedVramOffset, PLAYED_X, _materialColorScheme->primary);
 }

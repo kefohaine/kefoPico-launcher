@@ -4,23 +4,16 @@
 #include "gui/Alignment.h"
 #include "romBrowser/views/BottomSheetView.h"
 #include "gui/views/Label2DView.h"
+#include "romBrowser/views/MenuItemView.h"
 #include "romBrowser/viewModels/AboutViewModel.h"
 
 class MaterialColorScheme;
 class IFontRepository;
 class IVramManager;
 
-/// @brief The about sheet, behind the app bar's info button:
-///        who made what, which build this is, and the controls that have no
-///        button of their own.
-///
-/// Two columns at one level: the LNH team's chip logo, the one from the boot
-/// splash, over "Pico Launcher by the LNH team", and kefoPico's own icon over
-/// "kefoPico v1.0.0 by kefohaine". Under both, the repository the build came
-/// from and its commit.
-/// Then the controls, the button and what it does, three rows at a time,
-/// scrolled with up and down.
-class AboutBottomSheetView : public BottomSheetView
+/// @brief The Info sheet: credits/build on top, then Keybinds, Saves and
+///        Screenshots. Keybinds and Saves keep the spreadsheet-like rows.
+class AboutBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(AboutBottomSheetView)
 
@@ -33,11 +26,15 @@ public:
         FocusMoveDirection direction, View* source) override;
     void Focus(FocusManager& focusManager) override;
 
+    void Activate(int index) override;
+
 protected:
     void Close() override;
 
 private:
-    static constexpr int VISIBLE_COMMANDS = 3;
+    enum class Page { Main, Keybinds, Saves };
+    static constexpr int VISIBLE_ROWS = 3;
+    static constexpr int ITEM_COUNT = 3;
 
     SharedPtr<AboutViewModel> _viewModel;
     const MaterialColorScheme* _materialColorScheme;
@@ -46,19 +43,25 @@ private:
     SharedPtr<Label2DView> _forkName;
     SharedPtr<Label2DView> _forkBy;
     SharedPtr<Label2DView> _buildLabel;
-    SharedPtr<Label2DView> _commandButtons[VISIBLE_COMMANDS];
-    SharedPtr<Label2DView> _commandLabels[VISIBLE_COMMANDS];
-    /// "1-3 of 7": where the visible rows sit in the list, and the hint that it scrolls.
+    SharedPtr<MenuItemView> _items[ITEM_COUNT];
+    SharedPtr<Label2DView> _commandButtons[VISIBLE_ROWS];
+    SharedPtr<Label2DView> _commandLabels[VISIBLE_ROWS];
+    SharedPtr<Label2DView> _saveLabels[VISIBLE_ROWS];
+    /// "1-3 of 7": where the visible rows sit in the list.
     SharedPtr<Label2DView> _rangeLabel;
     u32 _logoVramOffset = 0;
     u32 _kefoIconVramOffset = 0;
-    int _scroll = -1;
+    Page _page = Page::Main;
+    int _commandScroll = 0;
+    int _saveScroll = 0;
 
     AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
 
     SharedPtr<Label2DView> AddLabel(const IFontRepository* fontRepository, FontType fontType,
         u32 width, u32 maxChars, const char* text, Alignment alignment);
+    void ShowPage(Page page);
     void ShowCommandsFrom(int scroll);
+    void ShowSavesFrom(int scroll);
     u32 LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const;
 };

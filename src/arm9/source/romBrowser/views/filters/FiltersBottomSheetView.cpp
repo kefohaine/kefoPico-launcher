@@ -86,12 +86,12 @@ void FiltersBottomSheetView::Update()
     _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedFilterEnabled() ? "On" : "Off");
     _items[ITEM_PLAYED]->SetStateText(_viewModel->IsPlayedFilterEnabled() ? "On" : "Off");
 
-    // The tags keep their colour whether On or Off; Played is green only
-    // while its filter is On and stays blue otherwise.
+    // Favorites and Completed keep their colour in both states. The controller
+    // is blue in every other place; in this sheet it loses its colour when Off.
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetActive(true);
     _items[ITEM_PLAYED]->SetActiveColor(_viewModel->IsPlayedFilterEnabled()
-        ? kCompletedGreen : _materialColorScheme->primary);
+        ? _materialColorScheme->primary : _materialColorScheme->onSurfaceVariant);
 
     BottomSheetView::Update();
 }

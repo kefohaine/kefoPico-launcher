@@ -63,6 +63,7 @@ public:
 
     /// @brief A filter that is on draws its name and icon in its color.
     void SetActive(bool active) { _active = active; }
+    void SetVisible(bool visible) { _visible = visible; }
     void SetActiveColor(const Rgb<8, 8, 8>& color) { _activeColor = color; }
 
     /// @brief Off is faded and inert.
@@ -87,6 +88,7 @@ private:
     bool _hasIcon = false;
     bool _active = false;
     bool _enabled = true;
+    bool _visible = true;
     bool _penDown = false;
 
     /// @param width A cell of the sheet.

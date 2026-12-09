@@ -56,6 +56,8 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
 
 void MenuItemView::Update()
 {
+    if (!_visible)
+        return;
     _nameLabel->SetPosition(_position.x + _nameX, _position.y + NAME_DY);
     if (_stateLabel)
         _stateLabel->SetPosition(_position.x + _width - 4 - _stateWidth, _position.y + STATE_DY);
@@ -64,6 +66,8 @@ void MenuItemView::Update()
 
 void MenuItemView::Draw(GraphicsContext& graphicsContext)
 {
+    if (!_visible)
+        return;
     // The sheet slides in from the bottom, and an oam y past the screen wraps.
     if (!graphicsContext.IsVisible(GetBounds()))
         return;
@@ -126,6 +130,8 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
 
 bool MenuItemView::HandleInput(const InputProvider& inputProvider, FocusManager& focusManager)
 {
+    if (!_visible)
+        return false;
     if (inputProvider.Triggered(InputKey::A))
     {
         _sheet->Activate(_index);
@@ -137,7 +143,7 @@ bool MenuItemView::HandleInput(const InputProvider& inputProvider, FocusManager&
 
 void MenuItemView::HandlePenDown(const Point& touchPoint, FocusManager& focusManager)
 {
-    _penDown = GetBounds().Contains(touchPoint);
+    _penDown = _visible && GetBounds().Contains(touchPoint);
 }
 
 void MenuItemView::HandlePenMove(const Point& touchPoint, FocusManager& focusManager)
@@ -151,7 +157,7 @@ void MenuItemView::HandlePenUp(const Point& lastTouchPoint, FocusManager& focusM
     // One tap runs the entry. A list row takes a first tap to select it, but a
     // sheet is picked from, not browsed; the focus is only so the row lights up
     // for the frames the sheet takes to leave.
-    if (_penDown && GetBounds().Contains(lastTouchPoint))
+    if (_visible && _penDown && GetBounds().Contains(lastTouchPoint))
     {
         focusManager.Focus(SharedFromThis());
         _sheet->Activate(_index);

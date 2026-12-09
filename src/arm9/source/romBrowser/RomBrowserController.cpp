@@ -183,7 +183,7 @@ namespace
             return false;
         memcpy(relative, gamePath, folderLength);
         relative[folderLength] = 0;
-        const TCHAR* folderName = relative;
+        TCHAR* folderName = relative;
         if (folderName[0] != 0 && folderName[1] == ':')
             folderName += 2;
         while (*folderName == '/')
