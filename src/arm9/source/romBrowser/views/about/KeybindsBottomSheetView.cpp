@@ -10,7 +10,9 @@
 
 #define TITLE_X             20
 #define TITLE_Y             16
-#define ROWS_Y              44
+// Start the list just under the title's 16 px label, rather than stretching
+// the last row to the sheet's bottom edge.
+#define ROWS_Y              (TITLE_Y + 20)
 #define ROW_SPACING         24
 #define BUTTON_X            20
 #define BUTTON_WIDTH        72
