@@ -52,6 +52,7 @@ void DialogPresenter::Update()
                 _yAnimator.Goto(32, md::sys::motion::duration::long2,
                     &md::sys::motion::easing::emphasizedDecelerate);
                 _oldFocus = _focusManager->GetCurrentFocus();
+                _focusRepairDone = false;
                 _currentDialog->Focus(*_focusManager);
                 break;
             }
@@ -188,9 +189,9 @@ void DialogPresenter::HandlePenUp(const Point& lastTouchPoint, FocusManager& foc
 
 void DialogPresenter::EnsureFocus()
 {
-    if (_curState == State::BottomSheetVisible && _currentDialog &&
-        !_focusManager->IsFocusInside(_currentDialog.GetPointer()))
-    {
+    if (_curState != State::BottomSheetVisible || !_currentDialog || _focusRepairDone)
+        return;
+    _focusRepairDone = true;
+    if (!_focusManager->IsFocusInside(_currentDialog.GetPointer()))
         _currentDialog->Focus(*_focusManager);
-    }
 }

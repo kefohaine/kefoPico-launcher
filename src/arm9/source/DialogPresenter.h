@@ -105,4 +105,5 @@ private:
     Animator<int> _yAnimator;
     State _curState = State::Idle;
     State _newState = State::Idle;
+    bool _focusRepairDone = false;
 };
