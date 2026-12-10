@@ -8,7 +8,7 @@
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief The View Screenshots sheet: the shot pairs under
+/// @brief The Screenshots sheet: the shot pairs under
 ///        /_pico/custom/screenshots, sorted with L/R. A marks a pair as a
 ///        favorite by adding or removing the "-favorite" suffix.
 class ScreenshotsBottomSheetView : public BottomSheetView

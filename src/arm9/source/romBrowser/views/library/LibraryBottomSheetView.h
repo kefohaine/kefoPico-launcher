@@ -12,8 +12,8 @@ class IFontRepository;
 class IVramManager;
 
 /// @brief The library sheet: four figures (total, played, favorites,
-///        completed) over the Manage Games, View Screenshots and Toggle Cheats
-///        actions. The games list itself lives in the Manage Games sheet.
+///        completed) over the Games, Cheats and Screenshots actions. The games
+///        list itself lives in the Games sheet.
 class LibraryBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(LibraryBottomSheetView)
@@ -38,9 +38,9 @@ private:
 
     enum Item
     {
-        ITEM_MANAGE_GAMES = 0,
-        ITEM_SCREENSHOTS,
+        ITEM_GAMES = 0,
         ITEM_CHEATS,
+        ITEM_SCREENSHOTS,
     };
 
     SharedPtr<LibraryViewModel> _viewModel;

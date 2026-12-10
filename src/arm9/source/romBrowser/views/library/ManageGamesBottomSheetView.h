@@ -13,7 +13,7 @@ class IFontRepository;
 class IVramManager;
 class FocusManager;
 
-/// @brief The Manage Games sheet: the scan's list of every game on the card,
+/// @brief The Games sheet: the scan's list of every game on the card,
 ///        with favorite, completed and played badges. X toggles favorite and
 ///        holding X toggles completed, as in the browser.
 class ManageGamesBottomSheetView : public BottomSheetView

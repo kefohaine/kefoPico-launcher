@@ -36,7 +36,7 @@ ManageGamesBottomSheetView::ManageGamesBottomSheetView(SharedPtr<LibraryViewMode
     , _fontRepository(fontRepository)
     , _focusManager(focusManager)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Manage Games");
+    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Games");
     _scanningLabel = AddLabel(fontRepository, FontType::Regular10, MESSAGE_WIDTH, 32,
         "Scanning the SD card...");
     _emptyLabel = AddLabel(fontRepository, FontType::Regular10, MESSAGE_WIDTH, 32, "");

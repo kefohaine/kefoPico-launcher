@@ -8,7 +8,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "themeIcon.h"
-#include "hGridIcon.h"
+#include "coverflowIcon.h"
 #include "cheatSelector.h"
 #include "PreferencesBottomSheetView.h"
 
@@ -49,8 +49,8 @@ void PreferencesBottomSheetView::InitVram(const VramContext& vramContext)
     if (!objVramManager)
         return;
 
-    static const unsigned int* const kTiles[ITEM_COUNT] = { themeIconTiles, hGridIconTiles };
-    static const u32 kTilesLength[ITEM_COUNT] = { themeIconTilesLen, hGridIconTilesLen };
+    static const unsigned int* const kTiles[ITEM_COUNT] = { themeIconTiles, coverflowIconTiles };
+    static const u32 kTilesLength[ITEM_COUNT] = { themeIconTilesLen, coverflowIconTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {

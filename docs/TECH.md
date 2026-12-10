@@ -55,7 +55,7 @@ the IO thread. A file counts as a game when the browser's own classifier says so
 which is the launcher itself. The scan keeps a plain buffer rather than
 `std::vector`/`std::shared_ptr`: those pull in libstdc++'s exception-pool
 initializer, which allocates before `heap_init()` and turns the boot into a
-white screen. The Library sheet shows the four counts; Manage Games shows the
+white screen. The Library sheet shows the four counts; the Games sheet shows the
 scanned list, where X toggles favorite and holding X toggles completed. Badges
 come from each entry in `tags.json`.
 

@@ -58,7 +58,7 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     }
 
     static const char* const kItemNames[ITEM_COUNT] =
-        { "Manage Games", "View Screenshots", "Toggle Cheats" };
+        { "Games", "Cheats", "Screenshots" };
     for (int i = 0; i < ITEM_COUNT; i++)
     {
         _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kItemNames[i], nullptr,
@@ -94,9 +94,9 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
         _tileIconVramOffsets[i] = LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
 
     static const unsigned int* const kItemTiles[ITEM_COUNT] =
-        { gamesIconTiles, picturesIconTiles, checkboxCheckedTiles };
+        { gamesIconTiles, checkboxCheckedTiles, picturesIconTiles };
     static const u32 kItemTilesLength[ITEM_COUNT] =
-        { gamesIconTilesLen, picturesIconTilesLen, checkboxCheckedTilesLen };
+        { gamesIconTilesLen, checkboxCheckedTilesLen, picturesIconTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -223,21 +223,21 @@ SharedPtr<View> LibraryBottomSheetView::MoveFocus(const SharedPtr<View>& current
 
 void LibraryBottomSheetView::Focus(FocusManager& focusManager)
 {
-    focusManager.Focus(_items[ITEM_MANAGE_GAMES]);
+    focusManager.Focus(_items[ITEM_GAMES]);
 }
 
 void LibraryBottomSheetView::Activate(int index)
 {
     switch (index)
     {
-        case ITEM_MANAGE_GAMES:
+        case ITEM_GAMES:
             _viewModel->ShowManageGames();
-            break;
-        case ITEM_SCREENSHOTS:
-            _viewModel->ShowScreenshots();
             break;
         case ITEM_CHEATS:
             _viewModel->ShowCheats();
+            break;
+        case ITEM_SCREENSHOTS:
+            _viewModel->ShowScreenshots();
             break;
     }
 }

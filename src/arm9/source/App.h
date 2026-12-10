@@ -92,7 +92,7 @@ private:
     bool _screenshotHoldArmed = false;
     SharedPtr<ToastView> _toast;
 
-    /// The View Screenshots sheet and the top-screen preview it drives.
+    /// The Screenshots sheet and the top-screen preview it drives.
     SharedPtr<ScreenshotsViewModel> _screenshotsViewModel;
     bool _screenshotPreviewActive = false;
     u16 _savedSubDispCnt = 0;

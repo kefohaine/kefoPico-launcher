@@ -1,7 +1,7 @@
 #pragma once
 #include "romBrowser/IRomBrowserController.h"
 
-/// @brief View model for the View Screenshots sheet. Scans
+/// @brief View model for the Screenshots sheet. Scans
 ///        /_pico/custom/screenshots on the IO thread and exposes the shot
 ///        pairs. The scan state is a file-static buffer, like the library's,
 ///        so no libstdc++ exception pool is set up before the heap exists.
