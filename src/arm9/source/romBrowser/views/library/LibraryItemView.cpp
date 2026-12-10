@@ -13,34 +13,99 @@
 #define NAME_X          4
 #define NAME_Y          5
 #define NAME_WIDTH      140
+#define PINNED_NAME_WIDTH   104
 
 #define BADGE_Y         4
 #define FAVORITE_X      168
 #define COMPLETED_X     186
 #define PLAYED_X        204
-#define PINNED_FAVORITE_X   150
-#define PINNED_COMPLETED_X  168
-#define PINNED_PLAYED_X     186
+#define PINNED_FAVORITE_X   110
+#define PINNED_COMPLETED_X  128
 #define STAR_X              204
+#define MOST_PLAYED_X       146
+#define MOST_PLAYED_WIDTH    56
 #define BADGE_SIZE      16
 
 LibraryItemView::LibraryItemView(const VramOffsets& vramOffsets,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
     : _nameLabel(Label2DView::CreateShared(NAME_WIDTH, 16, 256, fontRepository->GetFont(FontType::Regular10)))
+    , _pinnedNameLabel(Label2DView::CreateShared(PINNED_NAME_WIDTH, 16, 256,
+        fontRepository->GetFont(FontType::Regular10)))
+    , _mostPlayedLabel(Label2DView::CreateShared(MOST_PLAYED_WIDTH, 16, 16,
+        fontRepository->GetFont(FontType::Medium7_5)))
     , _vramOffsets(vramOffsets)
     , _materialColorScheme(materialColorScheme)
 {
     _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
     AddChildTail(_nameLabel.GetPointer());
+    _pinnedNameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+    AddChildTail(_pinnedNameLabel.GetPointer());
+    _mostPlayedLabel->SetHorizontalAlignment(Alignment::End);
+    _mostPlayedLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+    AddChildTail(_mostPlayedLabel.GetPointer());
+}
+
+void LibraryItemView::UpdateNameText()
+{
+    const char* title = _game ? _game->title : "";
+    _nameLabel->SetText(_pinned ? "" : title);
+    _pinnedNameLabel->SetText(_pinned ? title : "");
+    _mostPlayedLabel->SetText(_pinned ? "most played" : "");
 }
 
 void LibraryItemView::Update()
 {
     _nameLabel->SetPosition(_position.x + NAME_X, _position.y + NAME_Y);
-    _nameLabel->SetEllipsisStyle(IsFocused()
+    _pinnedNameLabel->SetPosition(_position.x + NAME_X, _position.y + NAME_Y);
+    _mostPlayedLabel->SetPosition(_position.x + MOST_PLAYED_X, _position.y + NAME_Y);
+    bool focused = IsFocused();
+    _nameLabel->SetEllipsisStyle(focused && !_pinned
+        ? LabelView::EllipsisStyle::Marquee
+        : LabelView::EllipsisStyle::Ellipsis);
+    _pinnedNameLabel->SetEllipsisStyle(focused && _pinned
         ? LabelView::EllipsisStyle::Marquee
         : LabelView::EllipsisStyle::Ellipsis);
     ViewContainer::Update();
+}
+
+bool LibraryItemView::IsOnBadge(const Point& point, PenBadge badge) const
+{
+    int x = badge == PenBadge::Favorite
+        ? (_pinned ? PINNED_FAVORITE_X : FAVORITE_X)
+        : (_pinned ? PINNED_COMPLETED_X : COMPLETED_X);
+    int badgeY = _position.y + BADGE_Y;
+    int badgeX = _position.x + x;
+    return point.x >= badgeX && point.x < badgeX + BADGE_SIZE &&
+        point.y >= badgeY && point.y < badgeY + BADGE_SIZE;
+}
+
+void LibraryItemView::HandlePenDown(const Point& touchPoint, FocusManager& focusManager)
+{
+    _penBadge = PenBadge::None;
+    if (!_game || !_host || _index < 0)
+        return;
+    if (IsOnBadge(touchPoint, PenBadge::Favorite))
+        _penBadge = PenBadge::Favorite;
+    else if (IsOnBadge(touchPoint, PenBadge::Completed))
+        _penBadge = PenBadge::Completed;
+}
+
+void LibraryItemView::HandlePenMove(const Point& touchPoint, FocusManager& focusManager)
+{
+    if (_penBadge != PenBadge::None && !IsOnBadge(touchPoint, _penBadge))
+        _penBadge = PenBadge::None;
+}
+
+void LibraryItemView::HandlePenUp(const Point& lastTouchPoint, FocusManager& focusManager)
+{
+    if (_penBadge != PenBadge::None && _host && IsOnBadge(lastTouchPoint, _penBadge))
+    {
+        if (_penBadge == PenBadge::Favorite)
+            _host->ToggleFavorite(_index);
+        else
+            _host->ToggleCompleted(_index);
+    }
+    _penBadge = PenBadge::None;
 }
 
 void LibraryItemView::Draw(GraphicsContext& graphicsContext)
@@ -57,6 +122,10 @@ void LibraryItemView::Draw(GraphicsContext& graphicsContext)
 
     _nameLabel->SetBackgroundColor(backColor);
     _nameLabel->SetForegroundColor(_materialColorScheme->onSurface);
+    _pinnedNameLabel->SetBackgroundColor(backColor);
+    _pinnedNameLabel->SetForegroundColor(_materialColorScheme->onSurface);
+    _mostPlayedLabel->SetBackgroundColor(backColor);
+    _mostPlayedLabel->SetForegroundColor(_materialColorScheme->onSurfaceVariant);
 
     if (IsFocused())
     {
@@ -135,13 +204,14 @@ void LibraryItemView::Draw(GraphicsContext& graphicsContext)
 
     int favoriteX = _pinned ? PINNED_FAVORITE_X : FAVORITE_X;
     int completedX = _pinned ? PINNED_COMPLETED_X : COMPLETED_X;
-    int playedX = _pinned ? PINNED_PLAYED_X : PLAYED_X;
     if (_game->favorite)
         drawBadge(_vramOffsets.favoriteVramOffset, favoriteX, kFavoriteRed);
     if (_game->completed)
         drawBadge(_vramOffsets.completedVramOffset, completedX, kCompletedGreen);
-    if (_game->played)
-        drawBadge(_vramOffsets.playedVramOffset, playedX, _materialColorScheme->primary);
+    // The star already says this game is played, so the pinned row leaves the
+    // controller badge out.
+    if (_game->played && !_pinned)
+        drawBadge(_vramOffsets.playedVramOffset, PLAYED_X, _materialColorScheme->primary);
 
     if (_pinned && _vramOffsets.starVramOffset != 0)
     {

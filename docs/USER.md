@@ -35,8 +35,10 @@ actions:
   pinned first with a gold frame and star badge; the rest follow the current
   Display sort order. Rows show the game title and colored heart, check and
   controller badges for the tags they have. X marks the selected game as a
-  favorite; holding X marks it completed.
-- **Cheats** opens the cheats sheet for the game selected in the browser.
+  favorite; holding X marks it completed; tapping the heart or check badge
+  toggles that mark too.
+- **Saves** lists the save files under `/_pico/saves`. A turns one off or on
+  by adding or removing its `.off` suffix (experimental).
 - **Screenshots** lists the saved pairs under
   `/_pico/custom/screenshots` and shows the selected shot on the top screen.
   L/R changes the sort (name or date), Y switches between the top and bottom
@@ -51,8 +53,9 @@ up/down; its title row says how many items are showing.
 
 ## Preferences
 
-**Preferences** has **Appearance** and **Display** rows. Appearance opens the
-theme selector; Display holds Layout, Sorting and Light.
+**Preferences** has **Appearance**, **Display** and **Cheats** rows.
+Appearance opens the theme selector; Display holds Layout, Sorting and Light;
+Cheats opens the cheats sheet for the game selected in the browser.
 
 In addition to the stock layout and sort choices:
 
@@ -69,7 +72,7 @@ gold star marks the most-launched game. Launches record a count and date unless
 ## Saves
 
 Saves live in `/_pico/saves`, mirroring the game folder: `/Games/nds/Some
-Game.nds` → `/_pico/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav9` for
+Game.nds` → `/_pico/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav7` for
 extra slots.
 
 The next-to-ROM copies are backups. At startup and before a launch the launcher

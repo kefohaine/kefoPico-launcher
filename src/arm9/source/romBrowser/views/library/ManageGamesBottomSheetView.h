@@ -16,7 +16,7 @@ class FocusManager;
 /// @brief The Games sheet: the scan's list of every game on the card,
 ///        with favorite, completed and played badges. X toggles favorite and
 ///        holding X toggles completed, as in the browser.
-class ManageGamesBottomSheetView : public BottomSheetView
+class ManageGamesBottomSheetView : public BottomSheetView, public ILibraryItemHost
 {
     SHARED_ONLY(ManageGamesBottomSheetView)
 
@@ -26,6 +26,9 @@ public:
     void Draw(GraphicsContext& graphicsContext) override;
     bool HandleInput(const InputProvider& inputProvider, FocusManager& focusManager) override;
     void Focus(FocusManager& focusManager) override;
+
+    void ToggleFavorite(int index) override;
+    void ToggleCompleted(int index) override;
 
 protected:
     void Close() override;

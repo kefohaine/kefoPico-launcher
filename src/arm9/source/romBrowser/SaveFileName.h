@@ -3,7 +3,7 @@
 #include "services/gamedata/IGameDataService.h"
 
 /// @brief Builds the save file name for a rom file name and save slot: the name without its
-///        extension plus ".sav" for slot 0, the loader's own default, or ".sav1" to ".sav9"
+///        extension plus ".sav" for slot 0, the loader's own default, or ".sav1" to ".sav7"
 ///        for the other slots, the same names TWiLight Menu++ gives its extra saves.
 /// @param romFileName The rom file name, without a folder.
 /// @param saveSlot The save slot, 0 to IGameDataService::kMaxSaveSlot.

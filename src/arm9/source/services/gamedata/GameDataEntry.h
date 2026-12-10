@@ -39,7 +39,7 @@ struct GameDataEntry
     /// @brief The save slot the game was started on last time, which the save
     ///        picker opens on (see RomBrowserController::LaunchFile).
     ///        0 is the regular .sav, 1 to IGameDataService::kMaxSaveSlot use
-    ///        .sav1 to .sav9.
+    ///        .sav1 to .sav7.
     u8 saveSlot = 0;
     /// @brief "YYYY-MM-DD HH:MM", empty when never launched. Lexicographic
     ///        order equals chronological order.

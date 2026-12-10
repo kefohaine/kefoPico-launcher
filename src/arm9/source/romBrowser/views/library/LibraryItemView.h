@@ -7,8 +7,20 @@
 class MaterialColorScheme;
 class IFontRepository;
 
+/// @brief Receives taps on the favorite/completed badges of a Games row.
+class ILibraryItemHost
+{
+public:
+    virtual void ToggleFavorite(int index) = 0;
+    virtual void ToggleCompleted(int index) = 0;
+
+protected:
+    ~ILibraryItemHost() = default;
+};
+
 /// @brief One game in the library list: its name and up to three badges,
-///        favorite (heart), completed (check) and played (clock).
+///        favorite (heart), completed (check) and played (clock). The most
+///        played game gets a gold frame, a "most played" subtitle and a star.
 class LibraryItemView : public ViewContainer
 {
     SHARED_ONLY(LibraryItemView)
@@ -27,6 +39,9 @@ public:
 
     void Update() override;
     void Draw(GraphicsContext& graphicsContext) override;
+    void HandlePenDown(const Point& touchPoint, FocusManager& focusManager) override;
+    void HandlePenMove(const Point& touchPoint, FocusManager& focusManager) override;
+    void HandlePenUp(const Point& lastTouchPoint, FocusManager& focusManager) override;
 
     Rectangle GetBounds() const override
     {
@@ -37,20 +52,39 @@ public:
     {
         _game = game;
         _index = index;
-        _nameLabel->SetText(game->title);
+        UpdateNameText();
     }
 
     /// @brief The most launched game, drawn with a gold frame and star badge.
-    void SetPinned(bool pinned) { _pinned = pinned; }
+    void SetPinned(bool pinned)
+    {
+        _pinned = pinned;
+        UpdateNameText();
+    }
+
+    void SetHost(ILibraryItemHost* host) { _host = host; }
 
 private:
+    enum class PenBadge
+    {
+        None,
+        Favorite,
+        Completed
+    };
+
     SharedPtr<Label2DView> _nameLabel;
+    SharedPtr<Label2DView> _pinnedNameLabel;
+    SharedPtr<Label2DView> _mostPlayedLabel;
     VramOffsets _vramOffsets;
     const MaterialColorScheme* _materialColorScheme;
     const LibraryGame* _game = nullptr;
+    ILibraryItemHost* _host = nullptr;
     int _index = -1;
     bool _pinned = false;
+    PenBadge _penBadge = PenBadge::None;
 
     LibraryItemView(const VramOffsets& vramOffsets, const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);
+    void UpdateNameText();
+    bool IsOnBadge(const Point& point, PenBadge badge) const;
 };

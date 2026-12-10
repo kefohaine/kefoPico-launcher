@@ -603,6 +603,16 @@ void RomBrowserController::HideManageGames()
     _stateMachine.Fire(RomBrowserStateTrigger::HideManageGames);
 }
 
+void RomBrowserController::ShowSaves()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowSaves);
+}
+
+void RomBrowserController::HideSaves()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideSaves);
+}
+
 void RomBrowserController::ShowCheatsForSelectedGame()
 {
     const FileInfo* game = GetSelectedGame();

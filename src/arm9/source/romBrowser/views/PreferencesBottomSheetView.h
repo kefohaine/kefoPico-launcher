@@ -31,12 +31,13 @@ protected:
     void Close() override;
 
 private:
-    static constexpr int ITEM_COUNT = 2;
+    static constexpr int ITEM_COUNT = 3;
 
     enum Item
     {
         ITEM_APPEARANCE = 0,
         ITEM_DISPLAY,
+        ITEM_CHEATS,
     };
 
     DisplaySettingsViewModel* _viewModel;

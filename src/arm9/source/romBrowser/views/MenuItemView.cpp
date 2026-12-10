@@ -10,7 +10,7 @@
 #include "themes/IFontRepository.h"
 #include "MenuItemView.h"
 
-// Inside an item. The state text ("Save 9") takes 34 px and leaves the name
+// Inside an item. The state text ("Save 7") takes 34 px and leaves the name
 // room to read.
 #define ICON_DX             4
 #define ICON_DY             4

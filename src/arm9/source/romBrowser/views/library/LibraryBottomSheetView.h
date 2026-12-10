@@ -12,7 +12,7 @@ class IFontRepository;
 class IVramManager;
 
 /// @brief The library sheet: four figures (total, played, favorites,
-///        completed) over the Games, Cheats and Screenshots actions. The games
+///        completed) over the Games, Saves and Screenshots actions. The games
 ///        list itself lives in the Games sheet.
 class LibraryBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
@@ -39,7 +39,7 @@ private:
     enum Item
     {
         ITEM_GAMES = 0,
-        ITEM_CHEATS,
+        ITEM_SAVES,
         ITEM_SCREENSHOTS,
     };
 

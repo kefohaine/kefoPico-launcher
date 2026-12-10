@@ -58,7 +58,7 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     }
 
     static const char* const kItemNames[ITEM_COUNT] =
-        { "Games", "Cheats", "Screenshots" };
+        { "Games", "Saves", "Screenshots" };
     for (int i = 0; i < ITEM_COUNT; i++)
     {
         _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kItemNames[i], nullptr,
@@ -94,9 +94,9 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
         _tileIconVramOffsets[i] = LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
 
     static const unsigned int* const kItemTiles[ITEM_COUNT] =
-        { gamesIconTiles, checkboxCheckedTiles, picturesIconTiles };
+        { gamesIconTiles, folderIconTiles, picturesIconTiles };
     static const u32 kItemTilesLength[ITEM_COUNT] =
-        { gamesIconTilesLen, checkboxCheckedTilesLen, picturesIconTilesLen };
+        { gamesIconTilesLen, folderIconTilesLen, picturesIconTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -233,8 +233,8 @@ void LibraryBottomSheetView::Activate(int index)
         case ITEM_GAMES:
             _viewModel->ShowManageGames();
             break;
-        case ITEM_CHEATS:
-            _viewModel->ShowCheats();
+        case ITEM_SAVES:
+            _viewModel->ShowSaves();
             break;
         case ITEM_SCREENSHOTS:
             _viewModel->ShowScreenshots();

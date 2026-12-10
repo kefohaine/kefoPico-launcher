@@ -37,7 +37,7 @@
 #define JSON_POOL_BASE_SIZE       4096
 #define JSON_POOL_PER_ENTRY       440
 #define JSON_POOL_READ_MAX        (96 * 1024)
-// a game's "saves" member, and three slots for each of its ten saves
+// a game's "saves" member, and three slots for each of its eight saves
 #define JSON_POOL_PER_GAME_SAVES  (31 * 16)
 // free entries kept for games first marked or launched in this session
 #define ENTRY_HEADROOM            16
@@ -45,7 +45,7 @@
 #define GAME_SAVES_HEADROOM       4
 
 // literals, so ArduinoJson links the keys instead of copying them
-static const char* const sSaveKeys[] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+static const char* const sSaveKeys[] = { "0", "1", "2", "3", "4", "5", "6", "7" };
 static_assert(sizeof(sSaveKeys) / sizeof(sSaveKeys[0]) == IGameDataService::kMaxSaveSlot + 1);
 
 static u32 writePoolSize(u32 entryCount, u32 gameSavesCount)
@@ -532,7 +532,7 @@ void JsonGameDataService::Load()
         entry->saveSlot = saveSlot <= kMaxSaveSlot ? (u8)saveSlot : 0;
         for (auto saveJson : item.value()[KEY_SAVES].as<JsonObjectConst>())
         {
-            // "0" to "9"; like saveSlot, one this build has no save for is dropped
+            // "0" to "7"; like saveSlot, one this build has no save for is dropped
             const char* key = saveJson.key().c_str();
             if (key[0] < '0' || key[0] > '0' + (int)kMaxSaveSlot || key[1] != 0)
                 continue;

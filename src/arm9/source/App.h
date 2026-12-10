@@ -178,6 +178,8 @@ private:
     void HandleHideLibraryTrigger();
     void HandleShowManageGamesTrigger();
     void HandleHideManageGamesTrigger();
+    void HandleShowSavesTrigger();
+    void HandleHideSavesTrigger();
     void HandleShowScreenshotsTrigger();
     void HandleHideScreenshotsTrigger();
     void HandleShowFiltersTrigger();

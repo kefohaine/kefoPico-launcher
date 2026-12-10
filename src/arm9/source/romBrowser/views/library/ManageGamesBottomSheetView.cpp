@@ -102,14 +102,14 @@ void ManageGamesBottomSheetView::Update()
     {
         _scanningLabel->SetText("");
         if (_viewModel->GetGameCount() == 0)
-            _emptyLabel->SetText("No games found.");
+            _emptyLabel->SetText("No game found.");
     }
 
     if (!_listBuilt && !_viewModel->IsScanning() && _viewModel->GetGameCount() > 0 && _objVramManager)
     {
         _listBuilt = true;
         _adapter = SharedPtr<LibraryAdapter>::MakeShared(
-            _viewModel, _materialColorScheme, _fontRepository, _listOffsets);
+            _viewModel, _materialColorScheme, _fontRepository, _listOffsets, this);
         _recycler->SetAdapter(_adapter);
         _recycler->InitVram(VramContext(nullptr, _objVramManager, nullptr, nullptr));
         _recycler->Focus(*_focusManager);
@@ -200,6 +200,18 @@ void ManageGamesBottomSheetView::Focus(FocusManager& focusManager)
         _recycler->Focus(focusManager);
     else
         focusManager.Focus(_titleLabel->SharedFromThis());
+}
+
+void ManageGamesBottomSheetView::ToggleFavorite(int index)
+{
+    if (index >= 0)
+        _viewModel->ToggleFavorite((u32)index);
+}
+
+void ManageGamesBottomSheetView::ToggleCompleted(int index)
+{
+    if (index >= 0)
+        _viewModel->ToggleCompleted((u32)index);
 }
 
 void ManageGamesBottomSheetView::Close()

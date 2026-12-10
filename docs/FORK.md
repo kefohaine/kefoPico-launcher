@@ -27,7 +27,7 @@ are listed.
 
 - App bar is Back, Filter, Library and About; Preferences and Keybinds open
   from About as sheets. Recently played is a sort mode. Library is a hub with
-  totals and three actions — Games, Cheats and Screenshots — each opening its own sheet. The screenshot gallery is a sheet, not a separate
+  totals and three actions — Games, Saves and Screenshots — each opening its own sheet. The screenshot gallery is a sheet, not a separate
   process. Filter has Hide/Show toggles for Favorites, Completed and Played.
 - Games start from next-to-ROM saves; `/_pico/saves` mirrors them and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.

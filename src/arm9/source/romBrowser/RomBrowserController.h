@@ -50,6 +50,8 @@ public:
     void HideLibrary() override;
     void ShowManageGames() override;
     void HideManageGames() override;
+    void ShowSaves() override;
+    void HideSaves() override;
     void ShowScreenshots() override;
     void HideScreenshots() override;
     void ShowCheatsForSelectedGame() override;

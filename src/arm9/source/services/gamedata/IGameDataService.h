@@ -81,8 +81,9 @@ public:
     virtual void SaveAsync(TaskQueueBase* ioTaskQueue) = 0;
 
     /// @brief The highest save slot. One digit after .sav, so the save names
-    ///        stay .sav1 to .sav9.
-    static constexpr u32 kMaxSaveSlot = 9;
+    ///        stay .sav1 to .sav7. Slot 0 is the regular save, so eight saves
+    ///        per game in total.
+    static constexpr u32 kMaxSaveSlot = 7;
 };
 
 inline IGameDataService::~IGameDataService() { }

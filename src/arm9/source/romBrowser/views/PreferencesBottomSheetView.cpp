@@ -9,6 +9,7 @@
 #include "themes/IFontRepository.h"
 #include "themeIcon.h"
 #include "coverflowIcon.h"
+#include "checkboxChecked.h"
 #include "cheatSelector.h"
 #include "PreferencesBottomSheetView.h"
 
@@ -21,7 +22,7 @@
 #define ITEMS_Y             sheet::Below(TITLE_Y, sheet::TitleHeight)
 #define ITEM_SPACING        sheet::MenuRowHeight
 
-static const char* const kItemNames[] = { "Appearance", "Display" };
+static const char* const kItemNames[] = { "Appearance", "Display", "Cheats" };
 
 PreferencesBottomSheetView::PreferencesBottomSheetView(DisplaySettingsViewModel* viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
@@ -49,8 +50,10 @@ void PreferencesBottomSheetView::InitVram(const VramContext& vramContext)
     if (!objVramManager)
         return;
 
-    static const unsigned int* const kTiles[ITEM_COUNT] = { themeIconTiles, coverflowIconTiles };
-    static const u32 kTilesLength[ITEM_COUNT] = { themeIconTilesLen, coverflowIconTilesLen };
+    static const unsigned int* const kTiles[ITEM_COUNT] =
+        { themeIconTiles, coverflowIconTiles, checkboxCheckedTiles };
+    static const u32 kTilesLength[ITEM_COUNT] =
+        { themeIconTilesLen, coverflowIconTilesLen, checkboxCheckedTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -121,6 +124,8 @@ void PreferencesBottomSheetView::Activate(int index)
         _viewModel->GotoSettingsScreen();
     else if (index == ITEM_DISPLAY)
         _viewModel->ShowDisplay();
+    else if (index == ITEM_CHEATS)
+        _viewModel->ShowCheats();
 }
 
 void PreferencesBottomSheetView::Focus(FocusManager& focusManager)

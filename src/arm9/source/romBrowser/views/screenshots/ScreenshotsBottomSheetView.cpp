@@ -12,10 +12,6 @@
 #define TITLE_Y             sheet::Padding
 #define TITLE_WIDTH         sheet::TitleWidth
 
-#define SORT_X              140
-#define SORT_Y              TITLE_Y
-#define SORT_WIDTH          96
-
 #define STATUS_X            sheet::TitleX
 #define STATUS_Y            sheet::Below(TITLE_Y, sheet::TitleHeight)
 #define STATUS_WIDTH        200
@@ -31,7 +27,6 @@ ScreenshotsBottomSheetView::ScreenshotsBottomSheetView(SharedPtr<ScreenshotsView
     , _materialColorScheme(materialColorScheme)
 {
     _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Screenshots", Alignment::Start);
-    _sortLabel = AddLabel(fontRepository, FontType::Regular10, SORT_WIDTH, 20, "", Alignment::End);
     _statusLabel = AddLabel(fontRepository, FontType::Regular10, STATUS_WIDTH, 40, "", Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
         _rows[i] = AddLabel(fontRepository, FontType::Regular10, ROW_WIDTH, ROW_MAX_CHARS, "", Alignment::Start);
@@ -88,7 +83,6 @@ void ScreenshotsBottomSheetView::Update()
 {
     int y = _position.y;
     _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
-    _sortLabel->SetPosition(SORT_X, y + SORT_Y);
     _statusLabel->SetPosition(STATUS_X, y + STATUS_Y);
     for (int i = 0; i < VISIBLE_ROWS; i++)
         _rows[i]->SetPosition(TITLE_X, y + ROWS_Y + i * ROW_SPACING);
@@ -100,11 +94,10 @@ void ScreenshotsBottomSheetView::Update()
         RefreshRows();
     }
 
-    _sortLabel->SetText(_viewModel->GetSortName());
     if (!_ready)
         _statusLabel->SetText("Scanning the SD card...");
     else if (_viewModel->GetCount() == 0)
-        _statusLabel->SetText("No screenshots.");
+        _statusLabel->SetText("No screenshot found.");
     else
     {
         char status[64];
@@ -135,7 +128,6 @@ void ScreenshotsBottomSheetView::Draw(GraphicsContext& graphicsContext)
         };
 
         paint(_titleLabel, bright);
-        paint(_sortLabel, body);
         paint(_statusLabel, body);
         int selected = _viewModel->GetSelected();
         for (int i = 0; i < VISIBLE_ROWS; i++)

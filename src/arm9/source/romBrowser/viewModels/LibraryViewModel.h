@@ -50,6 +50,7 @@ public:
     void ShowScreenshots() { _romBrowserController->ShowScreenshots(); }
     void ShowManageGames() { _romBrowserController->ShowManageGames(); }
     void HideManageGames() { _romBrowserController->HideManageGames(); }
+    void ShowSaves() { _romBrowserController->ShowSaves(); }
     void ShowCheats() { _romBrowserController->ShowCheatsForSelectedGame(); }
 
 private:

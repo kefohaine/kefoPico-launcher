@@ -12,6 +12,7 @@ enum class RomBrowserState
     GoingToSettingsScreen,
     Library,
     ManageGames,
+    Saves,
     Screenshots,
     Filters,
     About,

@@ -87,6 +87,11 @@ public:
         _romBrowserController->ShowDisplay();
     }
 
+    void ShowCheats()
+    {
+        _romBrowserController->ShowCheatsForSelectedGame();
+    }
+
     void GotoSettingsScreen()
     {
         _romBrowserController->GotoSettingsScreen();

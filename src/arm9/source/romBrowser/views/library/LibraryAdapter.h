@@ -9,9 +9,9 @@ class LibraryAdapter : public RecyclerAdapter
 public:
     LibraryAdapter(SharedPtr<LibraryViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository,
-        const LibraryItemView::VramOffsets& vramOffsets)
+        const LibraryItemView::VramOffsets& vramOffsets, ILibraryItemHost* host)
         : _viewModel(std::move(viewModel)), _materialColorScheme(materialColorScheme)
-        , _fontRepository(fontRepository), _vramOffsets(vramOffsets) { }
+        , _fontRepository(fontRepository), _vramOffsets(vramOffsets), _host(host) { }
 
     u32 GetItemCount() const override
     {
@@ -26,7 +26,9 @@ public:
 
     SharedPtr<View> CreateView() const override
     {
-        return LibraryItemView::CreateShared(_vramOffsets, _materialColorScheme, _fontRepository);
+        auto view = LibraryItemView::CreateShared(_vramOffsets, _materialColorScheme, _fontRepository);
+        view->SetHost(_host);
+        return view;
     }
 
     void BindView(SharedPtr<View> view, int index) const override
@@ -43,4 +45,5 @@ private:
     const MaterialColorScheme* _materialColorScheme;
     const IFontRepository* _fontRepository;
     LibraryItemView::VramOffsets _vramOffsets;
+    ILibraryItemHost* _host;
 };

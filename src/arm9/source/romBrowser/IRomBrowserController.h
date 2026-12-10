@@ -58,6 +58,8 @@ public:
     virtual void HideLibrary() = 0;
     virtual void ShowManageGames() = 0;
     virtual void HideManageGames() = 0;
+    virtual void ShowSaves() = 0;
+    virtual void HideSaves() = 0;
     virtual void ShowScreenshots() = 0;
     virtual void HideScreenshots() = 0;
     /// @brief Opens the cheats sheet for the game selected in the browser.

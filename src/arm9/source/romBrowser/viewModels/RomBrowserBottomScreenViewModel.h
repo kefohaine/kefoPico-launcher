@@ -23,6 +23,7 @@ public:
             || state == RomBrowserState::Display
             || state == RomBrowserState::Library
             || state == RomBrowserState::ManageGames
+            || state == RomBrowserState::Saves
             || state == RomBrowserState::Screenshots
             || state == RomBrowserState::Filters
             || state == RomBrowserState::About

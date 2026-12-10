@@ -63,13 +63,18 @@ come from each entry in `tags.json`.
 
 DS saves live in `/_pico/saves/`, mirroring the game folder:
 `/Games/nds/Some Game.nds` uses `/_pico/saves/Games/nds/Some Game.sav`, with
-`.sav1` to `.sav9` for extra slots. Pico Loader gets that manager path in
+`.sav1` to `.sav7` for extra slots. Pico Loader gets that manager path in
 `savePath`.
 
 `/_pico/saves/.mirror` records the mirrored paths. At startup each manager save
 is copied next to its ROM; before a launch the selected save is synced too. A
 path in `.mirror` whose manager file is gone has its local backup deleted at the
 next sync. The manager always wins.
+
+Each game has at most eight saves: slot 0 (`<name>.sav`) and slots 1 to 7
+(`<name>.sav1` to `<name>.sav7`). The experimental Saves sheet lists the
+manager files; A appends `.off` to disable one, and removes it to turn it back
+on.
 
 ## Game data
 
@@ -116,8 +121,8 @@ launcher omits any key holding its default value.
 | `launchCount` | number | > 0 | How many times the game was launched. |
 | `lastPlayed` | string | non-empty | `"YYYY-MM-DD HH:MM"`, 24-hour clock. Lexicographic order equals chronological order. |
 | `path` | string | non-empty | Full path at the last launch. Kept for tools; the library scans the card live instead of using it. |
-| `saveSlot` | number | 1 to 9 | The save the game was started on last time, `<game name>.sav<N>`. Absent means slot 0, the regular save. Values above 9 are read as 0. |
-| `saves` | object | a save has a name or a date | One member per save with either, keyed `"0"` (regular save) to `"9"` (`<game name>.sav9`). `name` is the name PicoDex gave the save. `lastPlayed` is when the game was last started on that save. |
+| `saveSlot` | number | 1 to 7 | The save the game was started on last time, `<game name>.sav<N>`. Absent means slot 0, the regular save. Values above 7 are read as 0. |
+| `saves` | object | a save has a name or a date | One member per save with either, keyed `"0"` (regular save) to `"7"` (`<game name>.sav7`). `name` is the name PicoDex gave the save. `lastPlayed` is when the game was last started on that save. |
 
 An entry whose `favorite` and `completed` are both false, whose `launchCount` is
 0 and that has no `saveSlot` and no `saves` is pruned on the next write.
