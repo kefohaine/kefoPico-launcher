@@ -1016,10 +1016,8 @@ void App::RestoreVramState(const VramState& vramState)
 
 void App::HandleInput()
 {
-    // SELECT's random pick owns the controls until it starts, so a stray press
-    // can't navigate away from the game it is showing.
-    if (_romBrowserController.IsRandomLaunchPending())
-        return;
+    const u32 focusVersionBefore = _focusManager.GetVersion();
+    const u32 soundsBefore = gUiSoundService ? gUiSoundService->GetPlayCount() : 0;
 
     // A sheet that just replaced another can be left without focus for a
     // frame; put it back before the input goes anywhere.
@@ -1041,6 +1039,7 @@ void App::HandleInput()
     else if (_screenshotArmed && !_fadeIn && _inputRepeater.Triggered(InputKey::Start))
     {
         _screenshotArmed = false;
+        PlayUiSound(UiSound::Cancel);
         _screenshot.RequestBothScreens();
     }
 
@@ -1115,4 +1114,10 @@ void App::HandleInput()
         _lastTouchPoint = touchPoint;
     }
 
+    // Arrows and triggers speak when they actually change something, unless an
+    // action this frame already spoke.
+    const bool actionSound = gUiSoundService &&
+        gUiSoundService->GetPlayCount() != soundsBefore;
+    if (!actionSound && _focusManager.GetVersion() != focusVersionBefore)
+        PlayUiSound(UiSound::Action);
 }

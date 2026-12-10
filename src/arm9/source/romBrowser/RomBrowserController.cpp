@@ -18,6 +18,8 @@
 #include "core/mini-printf.h"
 #include "rtcIpc.h"
 #include "backlightIpc.h"
+
+static constexpr u16 LAUNCH_HOLD_FRAMES = 60; // one second between the cue and the game
 #include "SaveFileName.h"
 #include "fat/File.h"
 #include "fat/Directory.h"
@@ -383,6 +385,9 @@ void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* game
         sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
     // One save per game, always the plain <base>.sav.
     _launchSaveSlot = 0;
+    _launchHoldFrames = LAUNCH_HOLD_FRAMES;
+    _launchReady = false;
+    PlayUiSound(UiSound::Launch);
     _stateMachine.Fire(RomBrowserStateTrigger::Launch);
 }
 
@@ -406,8 +411,6 @@ const char* RomBrowserController::FindGameCode(int index) const
     return info ? info->GetGameCode() : nullptr;
 }
 
-static constexpr u16 RANDOM_LAUNCH_FRAMES = 60; // one second before a random pick starts
-
 int RomBrowserController::PickRandomGame()
 {
     if (!_romBrowserViewModel.IsValid()
@@ -425,11 +428,9 @@ int RomBrowserController::PickRandomGame()
             continue;
         if (pick == 0)
         {
-            // Let the browser show the pick before it starts; the item is kept
-            // by index because the listing does not change while the input is
-            // locked, and it is checked again when the timer runs out.
-            _randomLaunchItemIndex = (int)i;
-            _randomLaunchFrames = RANDOM_LAUNCH_FRAMES;
+            // Start it straight away; the universal launch hold gives the
+            // browser its second to show the pick.
+            LaunchFile(item, FindGameCode((int)i));
             return (int)i;
         }
         pick--;
@@ -477,7 +478,6 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleCompleted(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    const auto* entry = _gameDataService->GetEntry(fileInfo.GetFileName());
     PlayUiSound(UiSound::Action);
     if (_completedFilter)
     {
@@ -722,7 +722,7 @@ void RomBrowserController::Update()
                 LaunchRefusal refusal = _launchRefusal;
                 if (refusal == LaunchRefusal::None)
                 {
-                    BeginLaunch();
+                    _launchReady = true;
                 }
                 else
                 {
@@ -754,6 +754,13 @@ void RomBrowserController::Update()
                     _stateMachine.Fire(RomBrowserStateTrigger::LaunchRefused);
                 }
             }
+            if (_launchHoldFrames > 0)
+                _launchHoldFrames--;
+            if (_launchReady && _launchHoldFrames == 0)
+            {
+                _launchReady = false;
+                BeginLaunch();
+            }
             break;
         }
         default:
@@ -762,32 +769,6 @@ void RomBrowserController::Update()
         }
     }
 
-    if (_randomLaunchFrames == 0)
-        return;
-    if (_stateMachine.GetCurrentState() != RomBrowserState::Browser)
-    {
-        // Anything that left the browser (a launch, a sheet, navigation) takes
-        // the pick with it; the launch it was waiting for is no longer wanted.
-        _randomLaunchFrames = 0;
-        _randomLaunchItemIndex = -1;
-        return;
-    }
-    if (--_randomLaunchFrames != 0)
-        return;
-    int index = _randomLaunchItemIndex;
-    _randomLaunchItemIndex = -1;
-    if (!_romBrowserViewModel.IsValid())
-        return;
-    auto& fileInfoManager = _romBrowserViewModel->GetFileInfoManager();
-    if (index < 0 || index >= (int)fileInfoManager.GetItemCount())
-        return;
-    const auto& item = fileInfoManager.GetItem(index);
-    if (item.GetFileType()->GetClassification() != FileTypeClassification::Game)
-        return;
-    // an off-screen random pick usually has no file info loaded yet, so the
-    // code is simply not recorded; it is metadata, and the entry is keyed by
-    // file name either way
-    LaunchFile(item, FindGameCode(index));
 }
 
 void RomBrowserController::HandleTrigger()
@@ -1060,7 +1041,7 @@ void RomBrowserController::HandleLaunchTrigger()
     // in the Launching state, with input off, until the answer is in.
     if (!IsDsiOnlyCheckNeeded() && !_triggerFileInfo.GetFileType()->UsesLoaderSave())
     {
-        BeginLaunch();
+        _launchReady = true;
         return;
     }
     _launchRefusal = LaunchRefusal::None;
@@ -1127,7 +1108,6 @@ bool RomBrowserController::IsDsiOnlyCheckNeeded() const
 
 void RomBrowserController::BeginLaunch()
 {
-    PlayUiSound(UiSound::Launch);
     bool launchTracking = _appSettingsService->GetAppSettings().launchTracking;
     char lastPlayed[20];
     if (launchTracking)

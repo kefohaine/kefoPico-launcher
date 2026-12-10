@@ -27,8 +27,6 @@ public:
     void NavigateToPath(const TCHAR* name) override;
     void LaunchFile(const FileInfo& fileInfo, const char* gameCode) override;
     int PickRandomGame() override;
-    /// @brief Whether a random pick is waiting out its second before launching.
-    bool IsRandomLaunchPending() const { return _randomLaunchFrames > 0; }
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
     void SetFilters(bool favoritesFilter, bool completedFilter, bool newFilter) override;
@@ -144,10 +142,10 @@ private:
     ///        _navigatePath. Used when going up a folder: the parent listing
     ///        preselects the folder just left instead of its first entry.
     TCHAR _navigateSelectName[256];
-    /// @brief Item index of the random pick waiting to launch.
-    int _randomLaunchItemIndex = -1;
-    /// @brief Frames left before that pick launches; 0 when nothing is waiting.
-    u16 _randomLaunchFrames = 0;
+    /// @brief Frames left in the launch hold; the browser is in Launching while it runs.
+    u16 _launchHoldFrames = 0;
+    /// @brief The launch check passed and the hold is what is left before starting.
+    bool _launchReady = false;
     FileInfo _triggerFileInfo;
     QueueTask<void> _navigateTask;
     /// @brief Finds out, on the io thread, whether the game about to launch can start, and

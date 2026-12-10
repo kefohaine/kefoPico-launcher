@@ -11,7 +11,10 @@ void FocusManager::Focus(const SharedPtr<View>& newFocus)
         return;
     }
 
-    if (auto currentFocus = _currentFocus.Lock())
+    auto currentFocus = _currentFocus.Lock();
+    if (!currentFocus || currentFocus.GetPointer() != newFocus.GetPointer())
+        _version++;
+    if (currentFocus)
     {
         currentFocus->SetFocused(false);
     }
@@ -24,6 +27,7 @@ void FocusManager::Unfocus()
     if (auto currentFocus = _currentFocus.Lock())
     {
         currentFocus->SetFocused(false);
+        _version++;
     }
     _currentFocus.Reset();
 }

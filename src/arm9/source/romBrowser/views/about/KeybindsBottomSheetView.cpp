@@ -7,6 +7,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "i18n/I18n.h"
+#include "audio/UiSoundService.h"
 #include "romBrowser/views/SheetUtils.h"
 #include "../../IRomBrowserController.h"
 #include "KeybindsBottomSheetView.h"
@@ -122,10 +123,13 @@ bool KeybindsBottomSheetView::HandleInput(const InputProvider& inputProvider, Fo
 SharedPtr<View> KeybindsBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
     FocusMoveDirection direction, View* source)
 {
+    int before = _scroll;
     if (direction == FocusMoveDirection::Up)
         ShowFrom(_scroll - 1);
     else if (direction == FocusMoveDirection::Down)
         ShowFrom(_scroll + 1);
+    if (_scroll != before)
+        PlayUiSound(UiSound::Action);
     return nullptr;
 }
 

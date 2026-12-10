@@ -23,6 +23,8 @@ public:
     /// @brief Gets the currently focused view.
     /// @return A pointer to the view that is currently focused, or null if none.
     constexpr SharedPtr<View> GetCurrentFocus() const { return _currentFocus.Lock(); }
+    /// @brief Increments whenever the focus really changes.
+    u32 GetVersion() const { return _version; }
 
     /// @brief Checks whether the current focus lies inside the given view.
     /// @param view The view to check for.
@@ -31,4 +33,5 @@ public:
 
 private:
     WeakPtr<View> _currentFocus;
+    u32 _version = 0;
 };

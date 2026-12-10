@@ -40,6 +40,7 @@ void UiSoundService::Play(UiSound sound)
 {
     if (_profile == SoundProfile::Off || (u32)sound >= SOUND_COUNT)
         return;
+    _playCount++;
     ipc_sendFifoMessage(IPC_CHANNEL_SOUND, (u32)&_commands[(u32)sound]);
 }
 
@@ -67,8 +68,8 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
             frequency2 = frequency;
             break;
         case UiSound::Launch:
-            duration = 3604; // ~220 ms, three rising notes
-            amplitude = 10000;
+            duration = 7200; // ~440 ms fanfare
+            amplitude = 12000;
             break;
     }
 
@@ -83,11 +84,13 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
             freq = freq - freq * i / (duration * 3);
         else if (sound == UiSound::Launch)
         {
-            // Three equal steps: below, at, above the base.
-            u32 step = i * 3 / duration;
-            freq = step == 0 ? baseFrequency * 3 / 4
-                : step == 1 ? baseFrequency
-                : baseFrequency * 3 / 2;
+            // A five-step rising arpeggio ending on the octave.
+            u32 step = i * 5 / duration;
+            freq = step == 0 ? baseFrequency / 2
+                : step == 1 ? baseFrequency * 3 / 4
+                : step == 2 ? baseFrequency
+                : step == 3 ? baseFrequency * 3 / 2
+                : baseFrequency * 2;
         }
 
         s32 wave;
@@ -97,7 +100,9 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
         else
             wave = sSine[phase * 64 / SAMPLE_RATE];
 
-        s32 envelope = (s32)(duration - i) * 256 / (s32)duration;
+        s32 envelope = sound == UiSound::Launch
+            ? 256 - (s32)i * 180 / (s32)duration
+            : (s32)(duration - i) * 256 / (s32)duration;
         if (i < attack)
             envelope = envelope * (s32)i / (s32)attack;
         out[i] = (s16)(wave * amplitude / 32767 * envelope / 256);

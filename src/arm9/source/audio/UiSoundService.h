@@ -19,10 +19,11 @@ public:
     void SetProfile(SoundProfile profile);
     SoundProfile GetProfile() const { return _profile; }
     void Play(UiSound sound);
+    u32 GetPlayCount() const { return _playCount; }
 
 private:
     static constexpr u32 SAMPLE_RATE = 16384;
-    static constexpr u32 MAX_SAMPLES = 4096;
+    static constexpr u32 MAX_SAMPLES = 8192;
     static constexpr u32 SOUND_COUNT = (u32)UiSound::Count;
 
     struct ChannelCommand
@@ -39,6 +40,7 @@ private:
     };
 
     SoundProfile _profile = SoundProfile::Off;
+    u32 _playCount = 0;
     s16 _samples[SOUND_COUNT][MAX_SAMPLES] alignas(32) = {};
     CommandList _commands[SOUND_COUNT] alignas(32) = {};
 
