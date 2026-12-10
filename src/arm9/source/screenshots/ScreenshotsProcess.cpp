@@ -57,7 +57,12 @@ ScreenshotsProcess::ScreenshotsProcess(IAppSettingsService& appSettingsService)
 void ScreenshotsProcess::Run()
 {
     InitVramMapping();
+    gx_init();
     sys_setMainEngineToBottomScreen();
+
+    mem_setVramEMapping(MEM_VRAM_E_LCDC);
+    _rgb6Palette.UploadGraphics(_mainVramContext);
+    mem_setVramEMapping(MEM_VRAM_E_TEX_PLTT_SLOT_0123);
 
     // The App may have left the Library/Preferences sheet's BG1/BG2 and its
     // scrim configured. This process has no sheet, so disable those layers;
@@ -108,12 +113,48 @@ void ScreenshotsProcess::Run()
     _listView->InitVram(_mainVramContext);
 
     ScanFiles();
-    Select(0);
 
-    // A plain backdrop and OAM labels only: no 3D, no stale BG layers.
+    // Show how many shots were found; with none there is nothing to preview.
+    char title[48];
+    mini_snprintf(title, sizeof(title), "%s %u", I18n::Get(Str::Screenshots), _count);
+    _titleLabel->SetText(title);
+
+    Select(0);
+    if (!_previewDirty)
+    {
+        // A flat theme colour instead of stale vram when the shot can't be read.
+        auto placeholderColor = scheme.GetColor(md::sys::color::surfaceContainerLow);
+        u16 placeholder = ColorConverter::ToXBGR555(Rgb<5, 5, 5>(placeholderColor));
+        for (u32 i = 0; i < 256 * 256; i++)
+            sPreview[i] = placeholder;
+        DC_FlushRange(sPreview, sizeof(sPreview));
+        _previewDirty = true;
+    }
+
+    auto scrimBlendColor = Rgb<8, 8, 8>(
+        scheme.inverseOnSurface.r + (scheme.scrim.r - scheme.inverseOnSurface.r) * 5 / 16,
+        scheme.inverseOnSurface.g + (scheme.scrim.g - scheme.inverseOnSurface.g) * 5 / 16,
+        scheme.inverseOnSurface.b + (scheme.scrim.b - scheme.inverseOnSurface.b) * 5 / 16);
+    RgbMixer::MakeGradientPalette((u16*)GFX_PLTT_BG_MAIN, scrimBlendColor,
+        scheme.GetColor(md::sys::color::surfaceContainerLow));
     GFX_PLTT_BG_MAIN[0] = ColorConverter::ToGBGR565(scheme.inverseOnSurface);
-    REG_DISPCNT = (1 << 4) | (1 << 12); // OBJ only, 1D tile mapping
+    GFX_PLTT_BG_MAIN[31] = ColorConverter::ToGBGR565(scheme.scrim);
+    // BG1/BG2/BG3 stay off: no sheet or scrim from the App may cover the list.
+    REG_DISPCNT = 0x211F1B & ~0x0E00;
+    REG_BG0HOFS = 0;
+    REG_BG0VOFS = 0;
+    REG_BG0CNT = 3;
     REG_DISPCNT_SUB = 0x40211015;
+
+    Gx::MtxMode(GX_MTX_MODE_PROJECTION);
+    mtx43_t orthoMtx =
+    {
+        2048, 0, 0,
+        0, -21845, 0,
+        0, 0, 4096 >> 5,
+        -4096, 4096, 0
+    };
+    Gx::MtxLoad43(&orthoMtx);
 
     _fadeAnimator = Animator(16, 0, 16, &md::sys::motion::easing::linear);
 
@@ -193,6 +234,8 @@ void ScreenshotsProcess::LoadTheme()
     _theme = ThemeFactory().CreateFromThemeInfo(themeInfo.get());
     themeInfo.reset();
     _theme->LoadRomBrowserResources(_mainVramContext, _subVramContext);
+    _bottomBackground = _theme->CreateRomBrowserBottomBackground();
+    _bottomBackground->LoadResources(*_theme, _mainVramContext);
 }
 
 void ScreenshotsProcess::ScanFiles()
@@ -305,6 +348,9 @@ void ScreenshotsProcess::Update()
     if (!_exit)
         HandleInput();
 
+    if (_bottomBackground)
+        _bottomBackground->Update();
+
     const auto& scheme = _theme->GetMaterialColorScheme();
     auto back = scheme.GetColor(md::sys::color::surfaceContainerLow);
     auto selectedBack = scheme.GetColor(md::sys::color::surfaceContainerHighest);
@@ -328,12 +374,23 @@ void ScreenshotsProcess::Update()
 
 void ScreenshotsProcess::Draw()
 {
-    GraphicsContext mainGraphicsContext { &_mainOam, &_mainObjPltt, nullptr };
+    gx_reset();
+    Gx::Viewport(0, 0, 255, 191);
+    Gx::MtxMode(GX_MTX_MODE_POSITION_VECTOR);
+    Gx::MtxIdentity();
+
+    GraphicsContext mainGraphicsContext { &_mainOam, &_mainObjPltt, &_rgb6Palette };
 
     _mainOam.Clear();
     _mainObjPltt.Reset();
     mainGraphicsContext.SetPriority(3);
+
+    if (_bottomBackground)
+        _bottomBackground->Draw(mainGraphicsContext);
+
     _listView->Draw(mainGraphicsContext);
+
+    Gx::SwapBuffers(GX_XLU_SORT_MANUAL, GX_DEPTH_MODE_Z);
 }
 
 void ScreenshotsProcess::VBlank()
@@ -343,6 +400,9 @@ void ScreenshotsProcess::VBlank()
     _inputRepeater.Update();
     _mainOam.Apply(GFX_OAM_MAIN);
     _mainObjPltt.Apply(GFX_PLTT_OBJ_MAIN);
+
+    if (_bottomBackground)
+        _bottomBackground->VBlank();
 
     _listView->VBlank();
 
