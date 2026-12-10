@@ -46,7 +46,7 @@
 #define PROMPTS_LABEL_X             184
 #define PROMPTS_LABEL_Y             DESCRIPTION_LABEL_Y
 
-#define UP_BUTTON_X                 212
+#define UP_BUTTON_X                 180
 #define UP_BUTTON_Y                 (TITLE_LABEL_Y - 7)
 
 CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewModel,
@@ -116,6 +116,12 @@ void CheatsBottomSheetView::Update()
     if (_upButton->GetParent() == nullptr && _viewModel->IsInSubCategory())
     {
         AddChildTail(_upButton.GetPointer());
+    _backButton = SheetBackButton::CreateShared(materialColorScheme);
+    _backButton->SetAction([] (void* arg)
+    {
+        static_cast<CheatsBottomSheetView*>(arg)->Close();
+    }, this);
+    AddChildTail(_backButton.GetPointer());
     }
     else if (_upButton->GetParent() != nullptr && !_viewModel->IsInSubCategory())
     {
@@ -135,6 +141,7 @@ void CheatsBottomSheetView::Update()
     _promptsLabel->SetPosition(PROMPTS_LABEL_X, _position.y + PROMPTS_LABEL_Y);
     _cheatListRecycler->SetPosition(LIST_X, _position.y + LIST_Y);
     _upButton->SetPosition(UP_BUTTON_X, _position.y + UP_BUTTON_Y);
+    _backButton->SetPosition(256 - 8 - 24, _position.y + 4);
     if (_viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
     {
         if (!_cheatsAdapter && _objVramManager != nullptr)

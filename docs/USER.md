@@ -42,7 +42,8 @@ browser.
 **Accessibility** holds the accessibility and feedback options described below.
 
 Sheet changes apply when the sheet is closed, except for the Display sheet's
-brightness buttons and Audio Feedback, which apply immediately.
+brightness buttons and Audio Feedback, which apply immediately. Every sheet
+except About has a back arrow at the top right as well as B.
 
 ## Accessibility
 

@@ -75,6 +75,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     };
     AddItem(I18n::Get(Str::Settings), nullptr, MenuItemView::Layout::Menu, &kIcons[0]);
     AddItem(I18n::Get(Str::Cheats), nullptr, MenuItemView::Layout::Menu, &kIcons[1]);
+    DisableBackButton();
 }
 
 void AboutBottomSheetView::InitVram(const VramContext& vramContext)

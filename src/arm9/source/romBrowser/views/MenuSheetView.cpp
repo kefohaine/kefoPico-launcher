@@ -27,6 +27,13 @@ MenuSheetView::MenuSheetView(const char* title, const MaterialColorScheme* mater
         _titleLabel->SetText(title);
         AddChildTail(_titleLabel.GetPointer());
     }
+
+    _backButton = SheetBackButton::CreateShared(materialColorScheme);
+    _backButton->SetAction([] (void* arg)
+    {
+        static_cast<MenuSheetView*>(arg)->Close();
+    }, this);
+    AddChildTail(_backButton.GetPointer());
 }
 
 void MenuSheetView::AddItem(const char* name, const char* stateText,
@@ -76,6 +83,8 @@ void MenuSheetView::Update()
         _titleLabel->SetPosition(sheet::TitleX, y + _geometry.titleY);
     for (int i = 0; i < _itemCount; i++)
         _items[i]->SetPosition(sheet::Border, y + _geometry.itemsY + i * _geometry.itemSpacing);
+    if (_backButton)
+        _backButton->SetPosition(256 - 8 - 24, y + 4);
     BottomSheetView::Update();
 }
 
@@ -138,4 +147,12 @@ void MenuSheetView::Focus(FocusManager& focusManager)
         focusManager.Focus(_titleLabel->SharedFromThis());
     else
         focusManager.Focus(SharedFromThis());
+}
+
+void MenuSheetView::DisableBackButton()
+{
+    if (!_backButton)
+        return;
+    RemoveChild(_backButton.GetPointer());
+    _backButton.Reset();
 }

@@ -4,6 +4,7 @@
 #include "MenuItemView.h"
 #include "gui/views/Label2DView.h"
 #include "gui/views/SheetLayout.h"
+#include "SheetBackButton.h"
 
 class MaterialColorScheme;
 class IFontRepository;
@@ -47,6 +48,9 @@ public:
         FocusMoveDirection direction, View* source) override;
     void Focus(FocusManager& focusManager) override;
 
+    /// @brief Hides the top-right back arrow (the About page keeps none).
+    void DisableBackButton();
+
 protected:
     MenuSheetView(const char* title, const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository, const Geometry& geometry);
@@ -68,6 +72,7 @@ private:
     const IFontRepository* _fontRepository;
     Geometry _geometry;
     SharedPtr<Label2DView> _titleLabel;
+    SharedPtr<SheetBackButton> _backButton;
     SharedPtr<MenuItemView> _items[kMaxItems];
     Icon _icons[kMaxItems];
     int _itemCount = 0;

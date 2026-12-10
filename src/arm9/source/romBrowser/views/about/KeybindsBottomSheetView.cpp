@@ -21,7 +21,7 @@
 #define BUTTON_WIDTH        72
 #define ACTION_X            96
 #define ACTION_WIDTH        144
-#define RANGE_X             120
+#define RANGE_X             96
 #define RANGE_WIDTH         120
 
 static const struct { const char* button; Str buttonText; Str action; } kCommands[] =
@@ -50,6 +50,12 @@ KeybindsBottomSheetView::KeybindsBottomSheetView(IRomBrowserController* controll
         _actions[i] = sheet::AddLabel(*this,fontRepository, FontType::Regular10, ACTION_WIDTH, 40, "", Alignment::Start);
     }
     _rangeLabel = sheet::AddLabel(*this,fontRepository, FontType::Medium7_5, RANGE_WIDTH, 32, "", Alignment::End);
+    _backButton = SheetBackButton::CreateShared(materialColorScheme);
+    _backButton->SetAction([] (void* arg)
+    {
+        static_cast<KeybindsBottomSheetView*>(arg)->Close();
+    }, this);
+    AddChildTail(_backButton.GetPointer());
     ShowFrom(0);
 }
 
@@ -80,6 +86,7 @@ void KeybindsBottomSheetView::Update()
     int y = _position.y;
     _titleLabel->SetPosition(TITLE_X, y + TITLE_Y);
     _rangeLabel->SetPosition(RANGE_X, y + TITLE_Y + 4);
+    _backButton->SetPosition(256 - 8 - 24, y + 4);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
         int rowY = y + ROWS_Y + i * ROW_SPACING;

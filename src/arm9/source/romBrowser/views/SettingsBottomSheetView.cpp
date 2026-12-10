@@ -2,7 +2,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "accessibilityIcon.h"
-#include "coverflowIcon.h"
+#include "picturesIcon.h"
 #include "themeIcon.h"
 #include "i18n/I18n.h"
 #include "SettingsBottomSheetView.h"
@@ -16,7 +16,7 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
     static const Icon kIcons[ITEM_COUNT] =
     {
         { accessibilityIconTiles, accessibilityIconTilesLen },
-        { coverflowIconTiles, coverflowIconTilesLen },
+        { picturesIconTiles, picturesIconTilesLen },
         { themeIconTiles, themeIconTilesLen }
     };
     AddItem(I18n::Get(Str::Accessibility), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_ACCESSIBILITY]);
