@@ -21,6 +21,7 @@ public:
             || state == RomBrowserState::GameInfo
             || state == RomBrowserState::DisplaySettings
             || state == RomBrowserState::Display
+            || state == RomBrowserState::Appearance
             || state == RomBrowserState::Library
             || state == RomBrowserState::ManageGames
             || state == RomBrowserState::Saves
@@ -29,8 +30,7 @@ public:
             || state == RomBrowserState::About
             || state == RomBrowserState::Keybinds
             || state == RomBrowserState::SavePicker
-            || state == RomBrowserState::Launching
-            || state == RomBrowserState::GoingToSettingsScreen;
+            || state == RomBrowserState::Launching;
     }
 
     const SharedPtr<RomBrowserViewModel>& GetRomBrowserViewModel()

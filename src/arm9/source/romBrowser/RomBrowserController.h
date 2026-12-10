@@ -55,13 +55,14 @@ public:
     void ShowScreenshots() override;
     void HideScreenshots() override;
     void ShowCheatsForSelectedGame() override;
+    void ShowAppearance() override;
+    void HideAppearance() override;
     void ShowFilters() override;
     void HideFilters() override;
     void ShowAbout() override;
     void HideAbout() override;
     void ShowKeybinds() override;
     void HideKeybinds() override;
-    void GotoSettingsScreen() override;
 
     void Update() override;
 
@@ -191,7 +192,6 @@ private:
     /// @brief Records the launch and hands the game to the loader.
     void BeginLaunch();
     void HandleChangeDisplayModeTrigger();
-    void HandleGotoSettingsScreenTrigger();
     void UpdateLastUsedFilepath();
     void SetPicoLoaderParams() const;
     /// @brief Writes the save path for the game being launched to _launchSavePath.

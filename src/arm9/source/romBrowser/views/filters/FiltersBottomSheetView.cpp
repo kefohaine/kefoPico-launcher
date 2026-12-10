@@ -40,7 +40,7 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
     {
         _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kEntryNames[i],
             "", materialColorScheme->primary, materialColorScheme, fontRepository,
-            MenuItemView::Layout::MenuShortState);
+            MenuItemView::Layout::MenuIconRight);
         AddChildTail(_items[i].GetPointer());
     }
 }

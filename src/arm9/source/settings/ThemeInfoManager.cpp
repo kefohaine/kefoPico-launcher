@@ -73,7 +73,10 @@ void ThemeInfoManager::LoadThemePreviewImage(SharedPtr<ExtraThemeInfo>& extraThe
 {
     bool previewOk = false;
     char pathBuffer[256];
-    mini_snprintf(pathBuffer, sizeof(pathBuffer), "/_pico/themes/%s/preview.bin", extraThemeInfo->themeInfo->GetFolderName());
+    // The theme's normal top background is the preview; there is no separate
+    // preview file. When it is missing, a gradient is generated in memory.
+    mini_snprintf(pathBuffer, sizeof(pathBuffer), "/_pico/themes/%s/topbg.bin",
+        extraThemeInfo->themeInfo->GetFolderName());
     auto file = std::make_unique<File>();
     if (file->Open(pathBuffer, FA_READ) == FR_OK &&
         file->ReadExact(extraThemeInfo->previewImage, 256 * 192 * 2))
@@ -83,22 +86,7 @@ void ThemeInfoManager::LoadThemePreviewImage(SharedPtr<ExtraThemeInfo>& extraThe
     file->Close();
 
     if (!previewOk)
-    {
-        if (extraThemeInfo->themeInfo->GetType() == ThemeType::Custom)
-        {
-            mini_snprintf(pathBuffer, sizeof(pathBuffer), "/_pico/themes/%s/topbg.bin", extraThemeInfo->themeInfo->GetFolderName());
-            if (file->Open(pathBuffer, FA_READ) == FR_OK &&
-                file->ReadExact(extraThemeInfo->previewImage, 256 * 192 * 2))
-            {
-                previewOk = true;
-            }
-        }
-    }
-
-    if (!previewOk)
-    {
         GeneratePreviewImage(extraThemeInfo.GetPointer());
-    }
 
     DC_FlushRange(extraThemeInfo->previewImage, 256 * 192 * 2);
 }

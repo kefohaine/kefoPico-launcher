@@ -37,6 +37,7 @@
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
 #include "romBrowser/views/PreferencesBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
+#include "romBrowser/views/AppearanceBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
 #include "themes/ThemeInfoFactory.h"
@@ -367,7 +368,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
     switch (trigger)
     {
         case RomBrowserStateTrigger::None:
-        case RomBrowserStateTrigger::GotoSettingsScreen:
         {
             break;
         }
@@ -416,6 +416,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         case RomBrowserStateTrigger::HideDisplay:
         {
             HandleHideDisplayTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::ShowAppearance:
+        {
+            HandleShowAppearanceTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideAppearance:
+        {
+            HandleHideAppearanceTrigger();
             break;
         }
         case RomBrowserStateTrigger::ShowLibrary:
@@ -570,6 +580,23 @@ void App::HandleHideDisplayTrigger()
         _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
+void App::HandleShowAppearanceTrigger()
+{
+    auto dialog = AppearanceBottomSheetView::CreateShared(
+        &_appSettingsService, &_romBrowserController,
+        _theme->GetRomBrowserViewFactory(), _theme->GetThemeFileIconFactory(),
+        &_vblankTextureLoader, this, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(dialog));
+}
+
+void App::HandleHideAppearanceTrigger()
+{
+    HideTopPreview();
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
 void App::HandleShowLibraryTrigger()
 {
     auto libraryViewModel = SharedPtr<LibraryViewModel>::MakeShared(&_romBrowserController);
@@ -626,16 +653,16 @@ void App::HandleShowScreenshotsTrigger()
 
 void App::HandleHideScreenshotsTrigger()
 {
-    LeaveScreenshotPreviewMode();
+    HideTopPreview();
     _screenshotsViewModel.Reset();
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())
         _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-void App::EnterScreenshotPreviewMode()
+void App::EnterTopPreviewMode()
 {
-    if (_screenshotPreviewActive)
+    if (_topPreviewActive)
         return;
 
     _savedSubDispCnt = REG_DISPCNT_SUB;
@@ -668,14 +695,41 @@ void App::EnterScreenshotPreviewMode()
     REG_BLDCNT_SUB = 0;
     REG_BLDALPHA_SUB = 0;
 
-    _screenshotPreviewActive = true;
-    if (_screenshotsViewModel->ConsumePreviewDirty())
-        dma_ntrCopy32(3, _screenshotsViewModel->GetPreview(), GFX_BG_SUB, 256 * 192 * 2);
+    _topPreviewActive = true;
 }
 
-void App::LeaveScreenshotPreviewMode()
+void App::ShowTopPreview(const u16* buffer)
 {
-    if (!_screenshotPreviewActive)
+    if (!buffer)
+    {
+        HideTopPreview();
+        return;
+    }
+    bool wasActive = _topPreviewActive;
+    if (!wasActive)
+        EnterTopPreviewMode();
+    _topPreviewBuffer = buffer;
+    _topPreviewDirty = true;
+    if (!wasActive)
+    {
+        // Draw the first image before the next vblank, so the mode switch does
+        // not show the old browser vram as a bitmap for a frame.
+        dma_ntrCopy32(3, buffer, GFX_BG_SUB, 256 * 192 * 2);
+        _topPreviewDirty = false;
+    }
+}
+
+void App::HideTopPreview()
+{
+    if (_topPreviewActive)
+        LeaveTopPreviewMode();
+    _topPreviewBuffer = nullptr;
+    _topPreviewDirty = false;
+}
+
+void App::LeaveTopPreviewMode()
+{
+    if (!_topPreviewActive)
         return;
 
     dma_ntrCopy32(3, sSubBgBackup, (void*)GFX_BG_SUB, sizeof(sSubBgBackup));
@@ -693,7 +747,7 @@ void App::LeaveScreenshotPreviewMode()
     REG_WINOUT_SUB = _savedSubWinOut;
     REG_BLDCNT_SUB = _savedSubBldCnt;
     REG_BLDALPHA_SUB = _savedSubBldAlpha;
-    _screenshotPreviewActive = false;
+    _topPreviewActive = false;
 }
 
 void App::HandleShowFiltersTrigger()
@@ -902,7 +956,6 @@ void App::Update()
     bool isRomBrowserVisible = _romBrowserBottomScreenViewModel.IsRomBrowserVisible();
     if (isRomBrowserVisible && !_exit &&
         curState != RomBrowserState::Launching &&
-        curState != RomBrowserState::GoingToSettingsScreen &&
         !_dialogPresenter.IsSwitchingDialog())
     {
         HandleInput();
@@ -914,14 +967,15 @@ void App::Update()
         _bottomBackground->Update();
 
     _dialogPresenter.Update();
-    if (_screenshotsViewModel && !_screenshotPreviewActive &&
-        _screenshotsViewModel->HasPreview())
+    if (_screenshotsViewModel && _screenshotsViewModel->HasPreview())
     {
-        EnterScreenshotPreviewMode();
+        bool dirty = _screenshotsViewModel->ConsumePreviewDirty();
+        if (!_topPreviewActive || dirty)
+            ShowTopPreview(_screenshotsViewModel->GetPreview());
     }
 
     _romBrowserBottomScreenView->Update();
-    if (isRomBrowserVisible && !_screenshotPreviewActive)
+    if (isRomBrowserVisible && !_topPreviewActive)
     {
         _romBrowserTopScreenView->Update();
         _romBrowserController.GetRomBrowserViewModel()->SetIconFrameCounter(
@@ -956,10 +1010,10 @@ void App::Draw()
     mainGraphicsContext.SetPriority(3);
     subGraphicsContext.SetPriority(2);
 
-    if (_topBackground && !_screenshotPreviewActive)
+    if (_topBackground && !_topPreviewActive)
         _topBackground->Draw(subGraphicsContext);
     if (!_changeDisplayMode && _romBrowserBottomScreenViewModel.IsRomBrowserVisible() &&
-        !_screenshotPreviewActive)
+        !_topPreviewActive)
     {
         _romBrowserTopScreenView->Draw(subGraphicsContext);
     }
@@ -1024,10 +1078,10 @@ void App::VBlank()
     _subOam.Apply(GFX_OAM_SUB);
     _subObjPltt.Apply(GFX_PLTT_OBJ_SUB);
 
-    if (_screenshotPreviewActive && _screenshotsViewModel &&
-        _screenshotsViewModel->ConsumePreviewDirty())
+    if (_topPreviewActive && _topPreviewBuffer && _topPreviewDirty)
     {
-        dma_ntrCopy32(3, _screenshotsViewModel->GetPreview(), GFX_BG_SUB, 256 * 192 * 2);
+        dma_ntrCopy32(3, _topPreviewBuffer, GFX_BG_SUB, 256 * 192 * 2);
+        _topPreviewDirty = false;
     }
 
     if (!_vcountIrqStarted)
@@ -1041,7 +1095,7 @@ void App::VBlank()
         _vcountIrqStarted = true;
     }
 
-    if (_topBackground && !_screenshotPreviewActive)
+    if (_topBackground && !_topPreviewActive)
         _topBackground->VBlank();
     if (_bottomBackground)
         _bottomBackground->VBlank();
@@ -1059,7 +1113,7 @@ void App::VBlank()
     // upload during those frames would be lost for good. Skipping means it
     // simply retries once the block is back.
     if (_romBrowserBottomScreenViewModel.IsRomBrowserVisible() && !_screenshot.IsBusy() &&
-        !_screenshotPreviewActive)
+        !_topPreviewActive)
     {
         _romBrowserTopScreenView->VBlank();
     }

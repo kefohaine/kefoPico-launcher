@@ -9,7 +9,7 @@ enum class RomBrowserState
     Launching,
     DisplaySettings,
     Display,
-    GoingToSettingsScreen,
+    Appearance,
     Library,
     ManageGames,
     Saves,

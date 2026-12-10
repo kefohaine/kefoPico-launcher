@@ -65,6 +65,8 @@ public:
     /// @brief Opens the cheats sheet for the game selected in the browser.
     virtual void ShowCheatsForSelectedGame() = 0;
     /// @brief The filters sheet behind the app bar's funnel button.
+    virtual void ShowAppearance() = 0;
+    virtual void HideAppearance() = 0;
     virtual void ShowFilters() = 0;
     virtual void HideFilters() = 0;
     /// @brief The about sheet, reached from the app bar's info button.
@@ -72,7 +74,6 @@ public:
     virtual void HideAbout() = 0;
     virtual void ShowKeybinds() = 0;
     virtual void HideKeybinds() = 0;
-    virtual void GotoSettingsScreen() = 0;
 
     virtual void Update() = 0;
 

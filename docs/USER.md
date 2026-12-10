@@ -54,8 +54,9 @@ up/down; its title row says how many items are showing.
 ## Preferences
 
 **Preferences** has **Appearance**, **Display** and **Cheats** rows.
-Appearance opens the theme selector; Display holds Layout, Sorting and Light;
-Cheats opens the cheats sheet for the game selected in the browser.
+Appearance opens the theme sheet, previewing the selected theme on the top
+screen; choosing one restarts the launcher. Display holds Layout, Sorting and
+Light; Cheats opens the cheats sheet for the game selected in the browser.
 
 In addition to the stock layout and sort choices:
 
@@ -89,7 +90,7 @@ is too long is refused (`Name too long for Save N`, `Folder path too long`).
 - **Random:** SELECT + A picks from the current folder after filters; SELECT
   alone does nothing.
 - **Screenshots:** hold START; writes `shotNNN_bot.bmp` and `shotNNN_top.bmp`
-  to `/_pico/custom/screenshots`, except in the theme selector. Browse them
+  to `/_pico/custom/screenshots`, except while the Appearance sheet is open. Browse them
   from **Library → Screenshots**: the top screen shows the selected
   image, Y swaps top/bottom, L/R sorts, and A favorites the pair.
 - **Per-folder music:** put `bgm.bcstm` directly in a folder; subfolders do not

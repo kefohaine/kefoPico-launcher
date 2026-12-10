@@ -121,7 +121,7 @@ SharedPtr<View> PreferencesBottomSheetView::MoveFocus(const SharedPtr<View>& cur
 void PreferencesBottomSheetView::Activate(int index)
 {
     if (index == ITEM_APPEARANCE)
-        _viewModel->GotoSettingsScreen();
+        _viewModel->ShowAppearance();
     else if (index == ITEM_DISPLAY)
         _viewModel->ShowDisplay();
     else if (index == ITEM_CHEATS)

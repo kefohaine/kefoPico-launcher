@@ -2,7 +2,6 @@
 #include <array>
 #include "picoLoaderBootstrap.h"
 #include "PicoLoaderProcess.h"
-#include "settings/SettingsProcess.h"
 #include "FileType/ExtensionFileTypeProvider.h"
 #include "FileType/FileType.h"
 #include "FileType/Nds/NdsRomHeader.h"
@@ -698,9 +697,14 @@ void RomBrowserController::HideDisplay()
     _stateMachine.Fire(RomBrowserStateTrigger::HideDisplay);
 }
 
-void RomBrowserController::GotoSettingsScreen()
+void RomBrowserController::ShowAppearance()
 {
-    _stateMachine.Fire(RomBrowserStateTrigger::GotoSettingsScreen);
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowAppearance);
+}
+
+void RomBrowserController::HideAppearance()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideAppearance);
 }
 
 void RomBrowserController::SetRomBrowserDisplaySettings(
@@ -841,10 +845,6 @@ void RomBrowserController::HandleTrigger()
 
         case RomBrowserStateTrigger::ChangeDisplayMode:
             HandleChangeDisplayModeTrigger();
-            break;
-
-        case RomBrowserStateTrigger::GotoSettingsScreen:
-            HandleGotoSettingsScreenTrigger();
             break;
 
         default:
@@ -1134,11 +1134,6 @@ void RomBrowserController::HandleChangeDisplayModeTrigger()
 {
     LOG_DEBUG("RomBrowserStateTrigger::ChangeDisplayMode\n");
     _romBrowserViewModel = SharedPtr<RomBrowserViewModel>::MakeShared(this);
-}
-
-void RomBrowserController::HandleGotoSettingsScreenTrigger()
-{
-    gProcessManager.Goto<SettingsProcess>();
 }
 
 void RomBrowserController::UpdateLastUsedFilepath()

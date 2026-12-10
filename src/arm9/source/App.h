@@ -33,15 +33,19 @@
 #include "Screenshot.h"
 #include "gui/views/ToastView.h"
 #include "gui/views/Label2DView.h"
+#include "gui/ITopPreviewPresenter.h"
 
 class ScreenshotsViewModel;
 
-class alignas(32) App : public IProcess
+class alignas(32) App : public IProcess, public ITopPreviewPresenter
 {public:
     App(IAppSettingsService& appSettingsService, IBgmService& bgmService, IGameDataService& gameDataService);
 
     void Run() override;
     void Exit() override;
+
+    void ShowTopPreview(const u16* buffer) override;
+    void HideTopPreview() override;
 
 private:
     struct VramState
@@ -94,7 +98,9 @@ private:
 
     /// The Screenshots sheet and the top-screen preview it drives.
     SharedPtr<ScreenshotsViewModel> _screenshotsViewModel;
-    bool _screenshotPreviewActive = false;
+    bool _topPreviewActive = false;
+    const u16* _topPreviewBuffer = nullptr;
+    bool _topPreviewDirty = false;
     u16 _savedSubDispCnt = 0;
     u16 _savedSubBg2Cnt = 0;
     u16 _savedSubBg2Hofs = 0;
@@ -174,6 +180,8 @@ private:
     void HandleHideDisplaySettingsTrigger();
     void HandleShowDisplayTrigger();
     void HandleHideDisplayTrigger();
+    void HandleShowAppearanceTrigger();
+    void HandleHideAppearanceTrigger();
     void HandleShowLibraryTrigger();
     void HandleHideLibraryTrigger();
     void HandleShowManageGamesTrigger();
@@ -199,8 +207,8 @@ private:
     void Update();
     void Draw();
     void VBlank();
-    void EnterScreenshotPreviewMode();
-    void LeaveScreenshotPreviewMode();
+    void EnterTopPreviewMode();
+    void LeaveTopPreviewMode();
 
     void StoreVramState(VramState& vramState) const;
     void RestoreVramState(const VramState& vramState);

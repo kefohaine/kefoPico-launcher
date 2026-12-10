@@ -92,9 +92,9 @@ public:
         _romBrowserController->ShowCheatsForSelectedGame();
     }
 
-    void GotoSettingsScreen()
+    void ShowAppearance()
     {
-        _romBrowserController->GotoSettingsScreen();
+        _romBrowserController->ShowAppearance();
     }
 
 private:

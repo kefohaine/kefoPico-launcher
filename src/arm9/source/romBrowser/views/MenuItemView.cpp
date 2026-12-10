@@ -34,12 +34,16 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
     const char* stateText, const Rgb<8, 8, 8>& activeColor,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository, Layout layout)
     : _sheet(sheet), _index(index), _width(width)
-    , _nameX(layout == Layout::SavePicker ? SAVE_PICKER_NAME_DX : NAME_DX)
+    , _nameX(layout == Layout::SavePicker ? SAVE_PICKER_NAME_DX
+        : layout == Layout::MenuIconRight ? 8 : NAME_DX)
     , _stateWidth(layout == Layout::SavePicker ? DATE_WIDTH
-        : layout == Layout::MenuShortState ? SHORT_STATE_WIDTH : STATE_WIDTH)
+        : (layout == Layout::MenuShortState || layout == Layout::MenuIconRight)
+            ? SHORT_STATE_WIDTH : STATE_WIDTH)
+    , _iconOnRight(layout == Layout::MenuIconRight)
     , _activeColor(activeColor), _materialColorScheme(materialColorScheme)
 {
-    int nameWidth = width - _nameX - 4 - (stateText ? _stateWidth : 0);
+    int trailing = stateText ? _stateWidth + (_iconOnRight ? ICON_SIZE + 4 : 0) : 0;
+    int nameWidth = width - _nameX - 4 - trailing;
     // 24 holds a save's name, which is up to 20 characters
     _nameLabel = Label2DView::CreateShared(nameWidth, 16, 24, fontRepository->GetFont(FontType::Regular10));
     _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
@@ -60,7 +64,10 @@ void MenuItemView::Update()
         return;
     _nameLabel->SetPosition(_position.x + _nameX, _position.y + NAME_DY);
     if (_stateLabel)
-        _stateLabel->SetPosition(_position.x + _width - 4 - _stateWidth, _position.y + STATE_DY);
+    {
+        int stateX = _width - 4 - _stateWidth - (_iconOnRight ? ICON_SIZE + 4 : 0);
+        _stateLabel->SetPosition(_position.x + stateX, _position.y + STATE_DY);
+    }
     ViewContainer::Update();
 }
 
@@ -119,10 +126,11 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
     if (!_hasIcon)
         return;
     int iconY = _position.y + ICON_DY;
+    int iconX = _iconOnRight ? _position.x + _width - 4 - ICON_SIZE : _position.x + ICON_DX;
     u32 iconRow = graphicsContext.GetPaletteManager().AllocRow(
         GradientPalette(back, tint), iconY, iconY + ICON_SIZE);
     auto oams = graphicsContext.GetOamManager().AllocOams(1);
-    OamBuilder::OamWithSize<ICON_SIZE, ICON_SIZE>(_position.x + ICON_DX, iconY, _iconVramOffset >> 7)
+    OamBuilder::OamWithSize<ICON_SIZE, ICON_SIZE>(iconX, iconY, _iconVramOffset >> 7)
         .WithPalette16(iconRow)
         .WithPriority(graphicsContext.GetPriority())
         .Build(oams[0]);

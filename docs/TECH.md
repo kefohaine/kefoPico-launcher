@@ -228,16 +228,18 @@ All themes support DSP-ADPCM `.bcstm` files in a `bgm` folder inside the theme
 folder. Looping is supported; with several files one is chosen at random each
 boot.
 
-### Theme selector icon and preview
+### Appearance icon and preview
 
 - `icon.bmp` — 32×32, 4 bpp (16 colors), uncompressed BMP; the first palette
   color is transparent.
-- `preview.bin` — 256×192, 15 bpp bitmap for the top screen. Falls back to
-  `topbg.bin` for custom themes, then to a preview generated from the theme's
-  primary color. No file is written for the generated preview.
+- `topbg.bin` — 256×192, 15 bpp bitmap used as the top-screen preview. When it
+  is missing, a preview is generated from the theme's primary color directly in
+  memory; no file is written.
 
-The selector itself is always drawn as a Material theme using your theme's
-primary color and dark setting, so the list stays readable.
+The Appearance sheet lists the themes and previews the selected one on the top
+screen. Choosing a theme saves it and restarts the launcher, so the normal boot
+path reloads it. The sheet itself is always drawn as a Material theme using your
+theme's primary color and dark setting, so the list stays readable.
 
 ### Night backgrounds
 

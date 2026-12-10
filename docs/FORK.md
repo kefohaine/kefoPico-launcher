@@ -20,8 +20,7 @@ are listed.
   [kefohaine/kefoPico-launcher](https://github.com/kefohaine/kefoPico-launcher);
   the About sheet uses the kefoPico icon.
 - Live brightness: five levels on DSi, four on DS Lite.
-- A generated theme-selector preview when a theme has no `preview.bin` and no
-  custom `topbg.bin`.
+- A generated Appearance preview when a theme has no `topbg.bin`.
 
 ## Changed
 
