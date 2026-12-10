@@ -11,7 +11,7 @@
 #include "gui/views/SheetLayout.h"
 #include "../MarkerColors.h"
 #include "folderIcon.h"
-#include "gamesIcon.h"
+#include "controllerIcon.h"
 #include "smallHeartIconFilled.h"
 #include "checkIcon.h"
 #include "picturesIcon.h"
@@ -103,9 +103,9 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
         return;
 
     static const unsigned int* const kTiles[TILE_COUNT] =
-        { folderIconTiles, gamesIconTiles, smallHeartIconFilledTiles, checkIconTiles };
+        { folderIconTiles, controllerIconTiles, smallHeartIconFilledTiles, checkIconTiles };
     static const u32 kTilesLength[TILE_COUNT] =
-        { folderIconTilesLen, gamesIconTilesLen, smallHeartIconFilledTilesLen, checkIconTilesLen };
+        { folderIconTilesLen, controllerIconTilesLen, smallHeartIconFilledTilesLen, checkIconTilesLen };
     for (u32 i = 0; i < TILE_COUNT; i++)
         _tileIconVramOffsets[i] = LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
 

@@ -8,7 +8,7 @@
 #include "themes/IFontRepository.h"
 #include "cheatSelector.h"
 #include "heartIcon.h"
-#include "checkIcon.h"
+#include "checkOutlineIcon.h"
 #include "gamesIcon.h"
 #include "i18n/I18n.h"
 #include "FiltersBottomSheetView.h"
@@ -52,9 +52,9 @@ void FiltersBottomSheetView::InitVram(const VramContext& vramContext)
     if (!objVramManager)
         return;
     static const unsigned int* const kTiles[ITEM_COUNT] =
-        { heartIconTiles, checkIconTiles, gamesIconTiles };
+        { heartIconTiles, checkOutlineIconTiles, gamesIconTiles };
     static const u32 kTilesLength[ITEM_COUNT] =
-        { heartIconTilesLen, checkIconTilesLen, gamesIconTilesLen };
+        { heartIconTilesLen, checkOutlineIconTilesLen, gamesIconTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {

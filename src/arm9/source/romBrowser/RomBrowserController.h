@@ -23,7 +23,8 @@ public:
 
     void NavigateUp() override
     {
-        NavigateToPath("..");
+        if (!_isAtRoot)
+            NavigateToPath("..");
     }
 
     void NavigateToPath(const TCHAR* name) override;

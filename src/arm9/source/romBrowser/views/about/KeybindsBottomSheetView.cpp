@@ -22,15 +22,16 @@
 #define RANGE_X             120
 #define RANGE_WIDTH         120
 
-static const struct { const char* button; Str action; } kCommands[] =
+static const struct { const char* button; Str buttonText; Str action; } kCommands[] =
 {
-    { "X",        Str::KeyFavorite },
-    { "Y",        Str::KeyCheats },
-    { "L R",      Str::KeyInitials },
-    { "SELECT+A", Str::KeyRandom },
-    { "START",    Str::KeyScreenshot },
-    { "B",        Str::KeyBack },
-    { "X",        Str::KeyAllOff },
+    { "A",       Str::Count,           Str::KeyOpen },
+    { "B",       Str::Count,           Str::KeyClose },
+    { "X",       Str::Count,           Str::KeyComingSoon },
+    { "Y",       Str::Count,           Str::KeyComingSoon },
+    { nullptr,   Str::BindingArrows,   Str::KeyNavigate },
+    { nullptr,   Str::BindingTriggers, Str::KeyInitials },
+    { "START",   Str::Count,           Str::KeyScreenshot },
+    { "SELECT",  Str::Count,           Str::KeyRandom },
 };
 static const int kCommandCount = sizeof(kCommands) / sizeof(kCommands[0]);
 
@@ -70,7 +71,10 @@ void KeybindsBottomSheetView::ShowFrom(int scroll)
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
         int idx = scroll + i;
-        _buttons[i]->SetText(idx < kCommandCount ? kCommands[idx].button : "");
+        const char* button = idx < kCommandCount
+            ? (kCommands[idx].button ? kCommands[idx].button : I18n::Get(kCommands[idx].buttonText))
+            : "";
+        _buttons[i]->SetText(button);
         _actions[i]->SetText(idx < kCommandCount ? I18n::Get(kCommands[idx].action) : "");
     }
     char text[64];
