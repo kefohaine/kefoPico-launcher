@@ -55,6 +55,16 @@ const char* RomBrowserItemViewModel::GetGameCode(FileInfoManager& fileInfoManage
     return info ? info->GetGameCode() : nullptr;
 }
 
+void RomBrowserItemViewModel::ShowGameActions()
+{
+    if (_index >= 0)
+    {
+        const auto& item = _romBrowserController->GetRomBrowserViewModel()->GetFileInfoManager().GetItem(_index);
+        if (item.GetFileType()->GetClassification() == FileTypeClassification::Game)
+            _romBrowserController->ShowGameActions(item);
+    }
+}
+
 void RomBrowserItemViewModel::ShowGameInfo()
 {
     if (_index >= 0)

@@ -41,6 +41,8 @@ public:
     bool IsCompletedFilterEnabled() const override { return _completedFilter; }
     bool IsUnplayedFilterEnabled() const override { return _unplayedFilter; }
     void ShowGameInfo(const FileInfo& fileInfo) override;
+    void ShowGameActions(const FileInfo& fileInfo) override;
+    void HideGameActions() override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;

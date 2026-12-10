@@ -526,6 +526,17 @@ void RomBrowserController::HideGameInfo()
     _stateMachine.Fire(RomBrowserStateTrigger::HideGameInfo);
 }
 
+void RomBrowserController::ShowGameActions(const FileInfo& fileInfo)
+{
+    _triggerFileInfo = FileInfo(fileInfo);
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowGameActions);
+}
+
+void RomBrowserController::HideGameActions()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideGameActions);
+}
+
 void RomBrowserController::ShowDisplaySettings()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::ShowDisplaySettings);

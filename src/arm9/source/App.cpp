@@ -35,6 +35,7 @@
 #include "romBrowser/views/about/KeybindsBottomSheetView.h"
 #include "romBrowser/views/PreferencesBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
+#include "romBrowser/views/GameActionsBottomSheetView.h"
 #include "settings/SettingsProcess.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
@@ -390,6 +391,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleShowGameInfoTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowGameActions:
+        {
+            HandleShowGameActionsTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideGameActions:
+        {
+            HandleHideGameActionsTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowCheats:
         {
             HandleShowCheatsTrigger();
@@ -512,6 +523,20 @@ void App::HandleShowCheatsTrigger()
 }
 
 void App::HandleHideGameInfoTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowGameActionsTrigger()
+{
+    auto gameActionsDialog = GameActionsBottomSheetView::CreateShared(
+        &_romBrowserController, _romBrowserController.GetTriggerFileInfo().GetFileName(),
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(gameActionsDialog));
+}
+
+void App::HandleHideGameActionsTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);

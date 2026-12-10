@@ -129,6 +129,12 @@ SharedPtr<View> MenuSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
 
 void MenuSheetView::Focus(FocusManager& focusManager)
 {
+    // A sheet whose rows are all optional (or that has none yet) still needs a
+    // focus inside itself, or B would go to the screen behind it.
     if (_itemCount > 0)
         focusManager.Focus(_items[0]);
+    else if (_titleLabel)
+        focusManager.Focus(_titleLabel->SharedFromThis());
+    else
+        focusManager.Focus(SharedFromThis());
 }

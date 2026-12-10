@@ -8,6 +8,8 @@ public:
 
     virtual void Activate() = 0;
     virtual void ShowGameInfo() = 0;
+    /// @brief Opens the game actions sheet; folders and non-game rows ignore it.
+    virtual void ShowGameActions() { }
     virtual void ToggleFavorite() = 0;
     virtual void ToggleCompleted() = 0;
     virtual void SetIndex(int index) = 0;

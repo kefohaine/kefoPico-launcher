@@ -15,11 +15,11 @@ root.
 | A | Open the selected item or game. |
 | B | Close the open sheet; in the browser, go up a folder (not at the drive root). |
 | X | Toggle the selected game's favorite mark. |
-| Y | Coming soon. |
+| Y | Open the selected game's actions sheet. |
 | Arrows | Navigate the menu. |
 | L / R | Leap by alphabetic initial in name-sorted folders. |
 | START | Save a screenshot of both screens. |
-| SELECT | Launch a random game from the current folder. |
+| SELECT | Pick a random game, show it, then launch it a second later. |
 
 ## Filter
 

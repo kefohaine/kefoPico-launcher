@@ -19,6 +19,7 @@ public:
         auto state = _romBrowserController->GetStateMachine().GetCurrentState();
         return state == RomBrowserState::Browser
             || state == RomBrowserState::GameInfo
+            || state == RomBrowserState::GameActions
             || state == RomBrowserState::DisplaySettings
             || state == RomBrowserState::Display
             || state == RomBrowserState::Appearance

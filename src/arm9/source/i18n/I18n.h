@@ -84,7 +84,7 @@ enum class Str : u16
 
     KeyOpen,
     KeyClose,
-    KeyComingSoon,
+    GameActions,
     KeyNavigate,
     KeyInitials,
     KeyRandom,

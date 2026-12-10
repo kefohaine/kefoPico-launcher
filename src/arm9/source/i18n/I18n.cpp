@@ -91,7 +91,7 @@ namespace
 
         { Str::KeyOpen, { "Open an item", "Ouvrir un élément", "Eintrag öffnen", "Apri un elemento", "Abrir un elemento" } },
         { Str::KeyClose, { "Close an item", "Fermer un élément", "Eintrag schließen", "Chiudi un elemento", "Cerrar un elemento" } },
-        { Str::KeyComingSoon, { "Coming soon..", "Bientôt..", "Demnächst..", "In arrivo..", "Próximamente.." } },
+        { Str::GameActions, { "Game actions", "Actions du jeu", "Spielaktionen", "Azioni gioco", "Acciones del juego" } },
         { Str::KeyNavigate, { "Navigate the menu", "Parcourir le menu", "Menü navigieren", "Naviga il menu", "Navegar por el menú" } },
         { Str::KeyInitials, { "Leap by initial", "Sauter par initiale", "Nach Initiale springen", "Salta per iniziale", "Saltar por inicial" } },
         { Str::KeyRandom, { "Random game in the folder", "Jeu aléatoire du dossier", "Zufallsspiel im Ordner", "Gioco casuale nella cartella", "Juego aleatorio de la carpeta" } },

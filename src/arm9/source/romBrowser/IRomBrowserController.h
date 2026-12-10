@@ -50,6 +50,8 @@ public:
     virtual bool IsCompletedFilterEnabled() const = 0;
     virtual bool IsUnplayedFilterEnabled() const = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
+    virtual void ShowGameActions(const FileInfo& fileInfo) = 0;
+    virtual void HideGameActions() = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void HideDisplaySettings() = 0;
