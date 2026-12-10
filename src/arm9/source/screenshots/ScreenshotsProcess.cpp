@@ -1,5 +1,6 @@
 #include "common.h"
 #include <string.h>
+#include <libtwl/sys/sysPower.h>
 #include <libtwl/dma/dmaNitro.h>
 #include <libtwl/gfx/gfx.h>
 #include <libtwl/gfx/gfx3d.h>
@@ -51,6 +52,7 @@ void ScreenshotsProcess::Run()
 {
     InitVramMapping();
     gx_init();
+    sys_setMainEngineToBottomScreen();
 
     _buttonVram = IconButton2DView::UploadGraphics(_mainObjVram);
 
@@ -112,6 +114,13 @@ void ScreenshotsProcess::Run()
         -4096, 4096, 0
     };
     Gx::MtxLoad43(&orthoMtx);
+
+    _vcountIrqStarted = false;
+    rtos_disableIrqMask(RTOS_IRQ_VCOUNT);
+    rtos_setIrqFunc(RTOS_IRQ_VCOUNT, [] (u32 mask)
+    {
+        ((ScreenshotsProcess*)gProcessManager.GetRunningProcess())->VCountIrq();
+    });
 
     _fadeAnimator = Animator(16, 0, 16, &md::sys::motion::easing::linear);
 
@@ -366,12 +375,24 @@ void ScreenshotsProcess::Draw()
     Gx::SwapBuffers(GX_XLU_SORT_MANUAL, GX_DEPTH_MODE_Z);
 }
 
+void ScreenshotsProcess::VCountIrq()
+{
+    _mainObjPltt.VCount();
+}
+
 void ScreenshotsProcess::VBlank()
 {
     dma_ntrStopDirect(0);
     _inputProvider.Sample();
     _inputRepeater.Update();
     _mainOam.Apply(GFX_OAM_MAIN);
+    if (!_vcountIrqStarted)
+    {
+        rtos_ackIrqMask(RTOS_IRQ_VCOUNT);
+        rtos_enableIrqMask(RTOS_IRQ_VCOUNT);
+        _mainObjPltt.VBlank();
+        _vcountIrqStarted = true;
+    }
     _mainObjPltt.VBlank();
 
     if (_bottomBackground)

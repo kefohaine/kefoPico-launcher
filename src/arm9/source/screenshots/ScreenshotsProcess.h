@@ -72,6 +72,7 @@ private:
     int _selected = 0;
     int _scroll = 0;
     bool _previewDirty = false;
+    bool _vcountIrqStarted = false;
 
     Point _lastTouchPoint = Point(0, 0);
 
@@ -85,4 +86,5 @@ private:
     void Update();
     void Draw();
     void VBlank();
+    void VCountIrq();
 };
