@@ -988,6 +988,39 @@ void RomBrowserController::HandleNavigateTrigger()
             TCHAR savesFolderPath[256];
             if (BuildSavesFolderPath(savesFolderPath, sizeof(savesFolderPath)) == FR_OK)
             {
+                // A save next to its ROM is the player's existing save. Bring
+                // it into the manager the first time the folder is listed, so
+                // the Saves sheet, the picker and the next launch all see it.
+                bool savesFolderReady = false;
+                for (int i = 0; i < _newSdFolder->GetFileCount(); i++)
+                {
+                    FileInfo* file = _newSdFolder->GetFiles()[i];
+                    if (file->GetFileType()->GetClassification() == FileTypeClassification::Folder)
+                        continue;
+                    const char* name = file->GetFileName();
+                    u32 baseLength;
+                    if (ParseSaveFileName(name, baseLength) < 0)
+                        continue;
+                    TCHAR managerPath[256];
+                    if (strlen(savesFolderPath) + 1 + strlen(name) + 1 > sizeof(managerPath))
+                        continue;
+                    if (!savesFolderReady)
+                    {
+                        if (EnsureDirectory(savesFolderPath) != FR_OK)
+                            break;
+                        savesFolderReady = true;
+                    }
+                    strcpy(managerPath, savesFolderPath);
+                    strcat(managerPath, "/");
+                    strcat(managerPath, name);
+                    FILINFO managerInfo;
+                    if (f_stat(managerPath, &managerInfo) == FR_OK)
+                        continue;
+                    FRESULT importResult = CopyFile(name, managerPath);
+                    if (importResult != FR_OK)
+                        LOG_ERROR("Couldn't import save %s (%d)\n", managerPath, importResult);
+                }
+
                 FILINFO savesInfo;
                 FRESULT statResult = f_stat(savesFolderPath, &savesInfo);
                 if (statResult == FR_OK ? (savesInfo.fattrib & AM_DIR) != 0
@@ -1308,6 +1341,25 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
             return LaunchRefusal::SaveFolderUnavailable;
         }
         MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
+    }
+    else
+    {
+        // The manager has no copy yet. A save next to the ROM is the save the
+        // player already has, so import it rather than starting from scratch.
+        TCHAR romSavePath[256];
+        u32 saveNameLength = strlen(saveFileName.get());
+        if (folderLength + saveNameLength + 1 <= sizeof(romSavePath))
+        {
+            memcpy(romSavePath, gamePath.get(), folderLength);
+            memcpy(&romSavePath[folderLength], saveFileName.get(), saveNameLength + 1);
+            FILINFO romSaveInfo;
+            if (f_stat(romSavePath, &romSaveInfo) == FR_OK && !(romSaveInfo.fattrib & AM_DIR))
+            {
+                FRESULT importResult = CopyFile(romSavePath, _launchSavePath);
+                if (importResult != FR_OK)
+                    LOG_ERROR("Couldn't import %s (%d)\n", romSavePath, importResult);
+            }
+        }
     }
 
     return LaunchRefusal::None;

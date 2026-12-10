@@ -82,6 +82,10 @@ Saves live in `/_pico/custom/saves`, mirroring the game folder:
 `/Games/nds/Some Game.nds` → `/_pico/custom/saves/Games/nds/Some Game.sav`, with
 `.sav1` to `.sav7` for extra slots.
 
+A save that already sits next to its ROM is imported into the manager the first
+time its folder is listed, or before launch if the folder was never opened, so
+existing saves are used instead of starting fresh.
+
 The next-to-ROM copies are backups. At startup and before a launch the launcher
 mirrors the manager save next to the ROM; if a save is missing from
 `/_pico/custom/saves`, its local copy is deleted at the next sync. Games start from the

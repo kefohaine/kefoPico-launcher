@@ -71,6 +71,10 @@ save is copied next to its ROM; before a launch the selected save is synced too.
 path in `.mirror` whose manager file is gone has its local backup deleted at the
 next sync. The manager always wins.
 
+A next-to-ROM save that has no manager copy yet is imported when its folder is
+listed, or by the launch check if it was never listed. This is how saves from
+another launcher are adopted on first use.
+
 Each game has at most eight saves: slot 0 (`<name>.sav`) and slots 1 to 7
 (`<name>.sav1` to `<name>.sav7`). The experimental Saves sheet lists the
 manager files; A appends `.off` to disable one, and removes it to turn it back
