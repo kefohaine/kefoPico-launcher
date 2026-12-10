@@ -1013,7 +1013,7 @@ void App::HandleInput()
     else if (_screenshotArmed && !_fadeIn && _inputRepeater.Triggered(InputKey::Start))
     {
         _screenshotArmed = false;
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::Cancel);
         _screenshot.RequestBothScreens();
     }
 

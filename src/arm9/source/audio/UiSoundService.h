@@ -5,7 +5,9 @@
 
 enum class UiSound : u8
 {
-    Action = 0,     ///< The one interaction cue, played whenever feedback is on.
+    Action = 0,     ///< An option, cycle, toggle, movement or folder change.
+    Cancel,         ///< A sheet closed, the browser went up, or a screenshot began.
+    Launch,         ///< A game is actually starting.
     Count
 };
 
@@ -21,7 +23,7 @@ public:
 
 private:
     static constexpr u32 SAMPLE_RATE = 16384;
-    static constexpr u32 MAX_SAMPLES = 2048;
+    static constexpr u32 MAX_SAMPLES = 8192;
     static constexpr u32 SOUND_COUNT = (u32)UiSound::Count;
 
     struct ChannelCommand

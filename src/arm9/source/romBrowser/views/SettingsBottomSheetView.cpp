@@ -121,9 +121,12 @@ void SettingsBottomSheetView::Activate(int index)
 
     if (index == ITEM_AUDIO_FEEDBACK)
     {
-        // Live, and silent: this button must not click.
+        // Live. Turning it on gives the action cue as confirmation; turning it
+        // off is silent.
         _audioFeedback = !_audioFeedback;
         _uiSounds->SetProfile(_audioFeedback ? SoundProfile::On : SoundProfile::Off);
+        if (_audioFeedback)
+            PlayUiSound(UiSound::Action);
         _settings->GetAppSettings().uiSounds = SoundProfileSetting(
             _audioFeedback ? SoundProfile::On : SoundProfile::Off);
         IAppSettingsService* settings = _settings;
