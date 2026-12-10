@@ -219,6 +219,19 @@ bool LibraryViewModel::Poll()
     asm volatile("" ::: "memory");
     _done = true;
 
+    // The file list is scanned once at boot, but favorites, completed marks
+    // and play counts are refreshed from the game data service every time the
+    // sheet opens, so they reflect changes made since boot.
+    IGameDataService* gameDataService = _romBrowserController->GetGameDataService();
+    for (u32 i = 0; i < sCount; i++)
+    {
+        const GameDataEntry* entry = gameDataService->GetEntry(sGames[i].fileName);
+        sGames[i].favorite = entry && entry->favorite;
+        sGames[i].completed = entry && entry->completed;
+        sGames[i].played = entry && entry->launchCount > 0;
+        sGames[i].launchCount = entry ? entry->launchCount : 0;
+    }
+
     _hasMostPlayed = false;
     _mostPlayedIndex = 0;
     if (sCount > 0)

@@ -1,6 +1,7 @@
 #include "common.h"
 #include <algorithm>
 #include <ctype.h>
+#include <nds/arm9/cache.h>
 #include <libtwl/mem/memVram.h>
 #include <libtwl/gfx/gfx.h>
 #include <libtwl/gfx/gfxOam.h>
@@ -521,9 +522,10 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         }
         case RomBrowserStateTrigger::ChangeDisplayMode:
         {
-            // a filter changed in the sheet: the browser rebuilds and the
-            // sheet goes, in that order (see Update)
-            CloseSheetIfLeavingFilters();
+            // A filter change rebuilds the browser behind its sheet, which
+            // stays up; other sheets still close on a display change.
+            if (newState != RomBrowserState::Filters)
+                CloseSheetIfLeavingFilters();
             _changeDisplayMode = true;
             break;
         }
@@ -715,10 +717,29 @@ void App::ShowTopPreview(const u16* buffer)
 
 void App::ShowTopMessage(const char* message)
 {
-    if (_topPreviewActive)
-        LeaveTopPreviewMode();
-    _topPreviewBuffer = nullptr;
-    _topPreviewDirty = false;
+    // Stay in preview mode while the sheet is open: toggling the sub display
+    // mode between themes could leave the top screen on a stale bitmap.
+    bool wasActive = _topPreviewActive;
+    if (!wasActive)
+        EnterTopPreviewMode();
+
+    static u16 sMessageImage[256 * 192] alignas(32);
+    static bool sMessageImageFilled = false;
+    if (!sMessageImageFilled)
+    {
+        for (u32 i = 0; i < 256 * 192; i++)
+            sMessageImage[i] = 0;
+        DC_FlushRange(sMessageImage, sizeof(sMessageImage));
+        sMessageImageFilled = true;
+    }
+
+    _topPreviewBuffer = sMessageImage;
+    _topPreviewDirty = true;
+    if (!wasActive)
+    {
+        dma_ntrCopy32(3, sMessageImage, GFX_BG_SUB, sizeof(sMessageImage));
+        _topPreviewDirty = false;
+    }
 
     if (!_topMessageLabel)
     {

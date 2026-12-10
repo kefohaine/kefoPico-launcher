@@ -29,13 +29,12 @@ bool RomBrowserStateMachine::FireDirect(RomBrowserStateTrigger trigger)
         .In(RomBrowserState::SavePicker)
             .Trigger(RomBrowserStateTrigger::HideSavePicker).GoesTo(RomBrowserState::Browser)
             .Trigger(RomBrowserStateTrigger::Launch).GoesTo(RomBrowserState::Launching)
-        // The filters sheet hands over to a launch.
-        // Closing it with a filter changed fires ChangeDisplayMode, which from
-        // here also means "and close the sheet".
+        // A filter toggle applies straight away: the browser behind the sheet
+        // is rebuilt and the sheet stays up, so the next toggle lands on it.
         .In(RomBrowserState::Filters)
             .Trigger(RomBrowserStateTrigger::HideFilters).GoesTo(RomBrowserState::Browser)
             .Trigger(RomBrowserStateTrigger::Launch).GoesTo(RomBrowserState::Launching)
-            .Trigger(RomBrowserStateTrigger::ChangeDisplayMode).GoesTo(RomBrowserState::Browser)
+            .Trigger(RomBrowserStateTrigger::ChangeDisplayMode).GoesTo(RomBrowserState::Filters)
         .In(RomBrowserState::About)
             .Trigger(RomBrowserStateTrigger::HideAbout).GoesTo(RomBrowserState::Browser)
             .Trigger(RomBrowserStateTrigger::ShowDisplaySettings).GoesTo(RomBrowserState::DisplaySettings)

@@ -81,6 +81,9 @@ void FiltersBottomSheetView::Update()
     _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesFilterEnabled() ? "On" : "Off");
     _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedFilterEnabled() ? "On" : "Off");
     _items[ITEM_UNPLAYED]->SetStateText(_viewModel->IsUnplayedFilterEnabled() ? "On" : "Off");
+    _items[ITEM_FAVORITES]->SetIconVisible(_viewModel->IsFavoritesFilterEnabled());
+    _items[ITEM_COMPLETED]->SetIconVisible(_viewModel->IsCompletedFilterEnabled());
+    _items[ITEM_UNPLAYED]->SetIconVisible(_viewModel->IsUnplayedFilterEnabled());
 
     BottomSheetView::Update();
 }

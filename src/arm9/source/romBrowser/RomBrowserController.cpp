@@ -63,8 +63,13 @@ namespace
         while (length > 1 && cwd[length - 1] == '/')
             cwd[--length] = 0;
         const TCHAR* relative = cwd;
-        if (relative[0] != 0 && relative[1] == ':')
-            relative += 2;
+        // f_getcwd prefixes the path with the volume id: "sd:/", "fat:/" or
+        // "0:/". Strip everything up to and including the colon, but only when
+        // it comes before the first separator.
+        const TCHAR* colon = strchr(cwd, ':');
+        const TCHAR* firstSlash = strchr(cwd, '/');
+        if (colon && (!firstSlash || colon < firstSlash))
+            relative = colon + 1;
         while (*relative == '/')
             relative++;
         u32 relativeLength = strlen(relative);
@@ -532,12 +537,12 @@ u16 RomBrowserController::FindSaveSlotsOnCard(const char* romFileName) const
     };
     TCHAR slotPath[256];
     u16 saveSlots = 0;
+    u32 savesFolderLength = haveSavesFolder ? strlen(savesFolder) : 0;
     for (u32 slot = 1; slot <= IGameDataService::kMaxSaveSlot; slot++)
     {
         char saveFileName[256];
-        u32 savesFolderLength = strlen(savesFolder);
-        if (haveSavesFolder && savesFolderLength + 1 + strlen(saveFileName) + 1 <= sizeof(slotPath) &&
-            BuildSaveFileName(romFileName, slot, saveFileName, sizeof(saveFileName)))
+        if (haveSavesFolder && BuildSaveFileName(romFileName, slot, saveFileName, sizeof(saveFileName)) &&
+            savesFolderLength + 1 + strlen(saveFileName) + 1 <= sizeof(slotPath))
         {
             strcpy(slotPath, savesFolder);
             strcat(slotPath, "/");

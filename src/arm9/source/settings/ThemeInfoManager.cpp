@@ -1,6 +1,8 @@
 #include "common.h"
 #include <nds/arm9/cache.h>
 #include "core/mini-printf.h"
+#include "core/math/ColorConverter.h"
+#include "core/math/RgbMixer.h"
 #include "fat/Directory.h"
 #include "fat/File.h"
 #include "ThemeInfoManager.h"
@@ -51,20 +53,41 @@ void ThemeInfoManager::LoadThemeIcon(SharedPtr<ExtraThemeInfo>& extraThemeInfo)
     }
 }
 
+static void GeneratePreviewImage(ThemeInfoManager::ExtraThemeInfo* extraThemeInfo)
+{
+    const Rgb8& primary = extraThemeInfo->themeInfo->GetPrimaryColor();
+    const Rgb8 base = extraThemeInfo->themeInfo->GetIsDarkTheme()
+        ? Rgb8(0, 0, 0)
+        : Rgb8(255, 255, 255);
+
+    for (u32 y = 0; y < 192; y++)
+    {
+        Rgb8 color = RgbMixer::Lerp(primary, base, y, 191);
+        u16 packed = ColorConverter::ToXBGR555(Rgb<5, 5, 5>(color));
+        for (u32 x = 0; x < 256; x++)
+            extraThemeInfo->previewImage[y * 256 + x] = packed;
+    }
+}
+
 void ThemeInfoManager::LoadThemePreviewImage(SharedPtr<ExtraThemeInfo>& extraThemeInfo)
 {
     char pathBuffer[256];
-    // The theme's normal top background is the preview. There is no separate
-    // preview file and no generated substitute: without it the top screen
-    // shows "No preview found." instead.
+    // A theme's normal top background is its preview. Themes without one get a
+    // gradient generated from their primary color, in memory.
     mini_snprintf(pathBuffer, sizeof(pathBuffer), "/_pico/themes/%s/topbg.bin",
         extraThemeInfo->themeInfo->GetFolderName());
     auto file = std::make_unique<File>();
+    bool previewOk = false;
     if (file->Open(pathBuffer, FA_READ) == FR_OK &&
         file->ReadExact(extraThemeInfo->previewImage, 256 * 192 * 2))
     {
-        extraThemeInfo->hasPreview = true;
-        DC_FlushRange(extraThemeInfo->previewImage, 256 * 192 * 2);
+        previewOk = true;
     }
     file->Close();
+
+    if (!previewOk)
+        GeneratePreviewImage(extraThemeInfo.GetPointer());
+
+    extraThemeInfo->hasPreview = true;
+    DC_FlushRange(extraThemeInfo->previewImage, 256 * 192 * 2);
 }

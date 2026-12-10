@@ -17,21 +17,35 @@ public:
     bool IsCompletedFilterEnabled() const { return _completedFilter; }
     bool IsUnplayedFilterEnabled() const { return _unplayedFilter; }
 
-    void ToggleFavorites() { _favoritesFilter = !_favoritesFilter; }
-    void ToggleCompleted() { _completedFilter = !_completedFilter; }
-    void ToggleUnplayed() { _unplayedFilter = !_unplayedFilter; }
+    void ToggleFavorites()
+    {
+        _favoritesFilter = !_favoritesFilter;
+        Apply();
+    }
+
+    void ToggleCompleted()
+    {
+        _completedFilter = !_completedFilter;
+        Apply();
+    }
+
+    void ToggleUnplayed()
+    {
+        _unplayedFilter = !_unplayedFilter;
+        Apply();
+    }
 
     void Close()
     {
-        if (_favoritesFilter != _romBrowserController->IsFavoritesFilterEnabled()
-            || _completedFilter != _romBrowserController->IsCompletedFilterEnabled()
-            || _unplayedFilter != _romBrowserController->IsUnplayedFilterEnabled())
-            _romBrowserController->SetFilters(_favoritesFilter, _completedFilter, _unplayedFilter);
-        else
-            _romBrowserController->HideFilters();
+        _romBrowserController->HideFilters();
     }
 
 private:
+    void Apply()
+    {
+        _romBrowserController->SetFilters(_favoritesFilter, _completedFilter, _unplayedFilter);
+    }
+
     IRomBrowserController* _romBrowserController;
     bool _favoritesFilter;
     bool _completedFilter;

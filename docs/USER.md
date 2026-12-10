@@ -25,7 +25,7 @@ The **Filter** sheet has **Favorites**, **Completed** and **Unplayed** toggles,
 each **On** or **Off**. On shows only games matching that filter (hides
 everything else); Off ignores it. With several On, a game is shown when it
 matches any one of them. Unplayed means the game has never been launched.
-Filters apply per folder and take effect when the sheet closes.
+Filters apply per folder and take effect immediately.
 
 ## Library
 
