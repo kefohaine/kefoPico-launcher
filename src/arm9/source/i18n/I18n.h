@@ -73,6 +73,10 @@ enum class Str : u16
     SaveNumber,
     NewSave,
 
+    LastPlayed,
+    TimesPlayed,
+    ManageRom,
+
     ByLnh,
     ByKefo,
 

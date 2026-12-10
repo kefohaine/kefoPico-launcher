@@ -63,7 +63,6 @@ public:
     virtual void ShowSaves() = 0;
     virtual void HideSaves() = 0;
     virtual void ShowScreenshots() = 0;
-    virtual void HideScreenshots() = 0;
     /// @brief Opens the cheats sheet for the game selected in the browser.
     virtual void ShowCheatsForSelectedGame() = 0;
     /// @brief The filters sheet behind the app bar's funnel button.
@@ -78,6 +77,9 @@ public:
     virtual void HideAbout() = 0;
     virtual void ShowKeybinds() = 0;
     virtual void HideKeybinds() = 0;
+    /// @brief The ROM manager sheet for the highlighted game (Y).
+    virtual void ShowRomManager() = 0;
+    virtual void HideRomManager() = 0;
 
     virtual void Update() = 0;
 

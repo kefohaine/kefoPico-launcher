@@ -37,9 +37,23 @@ int LanguageBottomSheetView::FindCurrentItem() const
     return 0;
 }
 
+void LanguageBottomSheetView::Update()
+{
+    MenuSheetView::Update();
+    if (_pendingRestart)
+    {
+        _pendingRestart = false;
+        gProcessManager.Goto<App>();
+    }
+}
+
 void LanguageBottomSheetView::Focus(FocusManager& focusManager)
 {
-    focusManager.Focus(GetItem(_currentItem));
+    auto item = GetItem(_currentItem);
+    if (!item)
+        item = GetItem(0);
+    if (item)
+        focusManager.Focus(item);
 }
 
 void LanguageBottomSheetView::Activate(int index)
@@ -71,7 +85,10 @@ void LanguageBottomSheetView::Select(int index)
         return TaskResult<void>::Completed();
     });
 
-    gProcessManager.Goto<App>();
+    // Restart from Update rather than from the input handler: calling Goto
+    // while the focus manager is walking the sheet can leave the process
+    // half-torn-down.
+    _pendingRestart = true;
 }
 
 void LanguageBottomSheetView::Close()

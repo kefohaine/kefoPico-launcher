@@ -14,8 +14,9 @@ root.
 |---|---|
 | A | Open the selected item; a DS game with extra saves opens the save picker. |
 | B | Close the open sheet; in the browser, go up a folder (not at the drive root). |
+| Y | Manage the selected ROM: name, marks, statistics and saves. |
 | Arrows | Navigate the menu. |
-| L / R | Leap by alphabetic initial in name-sorted folders; change the sort in Screenshots. |
+| L / R | Leap by alphabetic initial in name-sorted folders. |
 | START | Save a screenshot of both screens. |
 | SELECT | Launch a random game from the current folder. |
 
@@ -39,11 +40,12 @@ most played game and two actions:
   browser.
 - **Saves** lists the save files under `/_pico/custom/saves`. A turns one off or on
   by adding or removing its `.off` suffix (experimental).
-- **Screenshots** lists the saved pairs under
-  `/_pico/custom/screenshots` and shows the selected shot on the top screen.
-  L/R changes the sort (name or date), Y switches between the top and bottom
-  image, and A adds or removes the `-favorite` suffix on both screenshots of
-  the pair.
+- **Screenshots** opens a raw viewer process: a plain list of the file names
+  under `/_pico/custom/screenshots`, the selected image on the top screen, and
+  a back button. No sorting, pairing or favorites.
+
+**Y** opens the ROM Manager for the highlighted game: its title and file name,
+Favorite and Completed toggles, last played date, play count, and its saves.
 
 ## About
 
@@ -99,10 +101,10 @@ is too long is refused (`Name too long for Save N`, `Folder path too long`).
 
 - **Random:** SELECT + A picks from the current folder after filters; SELECT
   alone does nothing.
-- **Screenshots:** hold START; writes `shotNNN_bot.bmp` and `shotNNN_top.bmp`
+- **Screenshots:** press START; writes `shotNNN_bot.bmp` and `shotNNN_top.bmp`
   to `/_pico/custom/screenshots`, except while the theme selector is open. Browse them
-  from **Library → Screenshots**: the top screen shows the selected
-  image, Y swaps top/bottom, L/R sorts, and A favorites the pair.
+  from **Library → Screenshots** or the raw viewer process: the top screen shows
+  the selected image.
 - **Per-folder music:** put `bgm.bcstm` directly in a folder; subfolders do not
   inherit it.
 - **DSi-only games:** on DS/DS Lite the launch is refused with `Needs a DSi or

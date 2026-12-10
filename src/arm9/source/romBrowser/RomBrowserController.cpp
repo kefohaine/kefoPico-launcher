@@ -626,11 +626,6 @@ void RomBrowserController::ShowScreenshots()
     _stateMachine.Fire(RomBrowserStateTrigger::ShowScreenshots);
 }
 
-void RomBrowserController::HideScreenshots()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideScreenshots);
-}
-
 void RomBrowserController::ShowSaves()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::ShowSaves);
@@ -693,6 +688,23 @@ void RomBrowserController::ShowKeybinds()
 void RomBrowserController::HideKeybinds()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::HideKeybinds);
+}
+
+void RomBrowserController::ShowRomManager()
+{
+    const FileInfo* game = GetSelectedGame();
+    if (!game)
+        return;
+    _triggerFileInfo = FileInfo(*game);
+    const char* gameCode = FindGameCode(_romBrowserViewModel->GetSelectedItem());
+    StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
+        sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowRomManager);
+}
+
+void RomBrowserController::HideRomManager()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideRomManager);
 }
 
 void RomBrowserController::HideDisplaySettings()

@@ -23,7 +23,6 @@ enum class RomBrowserStateTrigger
     ShowSaves,
     HideSaves,
     ShowScreenshots,
-    HideScreenshots,
     ShowFilters,
     HideFilters,
     ShowAbout,
@@ -31,5 +30,7 @@ enum class RomBrowserStateTrigger
     ShowKeybinds,
     HideKeybinds,
     ShowSavePicker,
-    HideSavePicker
+    HideSavePicker,
+    ShowRomManager,
+    HideRomManager
 };

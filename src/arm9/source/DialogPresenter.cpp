@@ -185,3 +185,12 @@ void DialogPresenter::HandlePenUp(const Point& lastTouchPoint, FocusManager& foc
         _currentDialog->HandlePenUp(lastTouchPoint, focusManager);
     }
 }
+
+void DialogPresenter::EnsureFocus()
+{
+    if (_curState == State::BottomSheetVisible && _currentDialog &&
+        !_focusManager->IsFocusInside(_currentDialog.GetPointer()))
+    {
+        _currentDialog->Focus(*_focusManager);
+    }
+}

@@ -53,7 +53,6 @@ public:
     void ShowSaves() override;
     void HideSaves() override;
     void ShowScreenshots() override;
-    void HideScreenshots() override;
     void ShowCheatsForSelectedGame() override;
     void ShowAppearance() override;
     void ShowLanguage() override;
@@ -64,6 +63,8 @@ public:
     void HideAbout() override;
     void ShowKeybinds() override;
     void HideKeybinds() override;
+    void ShowRomManager() override;
+    void HideRomManager() override;
 
     void Update() override;
 

@@ -33,19 +33,13 @@
 #include "Screenshot.h"
 #include "gui/views/ToastView.h"
 #include "gui/views/Label2DView.h"
-#include "gui/ITopPreviewPresenter.h"
 
-class ScreenshotsViewModel;
-
-class alignas(32) App : public IProcess, public ITopPreviewPresenter
+class alignas(32) App : public IProcess
 {public:
     App(IAppSettingsService& appSettingsService, IBgmService& bgmService, IGameDataService& gameDataService);
 
     void Run() override;
     void Exit() override;
-
-    void ShowTopPreview(const u16* buffer) override;
-    void HideTopPreview() override;
 
 private:
     struct VramState
@@ -95,25 +89,7 @@ private:
     bool _screenshotArmed = false;
     SharedPtr<ToastView> _toast;
 
-    /// The Screenshots sheet and the top-screen preview it drives.
-    SharedPtr<ScreenshotsViewModel> _screenshotsViewModel;
-    bool _topPreviewActive = false;
-    const u16* _topPreviewBuffer = nullptr;
-    bool _topPreviewDirty = false;
     u16 _savedSubDispCnt = 0;
-    u16 _savedSubBg2Cnt = 0;
-    u16 _savedSubBg2Hofs = 0;
-    u16 _savedSubBg2Vofs = 0;
-    s32 _savedSubBg2X = 0;
-    s32 _savedSubBg2Y = 0;
-    s16 _savedSubBg2PA = 0;
-    s16 _savedSubBg2PB = 0;
-    s16 _savedSubBg2PC = 0;
-    s16 _savedSubBg2PD = 0;
-    u16 _savedSubWinIn = 0;
-    u16 _savedSubWinOut = 0;
-    u16 _savedSubBldCnt = 0;
-    u16 _savedSubBldAlpha = 0;
 
     /// The version and build hash on the bottom screen while the launcher
     /// boots: the only thing that screen shows until the browser fades in.
@@ -188,13 +164,14 @@ private:
     void HandleShowSavesTrigger();
     void HandleHideSavesTrigger();
     void HandleShowScreenshotsTrigger();
-    void HandleHideScreenshotsTrigger();
     void HandleShowFiltersTrigger();
     void HandleHideFiltersTrigger();
     void HandleShowAboutTrigger();
     void HandleHideAboutTrigger();
     void HandleShowKeybindsTrigger();
     void HandleHideKeybindsTrigger();
+    void HandleShowRomManagerTrigger();
+    void HandleHideRomManagerTrigger();
     void HandleShowSavePickerTrigger();
     void HandleHideSavePickerTrigger();
     void CloseSheetIfLeavingFilters();

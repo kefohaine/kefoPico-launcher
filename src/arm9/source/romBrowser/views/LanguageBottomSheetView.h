@@ -15,6 +15,7 @@ class LanguageBottomSheetView : public MenuSheetView
     SHARED_ONLY(LanguageBottomSheetView)
 
 public:
+    void Update() override;
     void Focus(FocusManager& focusManager) override;
     void Activate(int index) override;
 
@@ -28,6 +29,8 @@ private:
     IAppSettingsService* _settings;
     IRomBrowserController* _controller;
     int _currentItem;
+    /// @brief Set on A; the restart runs from Update, not from inside input.
+    bool _pendingRestart = false;
 
     LanguageBottomSheetView(IAppSettingsService* settings, IRomBrowserController* controller,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);

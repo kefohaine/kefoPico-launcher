@@ -80,6 +80,10 @@ namespace
         { Str::SaveNumber, { "Save %u", "Save %u", "Speicher %u", "Salvataggio %u", "Partida %u" } },
         { Str::NewSave, { "+ New save", "+ Nouvelle save", "+ Neu", "+ Nuovo", "+ Nueva" } },
 
+        { Str::LastPlayed, { "Last played", "Dernière partie", "Zuletzt gespielt", "Ultima partita", "Última partida" } },
+        { Str::TimesPlayed, { "Times played", "Parties jouées", "Anzahl Starts", "Volte giocate", "Veces jugado" } },
+        { Str::ManageRom, { "Manage selected ROM", "Gérer la ROM sélectionnée", "Gewählte ROM verwalten", "Gestisci la ROM selezionata", "Gestionar la ROM seleccionada" } },
+
         { Str::ByLnh, { "by the LNH Team", "par la LNH Team", "vom LNH Team", "dal team LNH", "por el equipo LNH" } },
         { Str::ByKefo, { "by kefohaine", "par kefohaine", "von kefohaine", "da kefohaine", "por kefohaine" } },
 
@@ -87,7 +91,7 @@ namespace
         { Str::KeyClose, { "Close an item", "Fermer un élément", "Eintrag schließen", "Chiudi un elemento", "Cerrar un elemento" } },
         { Str::KeyComingSoon, { "Coming soon..", "Bientôt..", "Demnächst..", "In arrivo..", "Próximamente.." } },
         { Str::KeyNavigate, { "Navigate the menu", "Parcourir le menu", "Menü navigieren", "Naviga il menu", "Navegar por el menú" } },
-        { Str::KeyInitials, { "Leap alphabetic initials", "Sauter par initiale", "Initiale überspringen", "Salta all'iniziale", "Saltar a inicial" } },
+        { Str::KeyInitials, { "Leap by initial", "Sauter par initiale", "Nach Initiale springen", "Salta per iniziale", "Saltar por inicial" } },
         { Str::KeyRandom, { "Random game in the folder", "Jeu aléatoire du dossier", "Zufallsspiel im Ordner", "Gioco casuale nella cartella", "Juego aleatorio de la carpeta" } },
         { Str::KeyScreenshot, { "Take a screenshot", "Prendre une capture", "Bildschirmfoto aufnehmen", "Fai una schermata", "Hacer una captura" } },
         { Str::BindingArrows, { "Arrows", "Flèches", "Richtungen", "Frecce", "Flechas" } },

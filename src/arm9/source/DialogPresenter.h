@@ -82,6 +82,10 @@ public:
         return _nextDialog && _curState != State::Idle;
     }
 
+    /// @brief Puts the focus back on the visible sheet when it was lost (for
+    ///        example while one sheet handed over to another).
+    void EnsureFocus();
+
 private:
     enum class State
     {
