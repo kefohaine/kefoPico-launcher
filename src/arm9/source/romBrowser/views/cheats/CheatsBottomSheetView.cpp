@@ -13,6 +13,7 @@
 #include "checkboxUnchecked.h"
 #include "cheatSelector.h"
 #include "gui/DescendingStackVramManager.h"
+#include "i18n/I18n.h"
 #include "CheatsBottomSheetView.h"
 
 #define TITLE_LABEL_X               sheet::TitleX
@@ -68,12 +69,12 @@ CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewMode
     , _fontRepository(fontRepository)
     , _focusManager(focusManager)
 {
-    _titleLabel->SetText(u"Cheats");
-    _secondaryLabel->SetText(u"No cheat found.");
+    _titleLabel->SetText(I18n::Get(Str::Cheats));
+    _secondaryLabel->SetText(I18n::Get(Str::NoCheatFound));
     _secondaryLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
     _descriptionLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
-    _descriptionLabel->SetText(u"");
-    _promptsLabel->SetText(u"X: all off");
+    _descriptionLabel->SetText("");
+    _promptsLabel->SetText(I18n::Get(Str::AllOff));
     AddChildTail(_titleLabel.GetPointer());
     AddChildTail(_secondaryLabel.GetPointer());
     AddChildTail(_descriptionLabel.GetPointer());

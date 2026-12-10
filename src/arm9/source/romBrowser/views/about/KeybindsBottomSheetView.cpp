@@ -6,6 +6,7 @@
 #include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
+#include "i18n/I18n.h"
 #include "../../IRomBrowserController.h"
 #include "KeybindsBottomSheetView.h"
 
@@ -21,15 +22,15 @@
 #define RANGE_X             120
 #define RANGE_WIDTH         120
 
-static const struct { const char* button; const char* action; } kCommands[] =
+static const struct { const char* button; Str action; } kCommands[] =
 {
-    { "X",        "favorite. hold: completed" },
-    { "Y",        "cheats for this game" },
-    { "L R",      "previous or next initial" },
-    { "SELECT+A", "random game in this folder" },
-    { "START",    "hold: save a screenshot" },
-    { "B",        "folder up, or close a panel" },
-    { "X",        "in cheats: every cheat off" },
+    { "X",        Str::KeyFavorite },
+    { "Y",        Str::KeyCheats },
+    { "L R",      Str::KeyInitials },
+    { "SELECT+A", Str::KeyRandom },
+    { "START",    Str::KeyScreenshot },
+    { "B",        Str::KeyBack },
+    { "X",        Str::KeyAllOff },
 };
 static const int kCommandCount = sizeof(kCommands) / sizeof(kCommands[0]);
 
@@ -38,7 +39,8 @@ KeybindsBottomSheetView::KeybindsBottomSheetView(IRomBrowserController* controll
     : _controller(controller)
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, sheet::TitleWidth, 25, "Keybinds", Alignment::Start);
+    _titleLabel = AddLabel(fontRepository, FontType::Medium11, sheet::TitleWidth, 25,
+        I18n::Get(Str::Keybinds), Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
         _buttons[i] = AddLabel(fontRepository, FontType::Regular10, BUTTON_WIDTH, 10, "", Alignment::Start);
@@ -69,12 +71,12 @@ void KeybindsBottomSheetView::ShowFrom(int scroll)
     {
         int idx = scroll + i;
         _buttons[i]->SetText(idx < kCommandCount ? kCommands[idx].button : "");
-        _actions[i]->SetText(idx < kCommandCount ? kCommands[idx].action : "");
+        _actions[i]->SetText(idx < kCommandCount ? I18n::Get(kCommands[idx].action) : "");
     }
-    char text[32];
+    char text[64];
     int last = scroll + VISIBLE_ROWS;
     if (last > kCommandCount) last = kCommandCount;
-    mini_snprintf(text, sizeof(text), "showing %d-%d of %d items", scroll + 1, last, kCommandCount);
+    mini_snprintf(text, sizeof(text), I18n::Get(Str::ShowingRange), scroll + 1, last, kCommandCount);
     _rangeLabel->SetText(text);
 }
 

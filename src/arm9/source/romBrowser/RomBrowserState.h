@@ -10,6 +10,7 @@ enum class RomBrowserState
     DisplaySettings,
     Display,
     Appearance,
+    Language,
     Library,
     Saves,
     Screenshots,

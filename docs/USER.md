@@ -51,10 +51,15 @@ up/down; its title row says how many items are showing.
 
 ## Preferences
 
-**Preferences** has **Appearance**, **Display** and **Cheats** rows.
-Appearance opens the theme sheet, previewing the selected theme on the top
-screen; choosing one restarts the launcher. Display holds Layout, Sorting and
-Light; Cheats opens the cheats sheet for the game selected in the browser.
+**Preferences** has **Appearance**, **Display**, **Cheats** and **Language**
+rows. Appearance opens the theme sheet, previewing the selected theme on the
+top screen; choosing one restarts the launcher. Display holds Layout, Sorting
+and Light; Cheats opens the cheats sheet for the game selected in the browser.
+
+Language follows the console by default. Opening it lists **System**, English,
+Français, Deutsch, Italiano and Español; choosing one saves it and restarts the
+launcher. A Japanese, Chinese or Korean console falls back to English, since
+the bundled fonts cannot draw those interfaces.
 
 In addition to the stock layout and sort choices:
 
@@ -103,6 +108,7 @@ is too long is refused (`Name too long for Save N`, `Folder path too long`).
 | `romBrowserSortMode` | Also accepts `RecentlyPlayed`. |
 | `romBrowserHideEmptyFolders` | Empty folders are hidden by default. |
 | `launchTracking` | `false` stops launch counts and dates. |
+| `uiLanguage` | `system` (default), `english`, `french`, `german`, `italian` or `spanish`. |
 
 Files opened through `fileAssociations` count as games for marks and the
 library. If stock Pico Launcher rewrites `settings.json`, these keys return to

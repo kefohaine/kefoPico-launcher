@@ -97,6 +97,11 @@ public:
         _romBrowserController->ShowAppearance();
     }
 
+    void ShowLanguage()
+    {
+        _romBrowserController->ShowLanguage();
+    }
+
 private:
     IRomBrowserController* _romBrowserController;
     RomBrowserDisplaySettings _romBrowserDisplaySettings;

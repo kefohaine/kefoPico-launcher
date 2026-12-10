@@ -20,6 +20,7 @@
 #include "themes/DefaultFontRepository.h"
 #include "Version.h"
 #include "core/math/RgbMixer.h"
+#include "i18n/I18n.h"
 #include "gui/GraphicsContext.h"
 #include "romBrowser/views/ChipView.h"
 #include "picoLoaderBootstrap.h"
@@ -39,6 +40,7 @@
 #include "romBrowser/views/PreferencesBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/AppearanceBottomSheetView.h"
+#include "romBrowser/views/LanguageBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
 #include "themes/ThemeInfoFactory.h"
@@ -79,7 +81,7 @@ App::App(IAppSettingsService& appSettingsService, IBgmService& bgmService, IGame
     , _romBrowserController(&appSettingsService, &gameDataService, &bgmService, &_ioTaskQueue, &_bgTaskQueue)
     , _displaySettingsBottomSheetViewModel(&_romBrowserController)
     , _romBrowserBottomScreenViewModel(&_romBrowserController)
-    , _dialogPresenter(&_focusManager, &_mainObjDialogVram) { }
+    , _dialogPresenter(&_focusManager, &_mainObjDialogVram) { I18n::Initialize(appSettingsService.GetAppSettings().uiLanguage.GetString()); }
 
 void App::InitVramMapping() const
 {
@@ -438,6 +440,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideAppearanceTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowLanguage:
+        {
+            HandleShowLanguageTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideLanguage:
+        {
+            HandleHideLanguageTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowLibrary:
         {
             HandleShowLibraryTrigger();
@@ -603,6 +615,21 @@ void App::HandleShowAppearanceTrigger()
 void App::HandleHideAppearanceTrigger()
 {
     HideTopPreview();
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowLanguageTrigger()
+{
+    auto dialog = LanguageBottomSheetView::CreateShared(
+        &_appSettingsService, &_romBrowserController,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(dialog));
+}
+
+void App::HandleHideLanguageTrigger()
+{
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())
         _romBrowserBottomScreenView->Focus(_focusManager);
@@ -962,13 +989,13 @@ void App::Update()
         switch (Screenshot::TakeResult())
         {
             case Screenshot::Result::Saved:
-                _toast->Show("Screenshot saved");
+                _toast->Show(I18n::Get(Str::ScreenshotSaved));
                 break;
             case Screenshot::Result::Failed:
-                _toast->Show("Couldn't save the screenshot");
+                _toast->Show(I18n::Get(Str::ScreenshotSaveFailed));
                 break;
             case Screenshot::Result::Busy:
-                _toast->Show("Still saving the last one");
+                _toast->Show(I18n::Get(Str::ScreenshotBusy));
                 break;
             case Screenshot::Result::None:
                 break;

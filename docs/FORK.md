@@ -21,6 +21,8 @@ are listed.
   the About sheet uses the kefoPico icon.
 - Live brightness: five levels on DSi, four on DS Lite.
 - A generated Appearance preview when a theme has no `topbg.bin`.
+- Interface language follows the console's firmware setting by default, with a
+  Language row in Preferences (English, French, German, Italian, Spanish).
 
 ## Changed
 

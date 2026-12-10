@@ -6,6 +6,7 @@
 #include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
+#include "i18n/I18n.h"
 #include "ScreenshotsBottomSheetView.h"
 
 #define TITLE_X             sheet::TitleX
@@ -26,7 +27,8 @@ ScreenshotsBottomSheetView::ScreenshotsBottomSheetView(SharedPtr<ScreenshotsView
     : _viewModel(std::move(viewModel))
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Screenshots", Alignment::Start);
+    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25,
+        I18n::Get(Str::Screenshots), Alignment::Start);
     _statusLabel = AddLabel(fontRepository, FontType::Regular10, STATUS_WIDTH, 40, "", Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
         _rows[i] = AddLabel(fontRepository, FontType::Regular10, ROW_WIDTH, ROW_MAX_CHARS, "", Alignment::Start);
@@ -95,14 +97,15 @@ void ScreenshotsBottomSheetView::Update()
     }
 
     if (!_ready)
-        _statusLabel->SetText("Scanning the SD card...");
+        _statusLabel->SetText(I18n::Get(Str::Scanning));
     else if (_viewModel->GetCount() == 0)
-        _statusLabel->SetText("No screenshot found.");
+        _statusLabel->SetText(I18n::Get(Str::NoScreenshotFound));
     else
     {
         char status[64];
-        mini_snprintf(status, sizeof(status), "%s  Y: swap  A: favorite",
-            _viewModel->GetShowTop() ? "Top" : "Bottom");
+        mini_snprintf(status, sizeof(status), "%s  %s",
+            I18n::Get(_viewModel->GetShowTop() ? Str::Top : Str::Bottom),
+            I18n::Get(Str::ScreenshotHint));
         _statusLabel->SetText(status);
     }
 

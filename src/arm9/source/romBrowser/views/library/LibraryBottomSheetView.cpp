@@ -19,6 +19,7 @@
 #include "starMarker.h"
 #include "libraryOutlineH.h"
 #include "libraryOutlineV.h"
+#include "i18n/I18n.h"
 #include "LibraryBottomSheetView.h"
 
 // Everything is placed from the sheet's top edge, which rests at y 32 once the
@@ -49,9 +50,15 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     , _materialColorScheme(materialColorScheme)
     , _fontRepository(fontRepository)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Library");
+    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, I18n::Get(Str::Library));
 
-    static const char* const kCaptions[TILE_COUNT] = { "total", "played", "favorites", "completed" };
+    static const char* const kCaptions[TILE_COUNT] =
+    {
+        I18n::Get(Str::Total),
+        I18n::Get(Str::PlayedCaption),
+        I18n::Get(Str::FavoritesCaption),
+        I18n::Get(Str::CompletedCaption)
+    };
     for (u32 i = 0; i < TILE_COUNT; i++)
     {
         _tileNumbers[i] = AddLabel(fontRepository, FontType::Medium11, TILE_NUMBER_WIDTH, 10, "0");
@@ -67,7 +74,7 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     AddChildTail(_mostPlayedButton.GetPointer());
 
     static const char* const kItemNames[ITEM_COUNT] =
-        { "Saves", "Screenshots" };
+        { I18n::Get(Str::Saves), I18n::Get(Str::Screenshots) };
     for (int i = 0; i < ITEM_COUNT; i++)
     {
         _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kItemNames[i], nullptr,

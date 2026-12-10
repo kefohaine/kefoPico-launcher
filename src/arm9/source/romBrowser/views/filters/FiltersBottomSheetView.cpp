@@ -10,6 +10,7 @@
 #include "heartIcon.h"
 #include "checkIcon.h"
 #include "gamesIcon.h"
+#include "i18n/I18n.h"
 #include "FiltersBottomSheetView.h"
 
 #define TITLE_X             sheet::TitleX
@@ -20,12 +21,6 @@
 #define ROWS_Y              sheet::Below(TITLE_Y, sheet::TitleHeight)
 #define ROW_SPACING         sheet::MenuRowHeight
 
-// In the order of FiltersBottomSheetView::Item.
-static const char* const kEntryNames[] =
-{
-    "Favorites", "Completed", "Unplayed"
-};
-
 FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
     : _viewModel(std::move(viewModel))
@@ -33,12 +28,16 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
 {
     _titleLabel = Label2DView::CreateShared(sheet::TitleWidth, sheet::TitleHeight, 25,
         fontRepository->GetFont(FontType::Medium11));
-    _titleLabel->SetText("Filter");
+    _titleLabel->SetText(I18n::Get(Str::Filter));
     AddChildTail(_titleLabel.GetPointer());
 
+    const char* names[ITEM_COUNT] =
+    {
+        I18n::Get(Str::Favorites), I18n::Get(Str::Completed), I18n::Get(Str::Unplayed)
+    };
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kEntryNames[i],
+        _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, names[i],
             "", materialColorScheme->primary, materialColorScheme, fontRepository,
             MenuItemView::Layout::MenuIconRight);
         AddChildTail(_items[i].GetPointer());
@@ -78,9 +77,9 @@ void FiltersBottomSheetView::Update()
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetPosition(ITEMS_X, y + ROWS_Y + i * ROW_SPACING);
 
-    _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesFilterEnabled() ? "On" : "Off");
-    _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedFilterEnabled() ? "On" : "Off");
-    _items[ITEM_UNPLAYED]->SetStateText(_viewModel->IsUnplayedFilterEnabled() ? "On" : "Off");
+    _items[ITEM_FAVORITES]->SetStateText(I18n::Get(_viewModel->IsFavoritesFilterEnabled() ? Str::On : Str::Off));
+    _items[ITEM_COMPLETED]->SetStateText(I18n::Get(_viewModel->IsCompletedFilterEnabled() ? Str::On : Str::Off));
+    _items[ITEM_UNPLAYED]->SetStateText(I18n::Get(_viewModel->IsUnplayedFilterEnabled() ? Str::On : Str::Off));
     _items[ITEM_FAVORITES]->SetIconVisible(_viewModel->IsFavoritesFilterEnabled());
     _items[ITEM_COMPLETED]->SetIconVisible(_viewModel->IsCompletedFilterEnabled());
     _items[ITEM_UNPLAYED]->SetIconVisible(_viewModel->IsUnplayedFilterEnabled());

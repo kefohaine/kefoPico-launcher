@@ -56,6 +56,8 @@ public:
     void ShowCheatsForSelectedGame() override;
     void ShowAppearance() override;
     void HideAppearance() override;
+    void ShowLanguage() override;
+    void HideLanguage() override;
     void ShowFilters() override;
     void HideFilters() override;
     void ShowAbout() override;
@@ -173,7 +175,7 @@ private:
     /// @brief Save path for the loader, written by the launch check. Empty when the loader
     ///        names the save itself.
     char _launchSavePath[sizeof(pload_params_t::savePath)];
-    char _launchRefusedText[40] = "";
+    char _launchRefusedText[64] = "";
     bool _saveSettingsPending = false;
     std::unique_ptr<CoverRepository> _coverRepository;
     std::unique_ptr<IconRepository> _iconRepository;

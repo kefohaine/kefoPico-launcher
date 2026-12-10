@@ -6,6 +6,7 @@
 #include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
+#include "i18n/I18n.h"
 #include "SavesBottomSheetView.h"
 
 #define TITLE_X             sheet::TitleX
@@ -30,7 +31,8 @@ SavesBottomSheetView::SavesBottomSheetView(SharedPtr<SavesViewModel> viewModel,
     : _viewModel(std::move(viewModel))
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, "Saves", Alignment::Start);
+    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25,
+        I18n::Get(Str::Saves), Alignment::Start);
     _statusLabel = AddLabel(fontRepository, FontType::Regular10, STATUS_WIDTH, 40, "", Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
@@ -64,7 +66,7 @@ void SavesBottomSheetView::RefreshRows()
             if (entry.disabled)
                 display[strlen(display) - 4] = 0;
             _rows[i]->SetText(display);
-            _states[i]->SetText(entry.disabled ? "Off" : "On");
+            _states[i]->SetText(entry.disabled ? I18n::Get(Str::Off) : I18n::Get(Str::On));
         }
         else
         {
@@ -108,11 +110,11 @@ void SavesBottomSheetView::Update()
     }
 
     if (!_ready)
-        _statusLabel->SetText("Scanning the SD card...");
+        _statusLabel->SetText(I18n::Get(Str::Scanning));
     else if (_viewModel->GetCount() == 0)
-        _statusLabel->SetText("No save found.");
+        _statusLabel->SetText(I18n::Get(Str::NoSaveFound));
     else
-        _statusLabel->SetText("A: turn on/off");
+        _statusLabel->SetText(I18n::Get(Str::TurnOnOff));
 
     BottomSheetView::Update();
 }

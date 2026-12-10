@@ -11,6 +11,8 @@
 #include "coverflowIcon.h"
 #include "checkboxChecked.h"
 #include "cheatSelector.h"
+#include "languageIcon.h"
+#include "i18n/I18n.h"
 #include "PreferencesBottomSheetView.h"
 
 #define TITLE_X             sheet::TitleX
@@ -22,8 +24,6 @@
 #define ITEMS_Y             sheet::Below(TITLE_Y, sheet::TitleHeight)
 #define ITEM_SPACING        sheet::MenuRowHeight
 
-static const char* const kItemNames[] = { "Appearance", "Display", "Cheats" };
-
 PreferencesBottomSheetView::PreferencesBottomSheetView(DisplaySettingsViewModel* viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
     : _viewModel(viewModel)
@@ -31,12 +31,19 @@ PreferencesBottomSheetView::PreferencesBottomSheetView(DisplaySettingsViewModel*
 {
     _titleLabel = Label2DView::CreateShared(sheet::TitleWidth, sheet::TitleHeight, 25,
         fontRepository->GetFont(FontType::Medium11));
-    _titleLabel->SetText(u"Preferences");
+    _titleLabel->SetText(I18n::Get(Str::Preferences));
     AddChildTail(_titleLabel.GetPointer());
 
+    const char* names[ITEM_COUNT] =
+    {
+        I18n::Get(Str::Appearance),
+        I18n::Get(Str::Display),
+        I18n::Get(Str::Cheats),
+        I18n::Get(Str::Language)
+    };
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kItemNames[i], nullptr,
+        _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, names[i], nullptr,
             materialColorScheme->primary, materialColorScheme, fontRepository);
         AddChildTail(_items[i].GetPointer());
     }
@@ -51,9 +58,9 @@ void PreferencesBottomSheetView::InitVram(const VramContext& vramContext)
         return;
 
     static const unsigned int* const kTiles[ITEM_COUNT] =
-        { themeIconTiles, coverflowIconTiles, checkboxCheckedTiles };
+        { themeIconTiles, coverflowIconTiles, checkboxCheckedTiles, languageIconTiles };
     static const u32 kTilesLength[ITEM_COUNT] =
-        { themeIconTilesLen, coverflowIconTilesLen, checkboxCheckedTilesLen };
+        { themeIconTilesLen, coverflowIconTilesLen, checkboxCheckedTilesLen, languageIconTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -126,6 +133,8 @@ void PreferencesBottomSheetView::Activate(int index)
         _viewModel->ShowDisplay();
     else if (index == ITEM_CHEATS)
         _viewModel->ShowCheats();
+    else if (index == ITEM_LANGUAGE)
+        _viewModel->ShowLanguage();
 }
 
 void PreferencesBottomSheetView::Focus(FocusManager& focusManager)

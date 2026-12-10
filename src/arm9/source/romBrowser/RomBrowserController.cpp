@@ -12,7 +12,7 @@
 #include "cheats/UsrCheatRepositoryFactory.h"
 #include "cheats/EmptyCheatRepository.h"
 #include "cheats/PicoLoaderCheatDataFactory.h"
-#include "services/gamedata/IGameDataService.h"
+#include "i18n/I18n.h"
 #include "bgm/IBgmService.h"
 #include "core/mini-printf.h"
 #include "rtcIpc.h"
@@ -731,6 +731,16 @@ void RomBrowserController::HideAppearance()
     _stateMachine.Fire(RomBrowserStateTrigger::HideAppearance);
 }
 
+void RomBrowserController::ShowLanguage()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowLanguage);
+}
+
+void RomBrowserController::HideLanguage()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideLanguage);
+}
+
 void RomBrowserController::SetRomBrowserDisplaySettings(
     const RomBrowserDisplaySettings& romBrowserDisplaySettings)
 {
@@ -818,26 +828,28 @@ void RomBrowserController::Update()
                 {
                     if (refusal == LaunchRefusal::DsiOnly)
                     {
-                        StringUtil::Copy(_launchRefusedText, "Needs a DSi or 3DS", sizeof(_launchRefusedText));
+                        StringUtil::Copy(_launchRefusedText, I18n::Get(Str::NeedsDsiOr3ds),
+                            sizeof(_launchRefusedText));
                     }
                     else if (refusal == LaunchRefusal::SaveNameTooLong)
                     {
-                        // the picker calls it Save N, so the toast does too. 117 pixels of
-                        // the toast's 128, which "File name too long" went past
                         mini_snprintf(_launchRefusedText, sizeof(_launchRefusedText),
-                            "Name too long for Save %d", (int)_launchSaveSlot);
+                            I18n::Get(Str::SaveNameTooLong), (int)_launchSaveSlot);
                     }
                     else if (refusal == LaunchRefusal::FolderPathTooLong)
                     {
-                        StringUtil::Copy(_launchRefusedText, "Folder path too long", sizeof(_launchRefusedText));
+                        StringUtil::Copy(_launchRefusedText, I18n::Get(Str::FolderPathTooLong),
+                            sizeof(_launchRefusedText));
                     }
                     else if (refusal == LaunchRefusal::SaveFolderUnavailable)
                     {
-                        StringUtil::Copy(_launchRefusedText, "Couldn't use saves", sizeof(_launchRefusedText));
+                        StringUtil::Copy(_launchRefusedText, I18n::Get(Str::SavesUnavailable),
+                            sizeof(_launchRefusedText));
                     }
                     else
                     {
-                        StringUtil::Copy(_launchRefusedText, "Couldn't read the game", sizeof(_launchRefusedText));
+                        StringUtil::Copy(_launchRefusedText, I18n::Get(Str::GameUnreadable),
+                            sizeof(_launchRefusedText));
                     }
                     _stateMachine.Fire(RomBrowserStateTrigger::LaunchRefused);
                 }

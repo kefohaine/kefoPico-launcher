@@ -7,6 +7,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "cheatSelector.h"
+#include "i18n/I18n.h"
 #include "SavePickerBottomSheetView.h"
 
 // Placed from the sheet's top edge, which rests at y 32 once the sheet is open.
@@ -30,7 +31,7 @@ SavePickerBottomSheetView::SavePickerBottomSheetView(SharedPtr<SavePickerViewMod
 {
     _titleLabel = Label2DView::CreateShared(64, sheet::TitleHeight, 25,
         fontRepository->GetFont(FontType::Medium11));
-    _titleLabel->SetText("Saves");
+    _titleLabel->SetText(I18n::Get(Str::Saves));
     AddChildTail(_titleLabel.GetPointer());
 
     // a random pick opens this too, so the game it is for has to show

@@ -7,6 +7,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "services/settings/IAppSettingsService.h"
+#include "i18n/I18n.h"
 #include "../IRomBrowserController.h"
 #include "AppearanceBottomSheetView.h"
 
@@ -44,7 +45,7 @@ AppearanceBottomSheetView::AppearanceBottomSheetView(IAppSettingsService* appSet
 
     _titleLabel = Label2DView::CreateShared(TITLE_WIDTH, sheet::TitleHeight, 25,
         fontRepository->GetFont(FontType::Medium11));
-    _titleLabel->SetText(u"Appearance");
+    _titleLabel->SetText(I18n::Get(Str::Appearance));
     AddChildTail(_titleLabel.GetPointer());
 
     _recycler = RecyclerView::CreateShared(LIST_X, LIST_Y, LIST_WIDTH, 120,
@@ -89,7 +90,7 @@ void AppearanceBottomSheetView::Update()
             if (info->hasPreview)
                 _previewPresenter->ShowTopPreview(info->previewImage);
             else
-                _previewPresenter->ShowTopMessage("No preview found.");
+                _previewPresenter->ShowTopMessage(I18n::Get(Str::NoPreviewFound));
             _previewInfo = info;
             _previewIndex = selected;
         }

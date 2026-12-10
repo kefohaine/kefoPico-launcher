@@ -7,6 +7,7 @@
 #include "core/task/TaskQueue.h"
 #include "fat/Directory.h"
 #include "fat/File.h"
+#include "i18n/I18n.h"
 #include "ScreenshotsViewModel.h"
 
 #define SHOT_DIR "/_pico/custom/screenshots"
@@ -180,8 +181,8 @@ const ScreenshotsViewModel::Entry& ScreenshotsViewModel::GetEntry(u32 index) con
 
 const char* ScreenshotsViewModel::GetSortName() const
 {
-    static const char* const kNames[] = { "Name A-Z", "Name Z-A", "Newest", "Oldest" };
-    return kNames[_sortMode];
+    static const Str kNames[] = { Str::SortNameAsc, Str::SortNameDesc, Str::SortNewest, Str::SortOldest };
+    return I18n::Get(kNames[_sortMode]);
 }
 
 void ScreenshotsViewModel::CycleSort(int direction)

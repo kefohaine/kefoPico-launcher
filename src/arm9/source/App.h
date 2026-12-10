@@ -186,6 +186,8 @@ private:
     void HandleHideDisplayTrigger();
     void HandleShowAppearanceTrigger();
     void HandleHideAppearanceTrigger();
+    void HandleShowLanguageTrigger();
+    void HandleHideLanguageTrigger();
     void HandleShowLibraryTrigger();
     void HandleHideLibraryTrigger();
     void HandleShowSavesTrigger();

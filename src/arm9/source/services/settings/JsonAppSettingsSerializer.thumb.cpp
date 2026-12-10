@@ -7,9 +7,10 @@
 
 #pragma GCC optimize("Os")
 
-#define JSON_RESERVED_SIZE  2048
+#define JSON_RESERVED_SIZE  2304
 
 #define KEY_LANGUAGE                 "language"
+#define KEY_UI_LANGUAGE              "uiLanguage"
 #define KEY_ROM_BROWSER_LAYOUT       "romBrowserLayout"
 #define KEY_ROM_BROWSER_SORT_MODE    "romBrowserSortMode"
 #define KEY_ROM_BROWSER_HIDE_EMPTY_FOLDERS  "romBrowserHideEmptyFolders"
@@ -131,6 +132,7 @@ static std::unique_ptr<u8[]> writeJson(const AppSettings* appSettings, u32& leng
 {
     DynamicJsonDocument json(JSON_RESERVED_SIZE);
     json[KEY_LANGUAGE] = appSettings->language.GetString();
+    json[KEY_UI_LANGUAGE] = appSettings->uiLanguage.GetString();
     json[KEY_ROM_BROWSER_LAYOUT] = serializeRomBrowserLayout(appSettings->romBrowserDisplaySettings.layout);
     json[KEY_ROM_BROWSER_SORT_MODE] = serializeRomBrowserSortMode(appSettings->romBrowserDisplaySettings.sortMode);
     json[KEY_ROM_BROWSER_HIDE_EMPTY_FOLDERS] = appSettings->romBrowserDisplaySettings.hideEmptyFolders;
@@ -178,6 +180,7 @@ void JsonAppSettingsSerializer::Serialize(const AppSettings* appSettings, const 
 static void readJson(AppSettings* appSettings, const JsonDocument& json)
 {
     appSettings->language = json[KEY_LANGUAGE] | appSettings->language.GetString();
+    appSettings->uiLanguage = json[KEY_UI_LANGUAGE] | appSettings->uiLanguage.GetString();
     appSettings->theme = json[KEY_THEME] | appSettings->theme.GetString();
     appSettings->lastUsedFilePath = json[KEY_LAST_USED_FILE_PATH] | appSettings->lastUsedFilePath.GetString();
 

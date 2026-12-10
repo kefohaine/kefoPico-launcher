@@ -6,6 +6,7 @@
 #include "gui/input/InputProvider.h"
 #include "smallHeartIcon.h"
 #include "smallHeartIconFilled.h"
+#include "i18n/I18n.h"
 #include "../IRomBrowserController.h"
 #include "NdsGameDetailsBottomSheetView.h"
 
@@ -16,10 +17,10 @@ NdsGameDetailsBottomSheetView::NdsGameDetailsBottomSheetView(
     , _cheatsChip(ChipView::CreateShared(md::sys::color::surfaceContainerLow, materialColorScheme, fontRepository))
     , _favoriteChip(ChipView::CreateShared(md::sys::color::surfaceContainerLow, materialColorScheme, fontRepository))
 {
-    _cheatsChip->SetText(u"Cheats");
+    _cheatsChip->SetText(I18n::Get(Str::Cheats));
     _cheatsChip->SetSelected(false);
     AddChildTail(_cheatsChip.GetPointer());
-    _favoriteChip->SetText(u"Favorite");
+    _favoriteChip->SetText(I18n::Get(Str::FavoriteChip));
     _favoriteChip->SetSelected(true);
     AddChildTail(_favoriteChip.GetPointer());
 }

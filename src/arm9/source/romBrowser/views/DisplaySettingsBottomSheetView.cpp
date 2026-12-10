@@ -27,6 +27,7 @@
 #include "gui/views/SheetLayout.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
+#include "i18n/I18n.h"
 #include "DisplaySettingsBottomSheetView.h"
 
 #define TITLE_LABEL_X       sheet::TitleX
@@ -78,18 +79,18 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     , _brightnessLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel->SetText(u"Display");
+    _titleLabel->SetText(I18n::Get(Str::Display));
     AddChildTail(_titleLabel.GetPointer());
 
-    _layoutLabel->SetText(u"Layout");
+    _layoutLabel->SetText(I18n::Get(Str::Layout));
     AddChildTail(_layoutLabel.GetPointer());
-    _sortingLabel->SetText(u"Sorting");
+    _sortingLabel->SetText(I18n::Get(Str::Sorting));
     AddChildTail(_sortingLabel.GetPointer());
     // On a console without levels the brightness row is left out rather than
     // offering buttons that do nothing. The label and all five buttons are
     // still made, so the vram and layout code need no special case; the extra
     // ones are just never added and MoveFocus never moves down to them.
-    _brightnessLabel->SetText(u"Light");
+    _brightnessLabel->SetText(I18n::Get(Str::Light));
     if (_backlightLevelCount > 0)
         AddChildTail(_brightnessLabel.GetPointer());
 

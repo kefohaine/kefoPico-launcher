@@ -5,6 +5,7 @@
 #include "../IRomBrowserController.h"
 #include "../FileInfo.h"
 #include "services/gamedata/IGameDataService.h"
+#include "i18n/I18n.h"
 
 /// @brief View model for the save picker, which A opens on a DS game with saves besides
 ///        its main one: the main save first, even when its file is missing, then every
@@ -65,13 +66,13 @@ public:
     {
         const GameSaveInfo* save = GetSaveInfo(index);
         if (IsNewSaveEntry(index))
-            mini_snprintf(buffer, bufferLength, "+ New save");
+            mini_snprintf(buffer, bufferLength, "%s", I18n::Get(Str::NewSave));
         else if (save && save->name.GetString()[0] != 0)
             StringUtil::Copy(buffer, save->name.GetString(), bufferLength);
         else if (_slots[index] == 0)
-            mini_snprintf(buffer, bufferLength, "Main save");
+            mini_snprintf(buffer, bufferLength, "%s", I18n::Get(Str::MainSave));
         else
-            mini_snprintf(buffer, bufferLength, "Save %u", (u32)_slots[index]);
+            mini_snprintf(buffer, bufferLength, I18n::Get(Str::SaveNumber), (u32)_slots[index]);
     }
 
     /// @brief Writes "DD/MM", the day the game was last started on the save, as the

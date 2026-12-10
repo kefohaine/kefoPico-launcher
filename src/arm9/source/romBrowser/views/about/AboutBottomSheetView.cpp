@@ -16,6 +16,7 @@
 #include "controllerIcon.h"
 #include "cheatSelector.h"
 #include "Version.h"
+#include "i18n/I18n.h"
 #include "AboutBottomSheetView.h"
 
 #define COLUMN_WIDTH        128
@@ -35,7 +36,7 @@
 #define ROWS_Y              sheet::Below(BUILD_Y, sheet::RowHeight)
 #define ROW_SPACING         sheet::MenuRowHeight
 
-static const char* const kItemNames[2] = { "Preferences", "Keybinds" };
+static const Str kItemNames[2] = { Str::Preferences, Str::Keybinds };
 
 AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
@@ -44,13 +45,15 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
 {
     char text[96];
     _upstreamName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 16, "Pico Launcher", Alignment::Center);
-    _upstreamBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by the LNH Team", Alignment::Center);
+    _upstreamBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24,
+        I18n::Get(Str::ByLnh), Alignment::Center);
     char version[16];
     FormatLauncherVersion(version, sizeof(version), false);
     mini_snprintf(text, sizeof(text), "kefoPico %s", version);
     strcpy(_forkNameText, text);
     _forkName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 24, text, Alignment::Center);
-    _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by kefohaine", Alignment::Center);
+    _forkBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24,
+        I18n::Get(Str::ByKefo), Alignment::Center);
 
     if (kLauncherRepo[0] != 0)
         mini_snprintf(text, sizeof(text), "github.com/%s", kLauncherRepo);
@@ -66,7 +69,8 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
 
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        _items[i] = MenuItemView::CreateShared(this, i, sheet::ContentWidth, kItemNames[i], nullptr,
+        _items[i] = MenuItemView::CreateShared(this, i, sheet::ContentWidth,
+            I18n::Get(kItemNames[i]), nullptr,
             materialColorScheme->primary, materialColorScheme, fontRepository);
         AddChildTail(_items[i].GetPointer());
     }
@@ -110,9 +114,9 @@ void AboutBottomSheetView::Update()
 {
     int y = _position.y;
     _upstreamName->SetText("Pico Launcher");
-    _upstreamBy->SetText("by the LNH Team");
+    _upstreamBy->SetText(I18n::Get(Str::ByLnh));
     _forkName->SetText(_forkNameText);
-    _forkBy->SetText("by kefohaine");
+    _forkBy->SetText(I18n::Get(Str::ByKefo));
     _buildLabel->SetText(_buildText);
     _commitLabel->SetText(_commitText);
     _upstreamName->SetPosition(LEFT_X, y + NAME_Y);

@@ -11,6 +11,7 @@
 #include "starMarker.h"
 #include "libraryOutlineH.h"
 #include "libraryOutlineV.h"
+#include "i18n/I18n.h"
 #include "MostPlayedButtonView.h"
 
 #define NAME_X          8
@@ -44,12 +45,12 @@ void MostPlayedButtonView::SetGame(const LibraryGame* game)
     {
         _nameLabel->SetText(game->title);
         char count[24];
-        mini_snprintf(count, sizeof(count), "played %ux", game->launchCount);
+        mini_snprintf(count, sizeof(count), I18n::Get(Str::PlayedTimes), game->launchCount);
         _countLabel->SetText(count);
     }
     else
     {
-        _nameLabel->SetText("No game played");
+        _nameLabel->SetText(I18n::Get(Str::NoGamePlayed));
         _countLabel->SetText("");
     }
 }

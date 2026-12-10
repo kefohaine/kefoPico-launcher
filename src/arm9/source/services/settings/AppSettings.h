@@ -8,6 +8,9 @@ class AppSettings
 {
 public:
     String<char, 16> language = "english";
+    /// @brief Interface language: "system" follows the console, otherwise
+    ///        "english", "french", "german", "italian" or "spanish".
+    String<char, 16> uiLanguage = "system";
     String<char, 64> theme = "material";
     String<char, 256> lastUsedFilePath = "";
     /// @brief Whether a launch is recorded in the game data (launch count
