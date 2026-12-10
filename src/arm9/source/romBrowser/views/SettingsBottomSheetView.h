@@ -2,11 +2,13 @@
 #include "core/SharedPtr.h"
 #include "MenuSheetView.h"
 #include "../viewModels/DisplaySettingsViewModel.h"
+#include "services/settings/SoundProfile.h"
 
 class MaterialColorScheme;
 class IFontRepository;
 class IAppSettingsService;
 class TaskQueueBase;
+class UiSoundService;
 
 /// @brief The Settings sheet: Language, Keybinds, Display and Appearance as
 ///        standard menu rows. Language cycles in place.
@@ -34,12 +36,13 @@ private:
 
     DisplaySettingsViewModel* _viewModel;
     IAppSettingsService* _settings;
+    UiSoundService* _uiSounds;
     int _selectedLanguageIndex = 0;
     bool _pendingRestart = false;
 
     SettingsBottomSheetView(DisplaySettingsViewModel* viewModel,
-        IAppSettingsService* settings, const MaterialColorScheme* materialColorScheme,
-        const IFontRepository* fontRepository);
+        IAppSettingsService* settings, UiSoundService* uiSounds,
+        const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
 
     int CurrentLanguageIndex() const;
     const char* SelectedLanguageLabel() const;

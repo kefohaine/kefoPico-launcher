@@ -12,15 +12,17 @@
 #include "languageIcon.h"
 #include "i18n/I18n.h"
 #include "audio/UiSoundService.h"
+#include "core/task/TaskQueue.h"
 #include "SettingsBottomSheetView.h"
 
 SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewModel,
-    IAppSettingsService* settings, const MaterialColorScheme* materialColorScheme,
-    const IFontRepository* fontRepository)
+    IAppSettingsService* settings, UiSoundService* uiSounds,
+    const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
     : MenuSheetView(I18n::Get(Str::Settings), materialColorScheme, fontRepository,
         DefaultGeometry())
     , _viewModel(viewModel)
     , _settings(settings)
+    , _uiSounds(uiSounds)
 {
     _selectedLanguageIndex = CurrentLanguageIndex();
 
@@ -37,7 +39,7 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
     AddItem(I18n::Get(Str::Keybinds), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_KEYBINDS]);
     AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
     AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
-    AddItem(I18n::Get(Str::Sound), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_SOUND]);
+    AddItem(I18n::Get(Str::Interactions), "", MenuItemView::Layout::Menu, &kIcons[ITEM_SOUND]);
 }
 
 int SettingsBottomSheetView::CurrentLanguageIndex() const
@@ -64,6 +66,7 @@ void SettingsBottomSheetView::Update()
 {
     MenuSheetView::Update();
     GetItem(ITEM_LANGUAGE)->SetStateText(SelectedLanguageLabel());
+    GetItem(ITEM_SOUND)->SetStateText(SoundProfileName(_uiSounds->GetProfile()));
 
     if (_pendingRestart)
     {
@@ -93,7 +96,28 @@ void SettingsBottomSheetView::Activate(int index)
     else if (index == ITEM_APPEARANCE)
         _viewModel->ShowAppearance();
     else if (index == ITEM_SOUND)
-        _viewModel->ShowSound();
+    {
+        SoundProfile next = _uiSounds->GetProfile() == SoundProfile::On
+            ? SoundProfile::Off : SoundProfile::On;
+        if (next == SoundProfile::Off)
+        {
+            // The off cue plays while interactions are still on.
+            PlayUiSound(UiSound::Off);
+            _uiSounds->SetProfile(SoundProfile::Off);
+        }
+        else
+        {
+            _uiSounds->SetProfile(SoundProfile::On);
+            PlayUiSound(UiSound::On);
+        }
+        _settings->GetAppSettings().uiSounds = SoundProfileSetting(next);
+        IAppSettingsService* settings = _settings;
+        _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
+        {
+            settings->Save();
+            return TaskResult<void>::Completed();
+        });
+    }
 }
 
 void SettingsBottomSheetView::CycleLanguage()

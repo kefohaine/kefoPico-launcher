@@ -156,8 +156,6 @@ private:
     void HandleShowCheatsTrigger();
     void HandleShowDisplaySettingsTrigger();
     void HandleHideDisplaySettingsTrigger();
-    void HandleShowSoundTrigger();
-    void HandleHideSoundTrigger();
     void HandleShowDisplayTrigger();
     void HandleHideDisplayTrigger();
     void HandleShowAppearanceTrigger();

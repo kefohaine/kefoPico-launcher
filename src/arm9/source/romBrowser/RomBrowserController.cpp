@@ -590,17 +590,6 @@ void RomBrowserController::HideKeybinds()
     _stateMachine.Fire(RomBrowserStateTrigger::HideKeybinds);
 }
 
-void RomBrowserController::ShowSound()
-{
-    PlayUiSound(UiSound::On);
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowSound);
-}
-
-void RomBrowserController::HideSound()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideSound);
-}
-
 void RomBrowserController::HideDisplaySettings()
 {
     if (_saveSettingsPending)

@@ -33,7 +33,6 @@
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/GameActionsBottomSheetView.h"
 #include "romBrowser/views/BadgeUtils.h"
-#include "romBrowser/views/SoundBottomSheetView.h"
 #include "services/settings/RomBrowserSortMode.h"
 #include "settings/SettingsProcess.h"
 #include "bgm/AudioStreamPlayer.h"
@@ -420,16 +419,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideDisplaySettingsTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowSound:
-        {
-            HandleShowSoundTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideSound:
-        {
-            HandleHideSoundTrigger();
-            break;
-        }
         case RomBrowserStateTrigger::ShowDisplay:
         {
             HandleShowDisplayTrigger();
@@ -618,27 +607,12 @@ void App::HandleHideGameActionsTrigger()
 void App::HandleShowDisplaySettingsTrigger()
 {
     auto settingsDialog = SettingsBottomSheetView::CreateShared(
-        &_displaySettingsBottomSheetViewModel, &_appSettingsService,
+        &_displaySettingsBottomSheetViewModel, &_appSettingsService, &_uiSounds,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(settingsDialog));
 }
 
 void App::HandleHideDisplaySettingsTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
-void App::HandleShowSoundTrigger()
-{
-    auto soundDialog = SoundBottomSheetView::CreateShared(
-        &_romBrowserController, &_appSettingsService,
-        _displaySettingsBottomSheetViewModel.GetIoTaskQueue(), &_uiSounds,
-        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(soundDialog));
-}
-
-void App::HandleHideSoundTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);

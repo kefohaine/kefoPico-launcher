@@ -34,7 +34,6 @@ namespace
         { Str::About, { "About", "À propos", "Info", "Informazioni", "Acerca de" } },
         { Str::Keybinds, { "Keybinds", "Commandes", "Tasten", "Comandi", "Controles" } },
         { Str::Language, { "Language", "Langue", "Sprache", "Lingua", "Idioma" } },
-        { Str::Sound, { "Sound", "Son", "Ton", "Audio", "Sonido" } },
         { Str::Interactions, { "Interactions", "Interactions", "Interaktionen", "Interazioni", "Interacciones" } },
 
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },

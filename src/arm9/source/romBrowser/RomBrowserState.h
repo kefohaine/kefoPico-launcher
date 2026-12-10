@@ -9,7 +9,6 @@ enum class RomBrowserState
     LoadingFolder,
     Launching,
     DisplaySettings,
-    Sound,
     Display,
     Appearance,
     Filters,

@@ -58,8 +58,6 @@ public:
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void HideDisplaySettings() = 0;
-    virtual void ShowSound() = 0;
-    virtual void HideSound() = 0;
     /// @brief The Display sheet behind Settings' Display row.
     virtual void ShowDisplay() = 0;
     virtual void HideDisplay() = 0;
