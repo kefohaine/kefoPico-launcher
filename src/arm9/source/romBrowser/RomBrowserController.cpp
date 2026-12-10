@@ -248,6 +248,14 @@ namespace
         if (result != FR_OK)
             return result;
 
+        // Three 256-byte paths per recursion level put the 4 KB IO stack over
+        // the edge once a save actually existed to copy. Keep them in one heap
+        // block instead, like the folder probe does for its own buffers.
+        auto pathBuffers = std::make_unique<TCHAR[]>(256 * 3);
+        TCHAR* childSavesPath = pathBuffers.get();
+        TCHAR* childRelativePath = childSavesPath + 256;
+        TCHAR* outsidePath = childRelativePath + 256;
+
         FILINFO info;
         while (true)
         {
@@ -267,10 +275,8 @@ namespace
             if (strcmp(info.fname, ".") == 0 || strcmp(info.fname, "..") == 0)
                 continue;
 
-            TCHAR childSavesPath[256];
-            TCHAR childRelativePath[256];
-            if (strlen(savesPath) + 1 + strlen(info.fname) + 1 > sizeof(childSavesPath) ||
-                strlen(relativePath) + strlen(info.fname) + 2 > sizeof(childRelativePath))
+            if (strlen(savesPath) + 1 + strlen(info.fname) + 1 > 256 ||
+                strlen(relativePath) + strlen(info.fname) + 2 > 256)
             {
                 complete = false;
                 continue;
@@ -296,8 +302,7 @@ namespace
                 continue;
             }
 
-            TCHAR outsidePath[256];
-            if (strlen(childRelativePath) + 2 > sizeof(outsidePath))
+            if (strlen(childRelativePath) + 2 > 256)
             {
                 complete = false;
                 continue;
