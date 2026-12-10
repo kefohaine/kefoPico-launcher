@@ -35,8 +35,10 @@ actions:
   and colored heart, check and controller badges for the tags they have. X
   marks the selected game as a favorite; holding X marks it completed.
 - **View Screenshots** lists the saved pairs under
-  `/_pico/custom/screenshots`. L/R changes the sort (name or date), and A adds
-  or removes the `-favorite` suffix on both screenshots of the pair.
+  `/_pico/custom/screenshots` and shows the selected shot on the top screen.
+  L/R changes the sort (name or date), Y switches between the top and bottom
+  image, and A adds or removes the `-favorite` suffix on both screenshots of
+  the pair.
 - **Toggle Cheats** opens the cheats sheet for the game selected in the
   browser.
 
@@ -82,7 +84,8 @@ is too long is refused (`Name too long for Save N`, `Folder path too long`).
   alone does nothing.
 - **Screenshots:** hold START; writes `shotNNN_bot.bmp` and `shotNNN_top.bmp`
   to `/_pico/custom/screenshots`, except in the theme selector. Browse them
-  from **Library → View Screenshots**.
+  from **Library → View Screenshots**: the top screen shows the selected
+  image, Y swaps top/bottom, L/R sorts, and A favorites the pair.
 - **Per-folder music:** put `bgm.bcstm` directly in a folder; subfolders do not
   inherit it.
 - **DSi-only games:** on DS/DS Lite the launch is refused with `Needs a DSi or

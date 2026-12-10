@@ -6,6 +6,7 @@
 #include <libtwl/gfx/gfxOam.h>
 #include <libtwl/gfx/gfxPalette.h>
 #include <libtwl/gfx/gfxBackground.h>
+#include <libtwl/gfx/gfxWindow.h>
 #include <libtwl/gfx/gfxStatus.h>
 #include <libtwl/gfx/gfx3d.h>
 #include <libtwl/gfx/gfx3dCmd.h>
@@ -50,6 +51,10 @@
 #define BROWSER_DISPCNT         0x211F1B
 #define SPLASH_BOTTOM_DISPCNT   (BROWSER_DISPCNT & ~(0x0F << 8))
 #define SPLASH_VERSION_WIDTH    128
+
+// The screenshot preview fills the first 96 KB of sub BG VRAM; this keeps the
+// browser's top background and cover bitmap intact for when the sheet closes.
+static u8 sSubBgBackup[256 * 192 * 2] alignas(32);
 
 App::App(IAppSettingsService& appSettingsService, IBgmService& bgmService, IGameDataService& gameDataService)
     : _mainObjPltt(GFX_PLTT_OBJ_MAIN)
@@ -560,17 +565,82 @@ void App::HandleHideManageGamesTrigger()
 
 void App::HandleShowScreenshotsTrigger()
 {
-    auto screenshotsViewModel = SharedPtr<ScreenshotsViewModel>::MakeShared(&_romBrowserController);
+    _screenshotsViewModel = SharedPtr<ScreenshotsViewModel>::MakeShared(&_romBrowserController);
     auto dialog = ScreenshotsBottomSheetView::CreateShared(
-        std::move(screenshotsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+        _screenshotsViewModel, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(dialog));
 }
 
 void App::HandleHideScreenshotsTrigger()
 {
+    LeaveScreenshotPreviewMode();
+    _screenshotsViewModel.Reset();
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())
         _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::EnterScreenshotPreviewMode()
+{
+    if (_screenshotPreviewActive)
+        return;
+
+    _savedSubDispCnt = REG_DISPCNT_SUB;
+    _savedSubBg2Cnt = REG_BG2CNT_SUB;
+    _savedSubBg2Hofs = REG_BG2HOFS_SUB;
+    _savedSubBg2Vofs = REG_BG2VOFS_SUB;
+    _savedSubBg2X = REG_BG2X_SUB;
+    _savedSubBg2Y = REG_BG2Y_SUB;
+    _savedSubBg2PA = REG_BG2PA_SUB;
+    _savedSubBg2PB = REG_BG2PB_SUB;
+    _savedSubBg2PC = REG_BG2PC_SUB;
+    _savedSubBg2PD = REG_BG2PD_SUB;
+    _savedSubWinIn = REG_WININ_SUB;
+    _savedSubWinOut = REG_WINOUT_SUB;
+    _savedSubBldCnt = REG_BLDCNT_SUB;
+    _savedSubBldAlpha = REG_BLDALPHA_SUB;
+
+    // The preview bitmap overwrites the browser's sub BG VRAM, so keep a copy.
+    dma_ntrCopy32(3, (void*)GFX_BG_SUB, sSubBgBackup, sizeof(sSubBgBackup));
+
+    // Mode 5 with only BG2: drop BG0/BG1/BG3 and the browser's windows.
+    REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~(0xF | (1 << 8) | (1 << 9) | (1 << 11) |
+        (1 << 13) | (1 << 14) | (1 << 15))) | 5 | (4 << 8);
+    REG_BG2CNT_SUB = 0x4084; // 256x192 16bpp bitmap at the start of sub BG VRAM
+    REG_BG2HOFS_SUB = 0;
+    REG_BG2VOFS_SUB = 0;
+    gfx_setSubBg2Affine(256, 0, 0, 256, 0, 0);
+    REG_WININ_SUB = 0;
+    REG_WINOUT_SUB = 0;
+    REG_BLDCNT_SUB = 0;
+    REG_BLDALPHA_SUB = 0;
+
+    _screenshotPreviewActive = true;
+    if (_screenshotsViewModel->ConsumePreviewDirty())
+        dma_ntrCopy32(3, _screenshotsViewModel->GetPreview(), GFX_BG_SUB, 256 * 192 * 2);
+}
+
+void App::LeaveScreenshotPreviewMode()
+{
+    if (!_screenshotPreviewActive)
+        return;
+
+    dma_ntrCopy32(3, sSubBgBackup, (void*)GFX_BG_SUB, sizeof(sSubBgBackup));
+    REG_DISPCNT_SUB = _savedSubDispCnt;
+    REG_BG2CNT_SUB = _savedSubBg2Cnt;
+    REG_BG2HOFS_SUB = _savedSubBg2Hofs;
+    REG_BG2VOFS_SUB = _savedSubBg2Vofs;
+    REG_BG2X_SUB = _savedSubBg2X;
+    REG_BG2Y_SUB = _savedSubBg2Y;
+    REG_BG2PA_SUB = _savedSubBg2PA;
+    REG_BG2PB_SUB = _savedSubBg2PB;
+    REG_BG2PC_SUB = _savedSubBg2PC;
+    REG_BG2PD_SUB = _savedSubBg2PD;
+    REG_WININ_SUB = _savedSubWinIn;
+    REG_WINOUT_SUB = _savedSubWinOut;
+    REG_BLDCNT_SUB = _savedSubBldCnt;
+    REG_BLDALPHA_SUB = _savedSubBldAlpha;
+    _screenshotPreviewActive = false;
 }
 
 void App::HandleShowFiltersTrigger()
@@ -791,9 +861,14 @@ void App::Update()
         _bottomBackground->Update();
 
     _dialogPresenter.Update();
+    if (_screenshotsViewModel && !_screenshotPreviewActive &&
+        _screenshotsViewModel->HasPreview())
+    {
+        EnterScreenshotPreviewMode();
+    }
 
     _romBrowserBottomScreenView->Update();
-    if (isRomBrowserVisible)
+    if (isRomBrowserVisible && !_screenshotPreviewActive)
     {
         _romBrowserTopScreenView->Update();
         _romBrowserController.GetRomBrowserViewModel()->SetIconFrameCounter(
@@ -828,9 +903,10 @@ void App::Draw()
     mainGraphicsContext.SetPriority(3);
     subGraphicsContext.SetPriority(2);
 
-    if (_topBackground)
+    if (_topBackground && !_screenshotPreviewActive)
         _topBackground->Draw(subGraphicsContext);
-    if (!_changeDisplayMode && _romBrowserBottomScreenViewModel.IsRomBrowserVisible())
+    if (!_changeDisplayMode && _romBrowserBottomScreenViewModel.IsRomBrowserVisible() &&
+        !_screenshotPreviewActive)
     {
         _romBrowserTopScreenView->Draw(subGraphicsContext);
     }
@@ -895,6 +971,12 @@ void App::VBlank()
     _subOam.Apply(GFX_OAM_SUB);
     _subObjPltt.Apply(GFX_PLTT_OBJ_SUB);
 
+    if (_screenshotPreviewActive && _screenshotsViewModel &&
+        _screenshotsViewModel->ConsumePreviewDirty())
+    {
+        dma_ntrCopy32(3, _screenshotsViewModel->GetPreview(), GFX_BG_SUB, 256 * 192 * 2);
+    }
+
     if (!_vcountIrqStarted)
     {
         rtos_ackIrqMask(RTOS_IRQ_VCOUNT);
@@ -906,7 +988,7 @@ void App::VBlank()
         _vcountIrqStarted = true;
     }
 
-    if (_topBackground)
+    if (_topBackground && !_screenshotPreviewActive)
         _topBackground->VBlank();
     if (_bottomBackground)
         _bottomBackground->VBlank();
@@ -923,7 +1005,8 @@ void App::VBlank()
     // to sit out: it uploads the selected cover there and marks it done, so an
     // upload during those frames would be lost for good. Skipping means it
     // simply retries once the block is back.
-    if (_romBrowserBottomScreenViewModel.IsRomBrowserVisible() && !_screenshot.IsBusy())
+    if (_romBrowserBottomScreenViewModel.IsRomBrowserVisible() && !_screenshot.IsBusy() &&
+        !_screenshotPreviewActive)
     {
         _romBrowserTopScreenView->VBlank();
     }

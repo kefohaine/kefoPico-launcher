@@ -34,9 +34,10 @@
 #include "gui/views/ToastView.h"
 #include "gui/views/Label2DView.h"
 
+class ScreenshotsViewModel;
+
 class alignas(32) App : public IProcess
-{
-public:
+{public:
     App(IAppSettingsService& appSettingsService, IBgmService& bgmService, IGameDataService& gameDataService);
 
     void Run() override;
@@ -90,6 +91,24 @@ private:
     /// launcher did cannot count as a request.
     bool _screenshotHoldArmed = false;
     SharedPtr<ToastView> _toast;
+
+    /// The View Screenshots sheet and the top-screen preview it drives.
+    SharedPtr<ScreenshotsViewModel> _screenshotsViewModel;
+    bool _screenshotPreviewActive = false;
+    u16 _savedSubDispCnt = 0;
+    u16 _savedSubBg2Cnt = 0;
+    u16 _savedSubBg2Hofs = 0;
+    u16 _savedSubBg2Vofs = 0;
+    s32 _savedSubBg2X = 0;
+    s32 _savedSubBg2Y = 0;
+    s16 _savedSubBg2PA = 0;
+    s16 _savedSubBg2PB = 0;
+    s16 _savedSubBg2PC = 0;
+    s16 _savedSubBg2PD = 0;
+    u16 _savedSubWinIn = 0;
+    u16 _savedSubWinOut = 0;
+    u16 _savedSubBldCnt = 0;
+    u16 _savedSubBldAlpha = 0;
 
     /// The version and build hash on the bottom screen while the launcher
     /// boots: the only thing that screen shows until the browser fades in.
@@ -176,6 +195,8 @@ private:
     void Update();
     void Draw();
     void VBlank();
+    void EnterScreenshotPreviewMode();
+    void LeaveScreenshotPreviewMode();
 
     void StoreVramState(VramState& vramState) const;
     void RestoreVramState(const VramState& vramState);

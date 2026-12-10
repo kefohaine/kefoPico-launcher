@@ -36,7 +36,6 @@ private:
     SharedPtr<Label2DView> _statusLabel;
     SharedPtr<Label2DView> _rows[VISIBLE_ROWS];
 
-    int _selected = 0;
     int _scroll = 0;
     bool _ready = false;
 

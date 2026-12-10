@@ -1,6 +1,9 @@
 #include "common.h"
 #include <string.h>
+#include <nds/arm9/cache.h>
 #include "core/mini-printf.h"
+#include "core/math/ColorConverter.h"
+#include "core/math/Rgb.h"
 #include "core/task/TaskQueue.h"
 #include "fat/Directory.h"
 #include "fat/File.h"
@@ -16,6 +19,9 @@ namespace
     u32 sCount = 0;
     volatile bool sDone = false;
     volatile bool sRunning = false;
+
+    /// @brief The selected shot as 15bpp, ready for the top screen's BG2.
+    u16 sPreview[256 * 192] alignas(32);
 
     bool IsTopOrBottom(const char* name)
     {
@@ -156,6 +162,9 @@ bool ScreenshotsViewModel::Poll()
     _done = true;
     Sort(_sortMode);
     _count = sCount;
+    _selected = 0;
+    _showTop = true;
+    LoadPreview();
     return true;
 }
 
@@ -179,6 +188,91 @@ void ScreenshotsViewModel::CycleSort(int direction)
 {
     _sortMode = (_sortMode + direction + 4) & 3;
     Sort(_sortMode);
+    _selected = 0;
+    LoadPreview();
+}
+
+void ScreenshotsViewModel::SetSelected(int selected)
+{
+    if (selected < 0)
+        selected = 0;
+    if ((u32)selected >= _count)
+        selected = _count == 0 ? 0 : (int)_count - 1;
+    if (selected == _selected)
+        return;
+    _selected = selected;
+    LoadPreview();
+}
+
+void ScreenshotsViewModel::ToggleSide()
+{
+    _showTop = !_showTop;
+    LoadPreview();
+}
+
+bool ScreenshotsViewModel::ConsumePreviewDirty()
+{
+    if (!_previewDirty)
+        return false;
+    _previewDirty = false;
+    return true;
+}
+
+const u16* ScreenshotsViewModel::GetPreview() const
+{
+    return sPreview;
+}
+
+void ScreenshotsViewModel::LoadPreview()
+{
+    _previewReady = false;
+    if (_count == 0 || _selected < 0 || (u32)_selected >= _count)
+        return;
+
+    const Entry& entry = sEntries[_selected];
+    const char* name = _showTop ? entry.top : entry.bottom;
+    if (name[0] == 0)
+        name = _showTop ? entry.bottom : entry.top;
+    if (name[0] == 0)
+        return;
+
+    char path[128];
+    mini_snprintf(path, sizeof(path), SHOT_DIR "/%s", name);
+    File file;
+    if (file.Open(path, FA_READ | FA_OPEN_EXISTING) != FR_OK)
+        return;
+
+    u8 header[54];
+    if (!file.ReadExact(header, sizeof(header)))
+        return;
+    u32 dataOffset = header[10] | (header[11] << 8) | (header[12] << 16) | (header[13] << 24);
+    u32 width = header[18] | (header[19] << 8) | (header[20] << 16) | (header[21] << 24);
+    u32 height = header[22] | (header[23] << 8) | (header[24] << 16) | (header[25] << 24);
+    u16 bpp = header[28] | (header[29] << 8);
+    if (width != 256 || height != 192 || bpp != 24)
+        return;
+    if (file.Seek(dataOffset) != FR_OK)
+        return;
+
+    // BMP rows are stored bottom-up; stream them so no 147 KB copy is needed.
+    u32 rowBytes = ((width * 3 + 3) & ~3);
+    u8 row[256 * 3 + 4];
+    for (u32 y = 0; y < height; y++)
+    {
+        if (!file.ReadExact(row, rowBytes))
+            return;
+        u32 outY = height - 1 - y;
+        for (u32 x = 0; x < width; x++)
+        {
+            u8 b = row[x * 3], g = row[x * 3 + 1], r = row[x * 3 + 2];
+            sPreview[outY * width + x] = ColorConverter::ToXBGR555(
+                Rgb<5, 5, 5>(Rgb8(r, g, b)));
+        }
+    }
+
+    DC_FlushRange(sPreview, sizeof(sPreview));
+    _previewReady = true;
+    _previewDirty = true;
 }
 
 void ScreenshotsViewModel::ToggleFavorite(u32 index)

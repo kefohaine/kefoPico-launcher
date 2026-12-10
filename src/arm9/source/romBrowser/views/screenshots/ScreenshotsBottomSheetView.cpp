@@ -72,10 +72,11 @@ void ScreenshotsBottomSheetView::RefreshRows()
 void ScreenshotsBottomSheetView::EnsureVisible()
 {
     int count = (int)_viewModel->GetCount();
-    if (_selected < _scroll)
-        _scroll = _selected;
-    else if (_selected >= _scroll + VISIBLE_ROWS)
-        _scroll = _selected - VISIBLE_ROWS + 1;
+    int selected = _viewModel->GetSelected();
+    if (selected < _scroll)
+        _scroll = selected;
+    else if (selected >= _scroll + VISIBLE_ROWS)
+        _scroll = selected - VISIBLE_ROWS + 1;
     int maxScroll = count > VISIBLE_ROWS ? count - VISIBLE_ROWS : 0;
     if (_scroll > maxScroll)
         _scroll = maxScroll;
@@ -95,7 +96,6 @@ void ScreenshotsBottomSheetView::Update()
     if (_viewModel->Poll())
     {
         _ready = true;
-        _selected = 0;
         _scroll = 0;
         RefreshRows();
     }
@@ -106,7 +106,12 @@ void ScreenshotsBottomSheetView::Update()
     else if (_viewModel->GetCount() == 0)
         _statusLabel->SetText("No screenshots.");
     else
-        _statusLabel->SetText("A: favorite.  L/R: sort.");
+    {
+        char status[64];
+        mini_snprintf(status, sizeof(status), "%s  Y: swap  A: favorite",
+            _viewModel->GetShowTop() ? "Top" : "Bottom");
+        _statusLabel->SetText(status);
+    }
 
     BottomSheetView::Update();
 }
@@ -132,10 +137,11 @@ void ScreenshotsBottomSheetView::Draw(GraphicsContext& graphicsContext)
         paint(_titleLabel, bright);
         paint(_sortLabel, body);
         paint(_statusLabel, body);
+        int selected = _viewModel->GetSelected();
         for (int i = 0; i < VISIBLE_ROWS; i++)
         {
             int idx = _scroll + i;
-            paint(_rows[i], idx == _selected ? _materialColorScheme->primary : body);
+            paint(_rows[i], idx == selected ? _materialColorScheme->primary : body);
         }
     }
     graphicsContext.SetPriority(oldPrio);
@@ -155,7 +161,6 @@ bool ScreenshotsBottomSheetView::HandleInput(
     if (inputProvider.Triggered(InputKey::L))
     {
         _viewModel->CycleSort(-1);
-        _selected = 0;
         _scroll = 0;
         RefreshRows();
         return true;
@@ -163,14 +168,18 @@ bool ScreenshotsBottomSheetView::HandleInput(
     if (inputProvider.Triggered(InputKey::R))
     {
         _viewModel->CycleSort(1);
-        _selected = 0;
         _scroll = 0;
         RefreshRows();
         return true;
     }
+    if (inputProvider.Triggered(InputKey::Y) && _viewModel->GetCount() > 0)
+    {
+        _viewModel->ToggleSide();
+        return true;
+    }
     if (inputProvider.Triggered(InputKey::A) && _viewModel->GetCount() > 0)
     {
-        _viewModel->ToggleFavorite((u32)_selected);
+        _viewModel->ToggleFavorite((u32)_viewModel->GetSelected());
         RefreshRows();
         return true;
     }
@@ -183,12 +192,14 @@ SharedPtr<View> ScreenshotsBottomSheetView::MoveFocus(const SharedPtr<View>& cur
     if (!_ready)
         return nullptr;
     int count = (int)_viewModel->GetCount();
-    if (direction == FocusMoveDirection::Up && _selected > 0)
-        --_selected;
-    else if (direction == FocusMoveDirection::Down && _selected + 1 < count)
-        ++_selected;
+    int selected = _viewModel->GetSelected();
+    if (direction == FocusMoveDirection::Up && selected > 0)
+        --selected;
+    else if (direction == FocusMoveDirection::Down && selected + 1 < count)
+        ++selected;
     else
         return nullptr;
+    _viewModel->SetSelected(selected);
     int oldScroll = _scroll;
     EnsureVisible();
     if (_scroll != oldScroll)

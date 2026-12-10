@@ -36,6 +36,19 @@ public:
     /// @brief Adds or removes the "-favorite" suffix on both screenshots.
     void ToggleFavorite(u32 index);
 
+    int GetSelected() const { return _selected; }
+    /// @brief Moves the previewed row, clamped to the list.
+    void SetSelected(int selected);
+    bool GetShowTop() const { return _showTop; }
+    /// @brief Switches the preview between the top and bottom screen.
+    void ToggleSide();
+
+    /// @brief True once the selected shot has been decoded for the top screen.
+    bool HasPreview() const { return _previewReady; }
+    /// @brief Returns true when the preview buffer needs uploading.
+    bool ConsumePreviewDirty();
+    const u16* GetPreview() const;
+
     void Hide() { _romBrowserController->HideScreenshots(); }
 
 private:
@@ -43,4 +56,10 @@ private:
     bool _done = false;
     u32 _count = 0;
     int _sortMode = 0;
+    int _selected = 0;
+    bool _showTop = true;
+    bool _previewReady = false;
+    bool _previewDirty = false;
+
+    void LoadPreview();
 };
