@@ -56,7 +56,7 @@ void CheatsViewModel::ActivateItem(int index)
         // Category activated
         if (_categoryStackLevel + 1 != _categoryStack.size())
         {
-            PlayUiSound(UiSound::Action);
+            PlayUiSound(UiSound::On);
             _categoryStack[++_categoryStackLevel] = { &entry, (u32)index };
             _selectedItem = 0;
         }
@@ -76,7 +76,7 @@ void CheatsViewModel::ActivateItem(int index)
             }
         }
         entry.SetIsCheatActive(isEnabled);
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::On);
         _changed = true;
     }
 }
@@ -90,7 +90,7 @@ bool CheatsViewModel::NavigateUp()
     }
     else
     {
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::On);
         _selectedItem = _categoryStack[_categoryStackLevel].index;
         _categoryStack[_categoryStackLevel--] = { nullptr, 0 };
         return true;
@@ -120,7 +120,7 @@ void CheatsViewModel::DisableAllCheats()
     if (_state == State::DisplayCheats &&
         DisableAllCheats(_cheats.get()))
     {
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::On);
     }
 }
 

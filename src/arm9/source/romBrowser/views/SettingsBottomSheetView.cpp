@@ -77,7 +77,7 @@ void SettingsBottomSheetView::Activate(int index)
     if (index == ITEM_LANGUAGE)
     {
         CycleLanguage();
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::On);
         return;
     }
 

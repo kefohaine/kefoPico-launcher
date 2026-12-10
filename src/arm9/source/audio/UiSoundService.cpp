@@ -55,21 +55,18 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
 
     switch (sound)
     {
-        case UiSound::Action:
+        case UiSound::On:
             duration = 1638; // ~100 ms
             amplitude = 9000;
             frequency2 = baseFrequency + baseFrequency / 4;
             secondHalf = duration * 11 / 20;
             break;
-        case UiSound::Cancel:
+        case UiSound::Off:
+        default:
             duration = 1310; // ~80 ms
             amplitude = 7500;
             frequency = baseFrequency * 3 / 4;
             frequency2 = frequency;
-            break;
-        case UiSound::Launch:
-            duration = 7200; // ~440 ms fanfare
-            amplitude = 12000;
             break;
     }
 
@@ -80,18 +77,8 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
     for (u32 i = 0; i < duration; i++)
     {
         u32 freq = (secondHalf && i >= secondHalf) ? frequency2 : frequency;
-        if (sound == UiSound::Cancel)
+        if (sound == UiSound::Off)
             freq = freq - freq * i / (duration * 3);
-        else if (sound == UiSound::Launch)
-        {
-            // A five-step rising arpeggio ending on the octave.
-            u32 step = i * 5 / duration;
-            freq = step == 0 ? baseFrequency / 2
-                : step == 1 ? baseFrequency * 3 / 4
-                : step == 2 ? baseFrequency
-                : step == 3 ? baseFrequency * 3 / 2
-                : baseFrequency * 2;
-        }
 
         s32 wave;
         u32 phase = (i * freq) % SAMPLE_RATE;
@@ -100,9 +87,7 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
         else
             wave = sSine[phase * 64 / SAMPLE_RATE];
 
-        s32 envelope = sound == UiSound::Launch
-            ? 256 - (s32)i * 180 / (s32)duration
-            : (s32)(duration - i) * 256 / (s32)duration;
+        s32 envelope = (s32)(duration - i) * 256 / (s32)duration;
         if (i < attack)
             envelope = envelope * (s32)i / (s32)attack;
         out[i] = (s16)(wave * amplitude / 32767 * envelope / 256);
@@ -113,33 +98,10 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
 
 void UiSoundService::Build()
 {
-    u32 baseFrequency;
-    bool square;
-    u32 dutyPercent;
-    switch (_profile)
-    {
-        case SoundProfile::Retro:
-            baseFrequency = 1046;
-            square = true;
-            dutyPercent = 50;
-            break;
-        case SoundProfile::Mellow:
-            baseFrequency = 880;
-            square = false;
-            dutyPercent = 50;
-            break;
-        case SoundProfile::Airy:
-            baseFrequency = 1318;
-            square = false;
-            dutyPercent = 50;
-            break;
-        case SoundProfile::Crisp:
-        default:
-            baseFrequency = 1174;
-            square = true;
-            dutyPercent = 25;
-            break;
-    }
+    // The single On style is the Mellow cue: a low, soft sine.
+    const u32 baseFrequency = 880;
+    const bool square = false;
+    const u32 dutyPercent = 50;
 
     for (u32 i = 0; i < SOUND_COUNT; i++)
     {

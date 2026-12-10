@@ -21,21 +21,21 @@ public:
     void ToggleFavorites()
     {
         _favoritesFilter = !_favoritesFilter;
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::On);
         Apply();
     }
 
     void ToggleCompleted()
     {
         _completedFilter = !_completedFilter;
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::On);
         Apply();
     }
 
     void ToggleNew()
     {
         _newFilter = !_newFilter;
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::On);
         Apply();
     }
 

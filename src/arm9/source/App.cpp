@@ -1039,7 +1039,7 @@ void App::HandleInput()
     else if (_screenshotArmed && !_fadeIn && _inputRepeater.Triggered(InputKey::Start))
     {
         _screenshotArmed = false;
-        PlayUiSound(UiSound::Cancel);
+        PlayUiSound(UiSound::Off);
         _screenshot.RequestBothScreens();
     }
 
@@ -1115,9 +1115,12 @@ void App::HandleInput()
     }
 
     // Arrows and triggers speak when they actually change something, unless an
-    // action this frame already spoke.
+    // action this frame already spoke. Arrow movement inside the filter sheet
+    // is deliberately silent.
     const bool actionSound = gUiSoundService &&
         gUiSoundService->GetPlayCount() != soundsBefore;
-    if (!actionSound && _focusManager.GetVersion() != focusVersionBefore)
-        PlayUiSound(UiSound::Action);
+    const bool filterSheet = _romBrowserController.GetStateMachine().GetCurrentState()
+        == RomBrowserState::Filters;
+    if (!filterSheet && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
+        PlayUiSound(UiSound::On);
 }

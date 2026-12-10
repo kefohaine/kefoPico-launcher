@@ -5,9 +5,8 @@
 
 enum class UiSound : u8
 {
-    Action = 0,     ///< An option was taken, a value cycled, or a toggle changed.
-    Cancel,         ///< A sheet closed or the browser went up a folder.
-    Launch,         ///< A game is actually starting.
+    On = 0,         ///< An action happened: option, cycle, toggle, movement or launch.
+    Off,            ///< Something was cancelled, closed or backed out of.
     Count
 };
 
@@ -23,7 +22,7 @@ public:
 
 private:
     static constexpr u32 SAMPLE_RATE = 16384;
-    static constexpr u32 MAX_SAMPLES = 8192;
+    static constexpr u32 MAX_SAMPLES = 2048;
     static constexpr u32 SOUND_COUNT = (u32)UiSound::Count;
 
     struct ChannelCommand

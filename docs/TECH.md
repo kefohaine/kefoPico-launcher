@@ -221,9 +221,9 @@ boot.
 
 Menu sounds are generated at runtime (no sampled console audio) and played on
 sound channels 2 and 5, so they mix with the background music streaming on
-channels 0 and 1. The Sound sheet picks Off, Retro, Mellow, Airy or Crisp; the
-style changes the waveform, pitch and envelope of the move, confirm and back
-cues.
+channels 0 and 1. The Sound sheet switches interactions Off or On; On uses one
+soft, low sine style, with an On cue for actions and an Off cue for cancelling
+or going back.
 
 ### Appearance icon and preview
 

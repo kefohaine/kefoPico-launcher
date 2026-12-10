@@ -34,8 +34,8 @@ void SoundBottomSheetView::Activate(int index)
     SoundProfile next = (SoundProfile)(((u32)_profile + 1) % (u32)SoundProfile::Count);
     if (next == SoundProfile::Off)
     {
-        // Same click for every press; it has to be heard before the style goes.
-        PlayUiSound(UiSound::Action);
+        // The off cue plays while interactions are still on.
+        PlayUiSound(UiSound::Off);
         _profile = next;
         _uiSounds->SetProfile(next);
     }
@@ -43,7 +43,7 @@ void SoundBottomSheetView::Activate(int index)
     {
         _profile = next;
         _uiSounds->SetProfile(next);
-        PlayUiSound(UiSound::Action);
+        PlayUiSound(UiSound::On);
     }
     _changed = true;
 }
