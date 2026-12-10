@@ -68,7 +68,7 @@ static Rgb<8, 8, 8> edgeOf(const Rgb<8, 8, 8>& tint)
 }
 
 void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
-    bool favorite, bool completed, bool mostPlayed, bool isNew, int leftX, int rightX, int y)
+    bool favorite, bool completed, bool mostPlayed, bool isNew, int rightX, int y)
 {
     struct Marker
     {
@@ -80,19 +80,9 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
     const Marker star = { mostPlayed, offsets[2], kStarOutlineColor, kStarFillColor };
     const Marker check = { completed, offsets[1], edgeOf(kCompletedGreen), kCompletedGreen };
     const Marker heart = { favorite, offsets[0], edgeOf(kFavoriteRed), kFavoriteRed };
-    const Marker markers[3] = { star, check, heart };
-    const int kinds[3] = { 0, 1, 2 };
-
-    if (isNew)
-    {
-        u32 paletteRow = GetBadgePalette(graphicsContext, 3,
-            edgeOf(kNewLeafColor), kNewLeafColor);
-        auto oams = graphicsContext.GetOamManager().AllocOams(1);
-        OamBuilder::OamWithSize<SPRITE_SIZE, SPRITE_SIZE>(leftX, y, offsets[3] >> 7)
-            .WithPalette16(paletteRow)
-            .WithPriority(graphicsContext.GetPriority())
-            .Build(oams[0]);
-    }
+    const Marker leaf = { isNew, offsets[3], edgeOf(kNewLeafColor), kNewLeafColor };
+    const Marker markers[4] = { star, check, heart, leaf };
+    const int kinds[4] = { 0, 1, 2, 3 };
 
     int count = 0;
     for (const auto& marker : markers)

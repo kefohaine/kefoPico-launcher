@@ -19,9 +19,8 @@ namespace badges
     /// @brief Uploads the four marker sprites into \p offsets (heart, check, star, leaf).
     void Upload(IVramManager& vramManager, u32 offsets[4]);
 
-    /// @brief Draws the favorite/completed/most-played markers right-aligned at
-    ///        \p rightX, and the New leaf at \p leftX, on row \p y.
+    /// @brief Draws every marker in one cluster right-aligned at \p rightX.
     void Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
         bool favorite, bool completed, bool mostPlayed, bool isNew,
-        int leftX, int rightX, int y);
+        int rightX, int y);
 }
