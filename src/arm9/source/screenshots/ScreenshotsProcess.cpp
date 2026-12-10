@@ -428,9 +428,11 @@ void ScreenshotsProcess::VBlank()
     REG_BG2HOFS_SUB = 0;
     REG_BG2VOFS_SUB = 0;
     gfx_setSubBg2Affine(256, 0, 0, 256, 0, 0);
-    if (_previewDirty)
-    {
-        dma_ntrCopy32(3, sPreview, GFX_BG_SUB, sizeof(sPreview));
-        _previewDirty = false;
-    }
+    // TEMPORARY diagnostic: a green band on the preview proves where the
+    // sub engine actually reads the bitmap from. Remove once confirmed.
+    for (u32 i = 0; i < 256 * 16; i++)
+        sPreview[i] = 0x03E0;
+    DC_FlushRange(sPreview, sizeof(sPreview));
+    dma_ntrCopy32(3, sPreview, GFX_BG_SUB, sizeof(sPreview));
+    _previewDirty = false;
 }
