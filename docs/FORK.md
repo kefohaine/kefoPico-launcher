@@ -28,8 +28,8 @@ are listed.
   from About as sheets. Recently played is a sort mode. Library is a hub with
   totals, the most played game button and two actions — Saves and Screenshots
   — each opening its own sheet. The screenshot gallery is a sheet, not a
-  separate process. Filter has Hide/Show toggles for Favorites, Completed and
-  Played.
+  separate process. Filter has On/Off toggles for Favorites, Completed and
+  Unplayed, showing the union when several are on.
 - Games start from next-to-ROM saves; `/_pico/saves` mirrors them and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.
 - `gamedata.json` is now `tags.json`.

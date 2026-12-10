@@ -19,7 +19,13 @@ void SettingsController::NavigateUp()
 void SettingsController::SelectTheme(const char* themeFolderName)
 {
     _appSettingsService->GetAppSettings().theme = themeFolderName;
-    // Write before the restart: the next App boot reads the theme from disk.
-    _appSettingsService->Save();
+    // Write before the restart, on the io thread; the next App reads the theme
+    // from disk.
+    auto saveTask = _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
+    {
+        _appSettingsService->Save();
+        return TaskResult<void>::Completed();
+    });
+    saveTask.Wait();
     gProcessManager.Goto<App>();
 }

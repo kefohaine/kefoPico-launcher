@@ -14,6 +14,8 @@ u32 IconButton3DView::sSelectorTextureVramOffset = 0;
 
 void IconButton3DView::Draw(GraphicsContext& graphicsContext)
 {
+    if (!IsVisible())
+        return;
     if (!graphicsContext.IsVisible(GetBounds()))
         return;
 

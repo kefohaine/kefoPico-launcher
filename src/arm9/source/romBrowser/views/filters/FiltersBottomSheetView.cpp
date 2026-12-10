@@ -23,7 +23,7 @@
 // In the order of FiltersBottomSheetView::Item.
 static const char* const kEntryNames[] =
 {
-    "Favorites", "Completed", "Played"
+    "Favorites", "Completed", "Unplayed"
 };
 
 FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewModel,
@@ -78,12 +78,9 @@ void FiltersBottomSheetView::Update()
     for (int i = 0; i < ITEM_COUNT; i++)
         _items[i]->SetPosition(ITEMS_X, y + ROWS_Y + i * ROW_SPACING);
 
-    _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesHidden() ? "Hide" : "Show");
-    _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedHidden() ? "Hide" : "Show");
-    _items[ITEM_PLAYED]->SetStateText(_viewModel->IsPlayedHidden() ? "Hide" : "Show");
-    _items[ITEM_FAVORITES]->SetIconVisible(!_viewModel->IsFavoritesHidden());
-    _items[ITEM_COMPLETED]->SetIconVisible(!_viewModel->IsCompletedHidden());
-    _items[ITEM_PLAYED]->SetIconVisible(!_viewModel->IsPlayedHidden());
+    _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesFilterEnabled() ? "On" : "Off");
+    _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedFilterEnabled() ? "On" : "Off");
+    _items[ITEM_UNPLAYED]->SetStateText(_viewModel->IsUnplayedFilterEnabled() ? "On" : "Off");
 
     BottomSheetView::Update();
 }
@@ -140,8 +137,8 @@ void FiltersBottomSheetView::Activate(int index)
         case ITEM_COMPLETED:
             _viewModel->ToggleCompleted();
             break;
-        case ITEM_PLAYED:
-            _viewModel->TogglePlayed();
+        case ITEM_UNPLAYED:
+            _viewModel->ToggleUnplayed();
             break;
     }
 }

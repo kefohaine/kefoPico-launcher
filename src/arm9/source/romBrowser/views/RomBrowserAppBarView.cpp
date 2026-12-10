@@ -101,6 +101,14 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
     }
 }
 
+void RomBrowserAppBarView::Update()
+{
+    bool atRoot = _viewModel->IsAtRoot();
+    _appBarView->SetButtonVisible(APP_BAR_BUTTON_BACK, !atRoot);
+    _appBarView->SetButtonEnabled(APP_BAR_BUTTON_BACK, !atRoot);
+    ViewContainer::Update();
+}
+
 SharedPtr<View> RomBrowserAppBarView::MoveFocus(const SharedPtr<View>& currentFocus, FocusMoveDirection direction, View* source)
 {
     if (!currentFocus)

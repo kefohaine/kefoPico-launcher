@@ -12,6 +12,8 @@
 
 void IconButton2DView::Draw(GraphicsContext& graphicsContext)
 {
+    if (!IsVisible())
+        return;
     if (!graphicsContext.IsVisible(GetBounds()))
         return;
 

@@ -38,6 +38,8 @@ public:
         return _romBrowserController->GetRomBrowserDisplaySettings().layout;
     }
 
+    bool IsAtRoot() const { return _romBrowserController->IsAtRoot(); }
+
 private:
     IRomBrowserController* _romBrowserController;
 };

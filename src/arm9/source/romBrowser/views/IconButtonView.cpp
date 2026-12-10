@@ -8,6 +8,11 @@
 
 bool IconButtonView::HandleInput(const InputProvider& inputProvider, FocusManager& focusManager)
 {
+    if (!_visible)
+    {
+        _heldFrames = 0;
+        return View::HandleInput(inputProvider, focusManager);
+    }
     // a disabled button still takes focus (so the app bar layout never shifts)
     // but must not act, and must not swallow the key either
     if (!_enabled)
@@ -59,7 +64,7 @@ bool IconButtonView::HandleInput(const InputProvider& inputProvider, FocusManage
 
 void IconButtonView::HandlePenDown(const Point& touchPoint, FocusManager& focusManager)
 {
-    if (!_enabled)
+    if (!_visible || !_enabled)
         return;
     if (GetBounds().Contains(touchPoint))
     {
@@ -89,7 +94,7 @@ void IconButtonView::HandlePenUp(const Point& lastTouchPoint, FocusManager& focu
 {
     // a tap that started while the button was enabled can end after it was
     // disabled; the end of the tap must not act either
-    if (_penDown && _enabled && GetBounds().Contains(lastTouchPoint))
+    if (_visible && _penDown && _enabled && GetBounds().Contains(lastTouchPoint))
     {
         focusManager.Focus(SharedFromThis());
 

@@ -27,6 +27,7 @@
 #include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/library/LibraryBottomSheetView.h"
+#include "romBrowser/viewModels/LibraryViewModel.h"
 #include "romBrowser/views/saves/SavesBottomSheetView.h"
 #include "romBrowser/views/screenshots/ScreenshotsBottomSheetView.h"
 #include "romBrowser/viewModels/ScreenshotsViewModel.h"
@@ -239,6 +240,7 @@ void App::Run()
 
     _ioTaskQueue.StartThread(1, _ioTaskThreadStack, sizeof(_ioTaskThreadStack));
     _bgTaskQueue.StartThread(2, _bgTaskThreadStack, sizeof(_bgTaskThreadStack));
+    LibraryViewModel::Prefetch(&_romBrowserController);
 
     StoreVramState(_vramStateBeforeMakeBottomScreenView);
 
@@ -358,6 +360,9 @@ void App::MainLoop()
 
 void App::Exit()
 {
+    // A theme picked in the Appearance sheet restarts the launcher; put the
+    // sub display back before the preview mode is handed to the next process.
+    HideTopPreview();
     _fadeAnimator.Goto(16, 16, &md::sys::motion::easing::linear);
     _exit = true;
 }
@@ -390,6 +395,11 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         case RomBrowserStateTrigger::ShowGameInfo:
         {
             HandleShowGameInfoTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::ShowCheats:
+        {
+            HandleShowCheatsTrigger();
             break;
         }
         case RomBrowserStateTrigger::HideGameInfo:
@@ -530,6 +540,15 @@ void App::HandleShowGameInfoTrigger()
     auto cheatsViewModel = SharedPtr<CheatsViewModel>::MakeShared(_romBrowserController.GetTriggerFileInfo(), &_romBrowserController);
     auto cheatsDialog = CheatsBottomSheetView::CreateShared(
         std::move(cheatsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
+    _dialogPresenter.ShowDialog(std::move(cheatsDialog));
+}
+
+void App::HandleShowCheatsTrigger()
+{
+    auto cheatsViewModel = SharedPtr<CheatsViewModel>::MakeShared(&_romBrowserController);
+    auto cheatsDialog = CheatsBottomSheetView::CreateShared(
+        std::move(cheatsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(),
+        &_focusManager);
     _dialogPresenter.ShowDialog(std::move(cheatsDialog));
 }
 

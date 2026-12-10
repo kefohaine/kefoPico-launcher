@@ -44,12 +44,13 @@ public:
     virtual void LaunchSelectedOnSaveSlot(u32 saveSlot) = 0;
     virtual void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
     virtual void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
-    /// @brief Sets the hide filters and rebuilds the browser's list, which from the
-    ///        filters sheet closes it too.
-    virtual void SetFilters(bool hideFavorites, bool hideCompleted, bool hidePlayed) = 0;
-    virtual bool IsFavoritesHidden() const = 0;
-    virtual bool IsCompletedHidden() const = 0;
-    virtual bool IsPlayedHidden() const = 0;
+    /// @brief Sets the On filters and rebuilds the browser's list, which from the
+    ///        filters sheet closes it too. A game is kept when it matches at
+    ///        least one On filter.
+    virtual void SetFilters(bool favoritesFilter, bool completedFilter, bool unplayedFilter) = 0;
+    virtual bool IsFavoritesFilterEnabled() const = 0;
+    virtual bool IsCompletedFilterEnabled() const = 0;
+    virtual bool IsUnplayedFilterEnabled() const = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
@@ -86,6 +87,8 @@ public:
     virtual bool ConsumeBigStepJump() = 0;
 
     virtual const SdFolder& GetSdFolder() const = 0;
+    /// @brief Whether the browser is at the drive root.
+    virtual bool IsAtRoot() const = 0;
 
     virtual const RomBrowserStateMachine& GetStateMachine() const = 0;
 

@@ -24,6 +24,13 @@ CheatsViewModel::CheatsViewModel(const FileInfo& romFileInfo, IRomBrowserControl
     });
 }
 
+CheatsViewModel::CheatsViewModel(IRomBrowserController* romBrowserController)
+    : _romBrowserController(romBrowserController)
+{
+    _categoryStack.fill({ nullptr, 0 });
+    _state = State::NoCheats;
+}
+
 void CheatsViewModel::ActivateItem(int index)
 {
     if (_state != State::DisplayCheats)

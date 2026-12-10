@@ -1,38 +1,39 @@
 #pragma once
 #include "../IRomBrowserController.h"
 
-/// @brief View model for the filters sheet. Favorites, Completed and Played
-///        are each Hide or Show; changes are applied when the sheet closes.
+/// @brief View model for the filters sheet. Favorites, Completed and Unplayed
+///        are each On or Off; an On filter shows only the games matching it,
+///        and several On filters show the union. Changes apply on close.
 class FiltersViewModel
 {
 public:
     explicit FiltersViewModel(IRomBrowserController* romBrowserController)
         : _romBrowserController(romBrowserController)
-        , _favoritesHidden(romBrowserController->IsFavoritesHidden())
-        , _completedHidden(romBrowserController->IsCompletedHidden())
-        , _playedHidden(romBrowserController->IsPlayedHidden()) { }
+        , _favoritesFilter(romBrowserController->IsFavoritesFilterEnabled())
+        , _completedFilter(romBrowserController->IsCompletedFilterEnabled())
+        , _unplayedFilter(romBrowserController->IsUnplayedFilterEnabled()) { }
 
-    bool IsFavoritesHidden() const { return _favoritesHidden; }
-    bool IsCompletedHidden() const { return _completedHidden; }
-    bool IsPlayedHidden() const { return _playedHidden; }
+    bool IsFavoritesFilterEnabled() const { return _favoritesFilter; }
+    bool IsCompletedFilterEnabled() const { return _completedFilter; }
+    bool IsUnplayedFilterEnabled() const { return _unplayedFilter; }
 
-    void ToggleFavorites() { _favoritesHidden = !_favoritesHidden; }
-    void ToggleCompleted() { _completedHidden = !_completedHidden; }
-    void TogglePlayed() { _playedHidden = !_playedHidden; }
+    void ToggleFavorites() { _favoritesFilter = !_favoritesFilter; }
+    void ToggleCompleted() { _completedFilter = !_completedFilter; }
+    void ToggleUnplayed() { _unplayedFilter = !_unplayedFilter; }
 
     void Close()
     {
-        if (_favoritesHidden != _romBrowserController->IsFavoritesHidden()
-            || _completedHidden != _romBrowserController->IsCompletedHidden()
-            || _playedHidden != _romBrowserController->IsPlayedHidden())
-            _romBrowserController->SetFilters(_favoritesHidden, _completedHidden, _playedHidden);
+        if (_favoritesFilter != _romBrowserController->IsFavoritesFilterEnabled()
+            || _completedFilter != _romBrowserController->IsCompletedFilterEnabled()
+            || _unplayedFilter != _romBrowserController->IsUnplayedFilterEnabled())
+            _romBrowserController->SetFilters(_favoritesFilter, _completedFilter, _unplayedFilter);
         else
             _romBrowserController->HideFilters();
     }
 
 private:
     IRomBrowserController* _romBrowserController;
-    bool _favoritesHidden;
-    bool _completedHidden;
-    bool _playedHidden;
+    bool _favoritesFilter;
+    bool _completedFilter;
+    bool _unplayedFilter;
 };

@@ -34,21 +34,20 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
         {
             continue;
         }
-        bool anyFilter = filterSortParams.hideFavorites || filterSortParams.hideCompleted ||
-            filterSortParams.hidePlayed;
+        bool anyFilter = filterSortParams.favoritesFilter || filterSortParams.completedFilter ||
+            filterSortParams.unplayedFilter;
         if (anyFilter && filterSortParams.gameDataService &&
             classification != FileTypeClassification::Folder)
         {
             const auto* entry = filterSortParams.gameDataService->GetEntry(file->GetFileName());
             bool favorite = entry && entry->favorite;
             bool completed = entry && entry->completed;
-            bool played = entry && entry->launchCount > 0;
-            if ((filterSortParams.hideFavorites && favorite) ||
-                (filterSortParams.hideCompleted && completed) ||
-                (filterSortParams.hidePlayed && played))
-            {
+            bool unplayed = !entry || entry->launchCount == 0;
+            bool matches = (filterSortParams.favoritesFilter && favorite) ||
+                (filterSortParams.completedFilter && completed) ||
+                (filterSortParams.unplayedFilter && unplayed);
+            if (!matches)
                 continue;
-            }
         }
         if (filterSortParams.hideEmptyFolders &&
             classification == FileTypeClassification::Folder && file->IsEmptyFolder())

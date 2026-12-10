@@ -37,10 +37,10 @@ public:
     void LaunchSelectedOnSaveSlot(u32 saveSlot) override;
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
-    void SetFilters(bool hideFavorites, bool hideCompleted, bool hidePlayed) override;
-    bool IsFavoritesHidden() const override { return _hideFavorites; }
-    bool IsCompletedHidden() const override { return _hideCompleted; }
-    bool IsPlayedHidden() const override { return _hidePlayed; }
+    void SetFilters(bool favoritesFilter, bool completedFilter, bool unplayedFilter) override;
+    bool IsFavoritesFilterEnabled() const override { return _favoritesFilter; }
+    bool IsCompletedFilterEnabled() const override { return _completedFilter; }
+    bool IsUnplayedFilterEnabled() const override { return _unplayedFilter; }
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
@@ -74,6 +74,7 @@ public:
     }
 
     const SdFolder& GetSdFolder() const override { return *_sdFolder; }
+    bool IsAtRoot() const override { return _isAtRoot; }
 
     const RomBrowserStateMachine& GetStateMachine() const override { return _stateMachine; }
 
@@ -130,10 +131,11 @@ private:
     IBgmService* _bgmService;
     TaskQueueBase* _ioTaskQueue;
     TaskQueueBase* _bgTaskQueue;
-    bool _hideFavorites = false;
-    bool _hideCompleted = false;
-    bool _hidePlayed = false;
+    bool _favoritesFilter = false;
+    bool _completedFilter = false;
+    bool _unplayedFilter = false;
     bool _bigStepJumpPending = false;
+    volatile bool _isAtRoot = true;
     TCHAR _triggerGameCode[8];
 
     void FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const;

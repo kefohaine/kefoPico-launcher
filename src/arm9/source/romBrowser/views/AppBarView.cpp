@@ -57,6 +57,12 @@ SharedPtr<View> AppBarView::MoveFocus(const SharedPtr<View>& currentFocus, Focus
         if (idx < 0 || idx >= _startButtonCount + _endButtonCount)
             return nullptr;
 
+        int step = (direction == FocusMoveDirection::Left ||
+            direction == FocusMoveDirection::Up) ? -1 : 1;
+        while (idx >= 0 && idx < _startButtonCount + _endButtonCount && !_buttons[idx]->IsVisible())
+            idx += step;
+        if (idx < 0 || idx >= _startButtonCount + _endButtonCount)
+            return nullptr;
         return _buttons[idx];
     }
     else if ((_orientation == Orientation::Horizontal && (direction == FocusMoveDirection::Up || direction == FocusMoveDirection::Down)) ||
@@ -69,6 +75,8 @@ SharedPtr<View> AppBarView::MoveFocus(const SharedPtr<View>& currentFocus, Focus
         int nearestButton = -1;
         for (int i = 0; i < _startButtonCount + _endButtonCount; i++)
         {
+            if (!_buttons[i]->IsVisible())
+                continue;
             s64 distance = curFocusPoint.DistanceSquaredTo(_buttons[i]->GetBounds().GetCenter());
             if (distance < bestDistance)
             {
@@ -91,6 +99,14 @@ SharedPtr<View> AppBarView::MoveFocus(const SharedPtr<View>& currentFocus, Focus
 
 void AppBarView::Focus(FocusManager& focusManager, int button)
 {
+    if (button < 0 || button >= _startButtonCount + _endButtonCount || !_buttons[button]->IsVisible())
+    {
+        button = 0;
+        while (button < _startButtonCount + _endButtonCount && !_buttons[button]->IsVisible())
+            button++;
+        if (button >= _startButtonCount + _endButtonCount)
+            return;
+    }
     focusManager.Focus(_buttons[button]);
 }
 

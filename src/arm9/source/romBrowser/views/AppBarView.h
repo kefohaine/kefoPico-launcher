@@ -34,6 +34,11 @@ public:
         _buttons[button]->SetEnabled(enabled);
     }
 
+    void SetButtonVisible(int button, bool visible)
+    {
+        _buttons[button]->SetVisible(visible);
+    }
+
     void SetButtonIconColorOverride(int button, const Rgb<8, 8, 8>& color)
     {
         _buttons[button]->SetIconColorOverride(color);

@@ -23,6 +23,9 @@ class LibraryViewModel
 public:
     explicit LibraryViewModel(IRomBrowserController* romBrowserController);
 
+    /// @brief Starts the one boot-time scan, if it has not started yet.
+    static void Prefetch(IRomBrowserController* romBrowserController);
+
     /// @brief Returns true once, on the frame the scan has completed.
     bool Poll();
 

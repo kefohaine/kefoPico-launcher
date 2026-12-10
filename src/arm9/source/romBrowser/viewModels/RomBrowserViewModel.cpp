@@ -35,9 +35,9 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
             break;
         }
     }
-    filterSortParams.hideFavorites = romBrowserController->IsFavoritesHidden();
-    filterSortParams.hideCompleted = romBrowserController->IsCompletedHidden();
-    filterSortParams.hidePlayed = romBrowserController->IsPlayedHidden();
+    filterSortParams.favoritesFilter = romBrowserController->IsFavoritesFilterEnabled();
+    filterSortParams.completedFilter = romBrowserController->IsCompletedFilterEnabled();
+    filterSortParams.unplayedFilter = romBrowserController->IsUnplayedFilterEnabled();
     filterSortParams.hideEmptyFolders = romBrowserController->GetRomBrowserDisplaySettings().hideEmptyFolders;
     filterSortParams.hideSavesFolders = true;
     filterSortParams.gameDataService = romBrowserController->GetGameDataService();

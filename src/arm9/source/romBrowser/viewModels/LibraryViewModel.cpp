@@ -21,6 +21,7 @@ namespace
     u32 sCapacity = 0;
     volatile bool sDone = false;
     volatile bool sRunning = false;
+    bool sStarted = false;
 
     void Utf16ToUtf8(const char16_t* source, char* destination, u32 destinationLength)
     {
@@ -185,16 +186,22 @@ namespace
 LibraryViewModel::LibraryViewModel(IRomBrowserController* romBrowserController)
     : _romBrowserController(romBrowserController)
 {
-    if (!sRunning)
+    Prefetch(romBrowserController);
+}
+
+void LibraryViewModel::Prefetch(IRomBrowserController* romBrowserController)
+{
+    if (!sRunning && !sStarted)
     {
+        sStarted = true;
         delete[] sGames;
         sGames = nullptr;
         sCount = 0;
         sCapacity = 0;
         sDone = false;
         sRunning = true;
-        auto* controller = _romBrowserController;
-        _romBrowserController->GetIoTaskQueue()->Enqueue([controller] (const vu8& cancelRequested)
+        auto* controller = romBrowserController;
+        romBrowserController->GetIoTaskQueue()->Enqueue([controller] (const vu8& cancelRequested)
         {
             Scan(controller);
             asm volatile("" ::: "memory");

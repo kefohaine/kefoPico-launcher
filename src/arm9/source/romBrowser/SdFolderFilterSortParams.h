@@ -10,10 +10,11 @@ public:
     SdFolderSortType sortType = SdFolderSortType::Name;
     SdFolderSortDirection sortDirection = SdFolderSortDirection::Ascending;
     bool includeHiddenFiles = false;
-    /// @brief When true, games with that tag are dropped. Requires gameDataService.
-    bool hideFavorites = false;
-    bool hideCompleted = false;
-    bool hidePlayed = false;
+    /// @brief On filters. A game is kept when it matches at least one of them;
+    ///        with none on, nothing is filtered. Requires gameDataService.
+    bool favoritesFilter = false;
+    bool completedFilter = false;
+    bool unplayedFilter = false;
     /// @brief When true, folders with no visible content are dropped. Relies
     ///        on FileInfo::IsEmptyFolder() already being populated (see
     ///        SdFolderFactory::HasVisibleContent) - this flag itself does no SD

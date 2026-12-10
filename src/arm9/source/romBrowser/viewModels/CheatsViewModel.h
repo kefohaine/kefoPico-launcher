@@ -25,6 +25,9 @@ public:
 
     CheatsViewModel(const FileInfo& romFileInfo, IRomBrowserController* romBrowserController);
 
+    /// @brief A sheet with nothing selected to read cheats from.
+    explicit CheatsViewModel(IRomBrowserController* romBrowserController);
+
     /// @brief Activates the cheat or category at the specified \p index.
     void ActivateItem(int index);
 

@@ -558,9 +558,9 @@ void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* 
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleFavorite(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    if (_hideFavorites)
+    if (_favoritesFilter)
     {
-        // hiding favorites: toggling the mark adds or removes the game from the view
+        // showing only favorites: toggling the mark adds or removes the game
         _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
     }
 }
@@ -572,18 +572,18 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleCompleted(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    if (_hideCompleted)
+    if (_completedFilter)
     {
-        // hiding completed: toggling the mark adds or removes the game from the view
+        // showing only completed: toggling the mark adds or removes the game
         _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
     }
 }
 
-void RomBrowserController::SetFilters(bool hideFavorites, bool hideCompleted, bool hidePlayed)
+void RomBrowserController::SetFilters(bool favoritesFilter, bool completedFilter, bool unplayedFilter)
 {
-    _hideFavorites = hideFavorites;
-    _hideCompleted = hideCompleted;
-    _hidePlayed = hidePlayed;
+    _favoritesFilter = favoritesFilter;
+    _completedFilter = completedFilter;
+    _unplayedFilter = unplayedFilter;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }
 
@@ -634,6 +634,8 @@ void RomBrowserController::ShowCheatsForSelectedGame()
     const FileInfo* game = GetSelectedGame();
     if (game && game->GetFileType() == &NdsFileType::sInstance)
         ShowGameInfo(*game);
+    else
+        _stateMachine.Fire(RomBrowserStateTrigger::ShowCheats);
 }
 
 void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const
@@ -938,6 +940,12 @@ void RomBrowserController::HandleNavigateTrigger()
             }
         }
         f_chdir(_navigatePath);
+        TCHAR cwd[256];
+        if (f_getcwd(cwd, sizeof(cwd) / sizeof(cwd[0])) == FR_OK)
+        {
+            _isAtRoot = strcmp(cwd, "/") == 0 || strcmp(cwd, "fat:/") == 0 ||
+                strcmp(cwd, "sd:/") == 0;
+        }
         SdFolderFactory sdFolderFactory { &_fileTypeProvider };
         _newSdFolder = sdFolderFactory.CreateFromPath(".");
         if (_newSdFolder)

@@ -61,6 +61,10 @@ public:
         _enabled = enabled;
     }
 
+    /// @brief A hidden button draws nothing and cannot be focused or pressed.
+    void SetVisible(bool visible) { _visible = visible; }
+    bool IsVisible() const { return _visible; }
+
     constexpr bool IsEnabled() const { return _enabled; }
 
     /// @brief Overrides the icon tint, e.g. to signal an active filter.
@@ -109,6 +113,7 @@ protected:
     Rgb<8, 8, 8> _iconColorOverride;
     bool _hasIconColorOverride = false;
     bool _enabled = true;
+    bool _visible = true;
 
     /// @brief Icon tint: the override when set, the scheme role otherwise.
     Rgb<8, 8, 8> GetIconColor() const;

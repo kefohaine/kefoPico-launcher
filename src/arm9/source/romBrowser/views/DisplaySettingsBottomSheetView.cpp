@@ -283,7 +283,7 @@ bool DisplaySettingsBottomSheetView::HandleInput(
 {
     if (inputProvider.Triggered(InputKey::B))
     {
-        _viewModel->Close();
+        _viewModel->CloseDisplay();
         return true;
     }
     return false;
