@@ -1,7 +1,7 @@
 #pragma once
 #include <memory>
 #include "animation/Animator.h"
-#include "gui/AdvancedPaletteManager.h"
+#include "gui/SimplePaletteManager.h"
 #include "gui/AscendingStackVramManager.h"
 #include "gui/FocusManager.h"
 #include "gui/OamManager.h"
@@ -35,7 +35,7 @@ private:
     static constexpr int MAX_FILES = 128;
     static constexpr int NAME_LENGTH = 64;
 
-    AdvancedPaletteManager<64> _mainObjPltt;
+    SimplePaletteManager _mainObjPltt;
     OamManager _mainOam;
     AscendingStackVramManager _mainObjVram;
     OamManager _subOam;
@@ -61,11 +61,8 @@ private:
 
     FocusManager _focusManager;
 
-    IconButton2DView::VramToken _buttonVram;
-    u32 _backIconVram = 0;
-    SharedPtr<IconButton2DView> _backButton;
-
     SharedPtr<Label2DView> _titleLabel;
+    SharedPtr<Label2DView> _backHint;
     SharedPtr<Label2DView> _rows[VISIBLE_ROWS];
     std::unique_ptr<ViewContainer> _listView;
 
@@ -74,7 +71,6 @@ private:
     int _selected = 0;
     int _scroll = 0;
     bool _previewDirty = false;
-    bool _vcountIrqStarted = false;
 
     Point _lastTouchPoint = Point(0, 0);
 
@@ -88,5 +84,4 @@ private:
     void Update();
     void Draw();
     void VBlank();
-    void VCountIrq();
 };

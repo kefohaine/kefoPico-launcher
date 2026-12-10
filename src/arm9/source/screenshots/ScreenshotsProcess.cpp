@@ -43,8 +43,7 @@ namespace
 }
 
 ScreenshotsProcess::ScreenshotsProcess(IAppSettingsService& appSettingsService)
-    : _mainObjPltt(GFX_PLTT_OBJ_MAIN)
-    , _mainObjVram(GFX_OBJ_MAIN)
+    : _mainObjVram(GFX_OBJ_MAIN)
     , _subObjVram(GFX_OBJ_SUB)
     , _textureVram((vu16*)0x06860000)
     , _texturePaletteVram((vu16*)0x6880000)
@@ -86,8 +85,6 @@ void ScreenshotsProcess::Run()
     REG_MASTER_BRIGHT_SUB = 0;
     REG_DISPCNT_SUB = 0x40211015;
 
-    _buttonVram = IconButton2DView::UploadGraphics(_mainObjVram);
-
     mem_setVramEMapping(MEM_VRAM_E_LCDC);
     _rgb6Palette.UploadGraphics(_mainVramContext);
     mem_setVramEMapping(MEM_VRAM_E_TEX_PLTT_SLOT_0123);
@@ -97,8 +94,11 @@ void ScreenshotsProcess::Run()
     const auto& scheme = _theme->GetMaterialColorScheme();
     const auto& fonts = _theme->GetFontRepository();
 
-    _titleLabel = Label2DView::CreateShared(180, 16, 32, fonts->GetFont(FontType::Medium11));
+    _titleLabel = Label2DView::CreateShared(140, 16, 32, fonts->GetFont(FontType::Medium11));
     _titleLabel->SetText(I18n::Get(Str::Screenshots));
+    _backHint = Label2DView::CreateShared(84, 16, 16, fonts->GetFont(FontType::Regular10));
+    _backHint->SetHorizontalAlignment(Alignment::End);
+    _backHint->SetText("B: Back");
 
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
@@ -106,21 +106,9 @@ void ScreenshotsProcess::Run()
         _rows[i]->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
     }
 
-    _backButton = IconButton2DView::CreateShared(IconButtonView::Type::Standard,
-        IconButtonView::State::NoToggle, md::sys::color::inverseOnSurface, &scheme);
-    _backButton->SetGraphics(_buttonVram);
-    _backButton->SetPosition(8, 8);
-    _backIconVram = _mainObjVram.Alloc(backIconTilesLen);
-    dma_ntrCopy32(3, backIconTiles, _mainObjVram.GetVramAddress(_backIconVram), backIconTilesLen);
-    _backButton->SetIconVramOffset(_backIconVram);
-    _backButton->SetAction([] (IconButtonView* sender, void* arg)
-    {
-        gProcessManager.Goto<App>();
-    }, nullptr);
-
     _listView = std::make_unique<ScreenshotListView>();
-    _listView->AddChildTail(_backButton.GetPointer());
     _listView->AddChildTail(_titleLabel.GetPointer());
+    _listView->AddChildTail(_backHint.GetPointer());
     for (auto& row : _rows)
         _listView->AddChildTail(row.GetPointer());
     _listView->InitVram(_mainVramContext);
@@ -151,13 +139,6 @@ void ScreenshotsProcess::Run()
         -4096, 4096, 0
     };
     Gx::MtxLoad43(&orthoMtx);
-
-    _vcountIrqStarted = false;
-    rtos_disableIrqMask(RTOS_IRQ_VCOUNT);
-    rtos_setIrqFunc(RTOS_IRQ_VCOUNT, [] (u32 mask)
-    {
-        ((ScreenshotsProcess*)gProcessManager.GetRunningProcess())->VCountIrq();
-    });
 
     _fadeAnimator = Animator(16, 0, 16, &md::sys::motion::easing::linear);
 
@@ -342,24 +323,6 @@ void ScreenshotsProcess::HandleInput()
         Select(_selected - 1);
     else if (_inputRepeater.Triggered(InputKey::DpadDown))
         Select(_selected + 1);
-
-    Point touchPoint;
-    if (_inputRepeater.Triggered(InputKey::Touch) &&
-        _inputRepeater.GetCurrentTouchPoint(touchPoint))
-    {
-        _backButton->HandlePenDown(touchPoint, _focusManager);
-        _lastTouchPoint = touchPoint;
-    }
-    else if (_inputRepeater.Released(InputKey::Touch))
-    {
-        _backButton->HandlePenUp(_lastTouchPoint, _focusManager);
-    }
-    else if (_inputRepeater.Current(InputKey::Touch) &&
-        _inputRepeater.GetCurrentTouchPoint(touchPoint))
-    {
-        _backButton->HandlePenMove(touchPoint, _focusManager);
-        _lastTouchPoint = touchPoint;
-    }
 }
 
 void ScreenshotsProcess::Update()
@@ -373,13 +336,16 @@ void ScreenshotsProcess::Update()
     const auto& scheme = _theme->GetMaterialColorScheme();
     auto back = scheme.GetColor(md::sys::color::surfaceContainerLow);
     auto selectedBack = scheme.GetColor(md::sys::color::surfaceContainerHighest);
-    _titleLabel->SetPosition(48, 12);
+    _titleLabel->SetPosition(16, 12);
     _titleLabel->SetBackgroundColor(back);
     _titleLabel->SetForegroundColor(scheme.onSurface);
+    _backHint->SetPosition(160, 12);
+    _backHint->SetBackgroundColor(back);
+    _backHint->SetForegroundColor(scheme.onSurfaceVariant);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
         int idx = _scroll + i;
-        _rows[i]->SetPosition(16, 48 + i * 22);
+        _rows[i]->SetPosition(16, 40 + i * 24);
         _rows[i]->SetText(idx < (int)_count ? _names[idx] : "");
         bool selected = idx == _selected;
         _rows[i]->SetBackgroundColor(selected ? selectedBack : back);
@@ -406,13 +372,7 @@ void ScreenshotsProcess::Draw()
 
     _listView->Draw(mainGraphicsContext);
 
-    _mainObjPltt.EndOfFrame();
     Gx::SwapBuffers(GX_XLU_SORT_MANUAL, GX_DEPTH_MODE_Z);
-}
-
-void ScreenshotsProcess::VCountIrq()
-{
-    _mainObjPltt.VCount();
 }
 
 void ScreenshotsProcess::VBlank()
@@ -421,14 +381,7 @@ void ScreenshotsProcess::VBlank()
     _inputProvider.Sample();
     _inputRepeater.Update();
     _mainOam.Apply(GFX_OAM_MAIN);
-    if (!_vcountIrqStarted)
-    {
-        rtos_ackIrqMask(RTOS_IRQ_VCOUNT);
-        rtos_enableIrqMask(RTOS_IRQ_VCOUNT);
-        _mainObjPltt.VBlank();
-        _vcountIrqStarted = true;
-    }
-    _mainObjPltt.VBlank();
+    _mainObjPltt.Apply(GFX_PLTT_OBJ_MAIN);
 
     if (_bottomBackground)
         _bottomBackground->VBlank();
