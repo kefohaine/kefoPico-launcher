@@ -57,45 +57,31 @@ ScreenshotsProcess::ScreenshotsProcess(IAppSettingsService& appSettingsService)
 void ScreenshotsProcess::Run()
 {
     InitVramMapping();
-    gx_init();
-    sys_setMainEngineToBottomScreen();
+    // The main engine owns the bitmap preview on the upper screen and the sub
+    // engine draws the list on the lower one. The App runs with the opposite
+    // assignment; its next Run puts the displays back.
+    sys_setMainEngineToTopScreen();
 
-    mem_setVramEMapping(MEM_VRAM_E_LCDC);
-    _rgb6Palette.UploadGraphics(_mainVramContext);
-    mem_setVramEMapping(MEM_VRAM_E_TEX_PLTT_SLOT_0123);
-
-    // The App may have left the Library/Preferences sheet's BG1/BG2 and its
-    // scrim configured. This process has no sheet, so disable those layers;
-    // otherwise a blank panel covers the list.
-    REG_DISPCNT = 0x211F1B & ~0x0E00;
-    REG_BG0HOFS = 0;
-    REG_BG0VOFS = 0;
-    REG_BG0CNT = 3;
-    REG_BG1CNT = 0;
-    REG_BG2CNT = 0;
-    REG_BG3CNT = 0;
-    REG_BG1HOFS = 0;
-    REG_BG1VOFS = 0;
-    REG_BG2HOFS = 0;
-    REG_BG2VOFS = 0;
-    REG_BG3HOFS = 0;
-    REG_BG3VOFS = 0;
     REG_WININ = 0;
     REG_WINOUT = 0;
     REG_BLDCNT = 0;
     REG_BLDALPHA = 0;
+    REG_BLDY = 0;
+    REG_MOSAIC = 0;
     REG_MASTER_BRIGHT = 0;
     REG_MASTER_BRIGHT_SUB = 0;
-    // The App's top-screen windows/blend/mosaic would also clip the preview.
     REG_WININ_SUB = 0;
     REG_WINOUT_SUB = 0;
     REG_BLDCNT_SUB = 0;
     REG_BLDALPHA_SUB = 0;
     REG_BLDY_SUB = 0;
     REG_MOSAIC_SUB = 0;
-    REG_DISPCNT_SUB = 0x40211015;
 
     LoadTheme();
+    // Loading theme resources hands D and E back to the main engine's texture
+    // pools; the list's sprite vram and the preview's bitmap need them instead.
+    mem_setVramDMapping(MEM_VRAM_D_SUB_OBJ_00000);
+    mem_setVramAMapping(MEM_VRAM_AB_MAIN_BG_00000);
 
     const auto& scheme = _theme->GetMaterialColorScheme();
     const auto& fonts = _theme->GetFontRepository();
@@ -111,13 +97,13 @@ void ScreenshotsProcess::Run()
         _rows[i]->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
     }
 
-    _buttonVram = IconButton2DView::UploadGraphics(_mainObjVram);
+    _buttonVram = IconButton2DView::UploadGraphics(_subObjVram);
     _backButton = IconButton2DView::CreateShared(IconButtonView::Type::Standard,
         IconButtonView::State::NoToggle, md::sys::color::inverseOnSurface, &scheme);
     _backButton->SetGraphics(_buttonVram);
     _backButton->SetPosition(8, 8);
-    _backIconVram = _mainObjVram.Alloc(backIconTilesLen);
-    dma_ntrCopy32(3, backIconTiles, _mainObjVram.GetVramAddress(_backIconVram), backIconTilesLen);
+    _backIconVram = _subObjVram.Alloc(backIconTilesLen);
+    dma_ntrCopy32(3, backIconTiles, _subObjVram.GetVramAddress(_backIconVram), backIconTilesLen);
     _backButton->SetIconVramOffset(_backIconVram);
     _backButton->SetAction([] (IconButtonView* sender, void* arg)
     {
@@ -130,7 +116,7 @@ void ScreenshotsProcess::Run()
     _listView->AddChildTail(_rangeLabel.GetPointer());
     for (auto& row : _rows)
         _listView->AddChildTail(row.GetPointer());
-    _listView->InitVram(_mainVramContext);
+    _listView->InitVram(_subVramContext);
 
     ScanFiles();
     Select(0);
@@ -144,30 +130,26 @@ void ScreenshotsProcess::Run()
         _previewDirty = true;
     }
 
-    auto scrimBlendColor = Rgb<8, 8, 8>(
-        scheme.inverseOnSurface.r + (scheme.scrim.r - scheme.inverseOnSurface.r) * 5 / 16,
-        scheme.inverseOnSurface.g + (scheme.scrim.g - scheme.inverseOnSurface.g) * 5 / 16,
-        scheme.inverseOnSurface.b + (scheme.scrim.b - scheme.inverseOnSurface.b) * 5 / 16);
-    RgbMixer::MakeGradientPalette((u16*)GFX_PLTT_BG_MAIN, scrimBlendColor,
-        scheme.GetColor(md::sys::color::surfaceContainerLow));
-    GFX_PLTT_BG_MAIN[0] = ColorConverter::ToGBGR565(scheme.inverseOnSurface);
-    GFX_PLTT_BG_MAIN[31] = ColorConverter::ToGBGR565(scheme.scrim);
-    // BG1/BG2/BG3 stay off: no sheet or scrim from the App may cover the list.
-    REG_DISPCNT = 0x211F1B & ~0x0E00;
-    REG_BG0HOFS = 0;
-    REG_BG0VOFS = 0;
-    REG_BG0CNT = 3;
-    REG_DISPCNT_SUB = 0x40211015;
+    auto surfaceColor = scheme.GetColor(md::sys::color::surfaceContainerLow);
+    GFX_PLTT_BG_SUB[0] = ColorConverter::ToGBGR565(Rgb<5, 6, 5>(surfaceColor));
 
-    Gx::MtxMode(GX_MTX_MODE_PROJECTION);
-    mtx43_t orthoMtx =
-    {
-        2048, 0, 0,
-        0, -21845, 0,
-        0, 0, 4096 >> 5,
-        -4096, 4096, 0
-    };
-    Gx::MtxLoad43(&orthoMtx);
+    // Upper screen: mode 5, BG2 as a fixed 16bpp bitmap (bank A).
+    REG_DISPCNT = (1 << 16) | 5 | (1 << 10);
+    REG_BG0CNT = 0;
+    REG_BG1CNT = 0;
+    REG_BG2CNT = 0x4084;
+    REG_BG3CNT = 0;
+    REG_BG2HOFS = 0;
+    REG_BG2VOFS = 0;
+    gfx_setBg2Affine(256, 0, 0, 256, 0, 0);
+
+    // Lower screen: text mode with no background, just the backdrop and the
+    // list's sprites (bank D as sub obj vram).
+    REG_DISPCNT_SUB = (1 << 16) | (1 << 12) | (1 << 4);
+    REG_BG0CNT_SUB = 0;
+    REG_BG1CNT_SUB = 0;
+    REG_BG2CNT_SUB = 0;
+    REG_BG3CNT_SUB = 0;
 
     _fadeAnimator = Animator(16, 0, 16, &md::sys::motion::easing::linear);
 
@@ -215,10 +197,13 @@ void ScreenshotsProcess::Exit()
 
 void ScreenshotsProcess::InitVramMapping() const
 {
-    mem_setVramAMapping(MEM_VRAM_AB_TEX_SLOT_1);
+    // The preview is a mode 5 bitmap on the MAIN engine (which owns the upper
+    // screen here), so bank A becomes main BG vram. The list is drawn with the
+    // SUB engine on the lower screen, so bank D becomes its sprite vram.
+    mem_setVramAMapping(MEM_VRAM_AB_MAIN_BG_00000);
     mem_setVramBMapping(MEM_VRAM_AB_MAIN_OBJ_00000);
     mem_setVramCMapping(MEM_VRAM_C_SUB_BG_00000);
-    mem_setVramDMapping(MEM_VRAM_D_TEX_SLOT_0);
+    mem_setVramDMapping(MEM_VRAM_D_SUB_OBJ_00000);
     mem_setVramEMapping(MEM_VRAM_E_TEX_PLTT_SLOT_0123);
     mem_setVramFMapping(MEM_VRAM_FG_MAIN_BG_00000);
     mem_setVramGMapping(MEM_VRAM_FG_MAIN_BG_04000);
@@ -247,8 +232,6 @@ void ScreenshotsProcess::LoadTheme()
     _theme = ThemeFactory().CreateFromThemeInfo(themeInfo.get());
     themeInfo.reset();
     _theme->LoadRomBrowserResources(_mainVramContext, _subVramContext);
-    _bottomBackground = _theme->CreateRomBrowserBottomBackground();
-    _bottomBackground->LoadResources(*_theme, _mainVramContext);
 }
 
 void ScreenshotsProcess::ScanFiles()
@@ -379,9 +362,6 @@ void ScreenshotsProcess::Update()
     if (!_exit)
         HandleInput();
 
-    if (_bottomBackground)
-        _bottomBackground->Update();
-
     const auto& scheme = _theme->GetMaterialColorScheme();
     auto back = scheme.GetColor(md::sys::color::surfaceContainerLow);
     auto selectedBack = scheme.GetColor(md::sys::color::surfaceContainerHighest);
@@ -420,23 +400,12 @@ void ScreenshotsProcess::Update()
 
 void ScreenshotsProcess::Draw()
 {
-    gx_reset();
-    Gx::Viewport(0, 0, 255, 191);
-    Gx::MtxMode(GX_MTX_MODE_POSITION_VECTOR);
-    Gx::MtxIdentity();
+    GraphicsContext subGraphicsContext { &_subOam, &_subObjPltt, nullptr };
 
-    GraphicsContext mainGraphicsContext { &_mainOam, &_mainObjPltt, &_rgb6Palette };
-
-    _mainOam.Clear();
-    _mainObjPltt.Reset();
-    mainGraphicsContext.SetPriority(3);
-
-    if (_bottomBackground)
-        _bottomBackground->Draw(mainGraphicsContext);
-
-    _listView->Draw(mainGraphicsContext);
-
-    Gx::SwapBuffers(GX_XLU_SORT_MANUAL, GX_DEPTH_MODE_Z);
+    _subOam.Clear();
+    _subObjPltt.Reset();
+    subGraphicsContext.SetPriority(3);
+    _listView->Draw(subGraphicsContext);
 }
 
 void ScreenshotsProcess::VBlank()
@@ -444,45 +413,21 @@ void ScreenshotsProcess::VBlank()
     dma_ntrStopDirect(0);
     _inputProvider.Sample();
     _inputRepeater.Update();
-    _mainOam.Apply(GFX_OAM_MAIN);
-    _mainObjPltt.Apply(GFX_PLTT_OBJ_MAIN);
-    // Wipe the App's top-screen sprites (the selected game's logo) instead of
-    // letting them sit over the preview bitmap.
     _subOam.Apply(GFX_OAM_SUB);
+    _subObjPltt.Apply(GFX_PLTT_OBJ_SUB);
 
-    if (_bottomBackground)
-        _bottomBackground->VBlank();
+    // Lower screen keeps its colours on the sub engine; the upper screen
+    // shows the bitmap through the main engine.
+    REG_DISPCNT_SUB = (1 << 16) | (1 << 12) | (1 << 4);
 
-    _listView->VBlank();
-
-    // TEMPORARY: the backdrop proved the sub engine drives the upper screen.
-    // Check that its BG vram window is readable, then try BG3 (App's cover
-    // layer) instead of BG2 for the bitmap.
-    GFX_BG_SUB[0] = 0x7C1F;
-    bool vramMapped = (GFX_BG_SUB[0] == 0x7C1F);
-    u32 subCnt = REG_DISPCNT_SUB;
-    subCnt &= ~((1 << 8) | (1 << 9) | (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 15));
-    if (!vramMapped)
+    REG_DISPCNT = (1 << 16) | 5 | (1 << 10);
+    REG_BG2CNT = 0x4084;
+    REG_BG2HOFS = 0;
+    REG_BG2VOFS = 0;
+    gfx_setBg2Affine(256, 0, 0, 256, 0, 0);
+    if (_previewDirty)
     {
-        REG_DISPCNT_SUB = subCnt & ~0xF;
-        GFX_PLTT_BG_SUB[0] = 0x001F; // red: sub BG vram window unusable
-        return;
+        memcpy((void*)GFX_BG_MAIN, sPreview, sizeof(sPreview));
+        _previewDirty = false;
     }
-    // TEMPORARY: green at the buffer start, blue where a base-2 bitmap would
-    // start (0x8000 bytes in).
-    for (u32 i = 0; i < 256 * 16; i++)
-    {
-        sPreview[i] = 0x03E0;              // green: base 0
-        sPreview[32 * 256 + i] = 0x03FF;   // yellow: base 0x4000
-        sPreview[64 * 256 + i] = 0x7C00;   // blue: base 0x8000
-    }
-    // Same base and offset as the custom top background: sub BG VRAM + 0x8000.
-    memcpy((u8*)GFX_BG_SUB + 0x8000, sPreview, 256 * 192 * 2);
-    _previewDirty = false;
-
-    REG_DISPCNT_SUB = (subCnt & ~0xF) | 5 | (1 << 10);
-    REG_BG2CNT_SUB = 0x4287;
-    REG_BG2HOFS_SUB = 0;
-    REG_BG2VOFS_SUB = 0;
-    gfx_setSubBg2Affine(256, 0, 0, 256, 0, 0);
 }
