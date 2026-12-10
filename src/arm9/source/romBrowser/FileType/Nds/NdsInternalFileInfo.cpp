@@ -11,6 +11,8 @@ NdsInternalFileInfo::NdsInternalFileInfo(const FastFileRef& fastFileRef)
     u32 bannerOffset;
     if (file->Seek(0xC) != FR_OK ||
         !file->ReadExact(_gameCode, 4) ||
+        file->Seek(0x10) != FR_OK ||
+        !file->ReadExact(_makerCode, 2) ||
         file->Seek(0x68) != FR_OK ||
         !file->ReadExact(&bannerOffset, 4) ||
         bannerOffset == 0 ||
@@ -19,6 +21,7 @@ NdsInternalFileInfo::NdsInternalFileInfo(const FastFileRef& fastFileRef)
     {
         return;
     }
+    _makerCode[2] = 0;
 
     _hasBanner = ReadBannerChunks(*file, file->GetSize() - bannerOffset);
 }

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "core/mini-printf.h"
-#include "fat/File.h"
 #include "gui/GraphicsContext.h"
 #include "gui/IVramManager.h"
 #include "gui/VramContext.h"
@@ -10,6 +9,8 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "romBrowser/FileType/InternalFileInfo.h"
+#include "romBrowser/viewModels/RomBrowserViewModel.h"
+#include "romBrowser/FileInfoManager.h"
 #include "services/gamedata/IGameDataService.h"
 #include "i18n/I18n.h"
 #include "cheatSelector.h"
@@ -24,27 +25,14 @@ RomManagerBottomSheetView::RomManagerBottomSheetView(IRomBrowserController* cont
     , _materialColorScheme(materialColorScheme)
     , _fileInfo(controller->GetTriggerFileInfo())
 {
-    ReadMaker();
-
-    auto internalInfo = _fileInfo.CreateInternalFileInfo();
-    const char16_t* gameTitle = internalInfo ? internalInfo->GetGameTitle() : nullptr;
-
     _titleLabel = Label2DView::CreateShared(140, 16, 48,
         fontRepository->GetFont(FontType::Medium11));
     _titleLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
-    if (gameTitle)
-        _titleLabel->SetText(gameTitle);
-    else
-        _titleLabel->SetText(_fileInfo.GetFileName());
+    _titleLabel->SetText(_fileInfo.GetFileName());
     AddChildTail(_titleLabel.GetPointer());
 
-    char subtitle[24];
-    if (_maker[0])
-        mini_snprintf(subtitle, sizeof(subtitle), "Maker %s", _maker);
-    else
-        mini_snprintf(subtitle, sizeof(subtitle), "Maker -");
     _subtitleLabel = sheet::AddLabel(*this, fontRepository, FontType::Regular10,
-        76, 24, subtitle, Alignment::Start);
+        76, 24, "Maker -", Alignment::Start);
 
     _lastPlayedValue = sheet::AddLabel(*this, fontRepository, FontType::Medium11,
         100, 16, "", Alignment::Start);
@@ -66,18 +54,6 @@ RomManagerBottomSheetView::RomManagerBottomSheetView(IRomBrowserController* cont
         materialColorScheme, fontRepository, MenuItemView::Layout::Menu);
     for (auto& item : _items)
         AddChildTail(item.GetPointer());
-}
-
-void RomManagerBottomSheetView::ReadMaker()
-{
-    File file;
-    file.Open(_fileInfo.GetFastFileRef(), FA_READ);
-    u8 maker[2];
-    if (file.Seek(0x10) != FR_OK || !file.ReadExact(maker, sizeof(maker)))
-        return;
-    for (u32 i = 0; i < 2; i++)
-        _maker[i] = maker[i] >= 0x20 && maker[i] < 0x7F ? (char)maker[i] : '-';
-    _maker[2] = 0;
 }
 
 const GameDataEntry* RomManagerBottomSheetView::GetEntry() const
@@ -119,6 +95,33 @@ void RomManagerBottomSheetView::Update()
     _items[ITEM_COMPLETE]->SetPosition(sheet::Border + 116, y + 62);
     _items[ITEM_SAVES]->SetPosition(sheet::Border, y + 90);
 
+    // The browser already read this game's banner on the io thread; use that
+    // cached info instead of touching the card from the main thread.
+    if (!_infoApplied)
+    {
+        auto& viewModel = _controller->GetRomBrowserViewModel();
+        int index = viewModel->GetSelectedItem();
+        if (index >= 0)
+        {
+            auto& fileInfoManager = viewModel->GetFileInfoManager();
+            if (fileInfoManager.IsFileInfoLoaded(index))
+            {
+                const InternalFileInfo* info = fileInfoManager.GetInternalFileInfo(index);
+                const char16_t* title = info ? info->GetGameTitle() : nullptr;
+                if (title && title[0] != 0)
+                    _titleLabel->SetText(title);
+                const char* maker = info ? info->GetMakerCode() : nullptr;
+                char subtitle[24];
+                if (maker && maker[0] && maker[1])
+                    mini_snprintf(subtitle, sizeof(subtitle), "Maker %c%c", maker[0], maker[1]);
+                else
+                    mini_snprintf(subtitle, sizeof(subtitle), "Maker -");
+                _subtitleLabel->SetText(subtitle);
+                _infoApplied = true;
+            }
+        }
+    }
+
     const GameDataEntry* entry = GetEntry();
     _items[ITEM_FAVORITE]->SetStateText(I18n::Get(entry && entry->favorite ? Str::On : Str::Off));
     _items[ITEM_COMPLETE]->SetStateText(I18n::Get(entry && entry->completed ? Str::On : Str::Off));
@@ -126,8 +129,7 @@ void RomManagerBottomSheetView::Update()
     char value[24];
     const char* lastPlayed = entry ? entry->lastPlayed.GetString() : "";
     if (strlen(lastPlayed) >= 10)
-        mini_snprintf(value, sizeof(value), "%c%c/%c%c",
-            lastPlayed[8], lastPlayed[9], lastPlayed[5], lastPlayed[6]);
+        mini_snprintf(value, sizeof(value), "%.10s", lastPlayed);
     else
         mini_snprintf(value, sizeof(value), "%s", I18n::Get(Str::Never));
     _lastPlayedValue->SetText(value);

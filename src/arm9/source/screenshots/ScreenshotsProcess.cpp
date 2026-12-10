@@ -372,6 +372,7 @@ void ScreenshotsProcess::VBlank()
     _inputProvider.Sample();
     _inputRepeater.Update();
     _mainOam.Apply(GFX_OAM_MAIN);
+    _mainObjPltt.VBlank();
 
     if (_bottomBackground)
         _bottomBackground->VBlank();

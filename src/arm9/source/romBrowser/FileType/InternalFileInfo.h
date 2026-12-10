@@ -13,6 +13,10 @@ public:
     /// @return A pointer to the game code if available, or \c nullptr otherwise.
     virtual const char* GetGameCode() const { return nullptr; }
 
+    /// @brief Returns the maker/publisher code of the file.
+    /// @return A pointer to the two-character code if available, or \c nullptr.
+    virtual const char* GetMakerCode() const { return nullptr; }
+
     /// @brief Returns the game title of the file.
     /// @return A pointer to the game title if available, or \c nullptr otherwise.
     virtual const char16_t* GetGameTitle() const { return nullptr; }

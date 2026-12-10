@@ -15,6 +15,7 @@ public:
     ~CustomIconInternalFileInfo() override = default;
 
     const char* GetGameCode() const override { return _wrapped ? _wrapped->GetGameCode() : nullptr; }
+    const char* GetMakerCode() const override { return _wrapped ? _wrapped->GetMakerCode() : nullptr; }
     const char16_t* GetGameTitle() const override { return _wrapped ? _wrapped->GetGameTitle() : nullptr; }
     FileCover* CreateGameCover() const override { return _wrapped ? _wrapped->CreateGameCover() : nullptr; }
 

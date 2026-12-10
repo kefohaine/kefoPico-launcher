@@ -43,7 +43,7 @@ private:
     IGameDataService* _gameDataService;
     const MaterialColorScheme* _materialColorScheme;
     FileInfo _fileInfo;
-    char _maker[3] = {};
+    bool _infoApplied = false;
 
     SharedPtr<Label2DView> _titleLabel;
     SharedPtr<Label2DView> _subtitleLabel;
@@ -58,5 +58,4 @@ private:
 
     const GameDataEntry* GetEntry() const;
     const char* GetGameCode() const;
-    void ReadMaker();
 };

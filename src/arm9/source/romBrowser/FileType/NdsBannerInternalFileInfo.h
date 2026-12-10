@@ -10,12 +10,14 @@ class alignas(32) NdsBannerInternalFileInfo : public InternalFileInfo
 public:
     std::unique_ptr<FileIcon> CreateGameIcon() const override;
     const char* GetGameCode() const override;
+    const char* GetMakerCode() const override { return _makerCode[0] ? _makerCode : nullptr; }
     const char16_t* GetGameTitle() const override;
     bool HasBanner() const { return _hasBanner; }
 
 protected:
     bool _hasBanner = false;
     char _gameCode[5] = {};
+    char _makerCode[3] = {};
     nds_banner_t _banner alignas(32);
 
     /// @brief Reads banner chunks from the current file position.
