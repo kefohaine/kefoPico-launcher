@@ -36,10 +36,10 @@ PreferencesBottomSheetView::PreferencesBottomSheetView(DisplaySettingsViewModel*
 
     const char* names[ITEM_COUNT] =
     {
+        I18n::Get(Str::Language),
         I18n::Get(Str::Appearance),
         I18n::Get(Str::Display),
-        I18n::Get(Str::Cheats),
-        I18n::Get(Str::Language)
+        I18n::Get(Str::Cheats)
     };
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -58,9 +58,9 @@ void PreferencesBottomSheetView::InitVram(const VramContext& vramContext)
         return;
 
     static const unsigned int* const kTiles[ITEM_COUNT] =
-        { themeIconTiles, coverflowIconTiles, checkboxCheckedTiles, languageIconTiles };
+        { languageIconTiles, themeIconTiles, coverflowIconTiles, checkboxCheckedTiles };
     static const u32 kTilesLength[ITEM_COUNT] =
-        { themeIconTilesLen, coverflowIconTilesLen, checkboxCheckedTilesLen, languageIconTilesLen };
+        { languageIconTilesLen, themeIconTilesLen, coverflowIconTilesLen, checkboxCheckedTilesLen };
     u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -127,19 +127,19 @@ SharedPtr<View> PreferencesBottomSheetView::MoveFocus(const SharedPtr<View>& cur
 
 void PreferencesBottomSheetView::Activate(int index)
 {
-    if (index == ITEM_APPEARANCE)
+    if (index == ITEM_LANGUAGE)
+        _viewModel->ShowLanguage();
+    else if (index == ITEM_APPEARANCE)
         _viewModel->ShowAppearance();
     else if (index == ITEM_DISPLAY)
         _viewModel->ShowDisplay();
     else if (index == ITEM_CHEATS)
         _viewModel->ShowCheats();
-    else if (index == ITEM_LANGUAGE)
-        _viewModel->ShowLanguage();
 }
 
 void PreferencesBottomSheetView::Focus(FocusManager& focusManager)
 {
-    focusManager.Focus(_items[ITEM_APPEARANCE]);
+    focusManager.Focus(_items[ITEM_LANGUAGE]);
 }
 
 void PreferencesBottomSheetView::Close()

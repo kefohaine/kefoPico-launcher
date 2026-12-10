@@ -151,15 +151,16 @@ void LanguageBottomSheetView::Select(int index)
         ? "system"
         : I18n::LanguageSetting((Language)(index - 1));
 
-    // Write before the restart, on the io thread, so the next App reads the
-    // choice from disk just like the theme selection does.
+    // Queue the write on the browser's io queue, then restart without waiting.
+    // The running App waits for its queue after the exit fade, so the next App
+    // reads the new setting from disk; blocking here instead would freeze the
+    // sheet behind whatever else the io thread is doing.
     IAppSettingsService* settings = _settings;
-    auto saveTask = _controller->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
+    _controller->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
     {
         settings->Save();
         return TaskResult<void>::Completed();
     });
-    saveTask.Wait();
 
     gProcessManager.Goto<App>();
 }

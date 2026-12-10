@@ -35,10 +35,10 @@ private:
 
     enum Item
     {
-        ITEM_APPEARANCE = 0,
+        ITEM_LANGUAGE = 0,
+        ITEM_APPEARANCE,
         ITEM_DISPLAY,
         ITEM_CHEATS,
-        ITEM_LANGUAGE,
     };
 
     DisplaySettingsViewModel* _viewModel;

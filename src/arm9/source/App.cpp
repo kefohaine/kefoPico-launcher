@@ -1223,58 +1223,23 @@ void App::RestoreVramState(const VramState& vramState)
 
 void App::HandleInput()
 {
-    // Hold START to save both screens. One key rather than one per screen, and
-    // not SELECT: the dsi changes its brightness with SELECT and the volume
-    // buttons, and those are not readable in ds mode, so a player adjusting
-    // brightness would be taking screenshots without asking for any. START does
-    // nothing on any model of the family while software is running.
-    //
-    // The hold has to begin here: counting only once the key has been seen up
-    // means a hold that started before the launcher did cannot be read as a
-    // request, whatever it is held for. Counting frames of Current() rather
-    // than using Triggered() keeps one hold to one shot.
-    //
-    // What named this case was the 3ds, where holding START from the home menu
-    // is how a ds game is started at its native resolution. Whether the key can
-    // still be down by the time this runs is left open on purpose: it was not
-    // reproducible on the console it was tried on, which restarts rather than
-    // reaching the launcher if START is never released, and one console is not
-    // evidence about the rest. The guard is cheap and it also covers the cases
-    // that do not need that question answered - a key that sticks, a thumb
-    // resting on it, arriving here from another launcher.
-    //
-    // And no frames are counted while the opening fade is running, because that
-    // fade writes master brightness every frame, after this - the same register
-    // the capture blacks the bottom screen out with. A capture that started in
-    // there would have its blackout overwritten every frame, and worse, would
-    // save a half faded brightness and put it back once the fade had stopped
-    // writing: the bottom screen would then stay dimmed for the rest of the
-    // session, with nothing left to correct it.
-    //
-    // The test sits after the armed one on purpose. Suppressing the count is
-    // not the same as arming: doing it in the branch above would mark a key
-    // that is still held as armed, which is exactly what that branch exists to
-    // prevent.
+    // START takes a screenshot on press. The armed flag waits for START to be
+    // seen released once after boot, so a key held from the home menu cannot
+    // fire a capture before the player touches it. Nothing fires during the
+    // opening fade: its brightness writes would be saved and then restored.
     if (!_inputRepeater.Current(InputKey::Start))
+        _screenshotArmed = true;
+    else if (_screenshotArmed && !_fadeIn && _inputRepeater.Triggered(InputKey::Start))
     {
-        _screenshotHoldFrames = 0;
-        _screenshotHoldArmed = true;
-    }
-    else if (_screenshotHoldArmed && !_fadeIn &&
-        ++_screenshotHoldFrames == kScreenshotHoldFrames)
-    {
+        _screenshotArmed = false;
         _screenshot.RequestBothScreens();
     }
 
     if (!_dialogPresenter.IsBottomSheetVisible() &&
-        _inputRepeater.Triggered(InputKey::A) && _inputRepeater.Current(InputKey::Select))
+        _inputRepeater.Triggered(InputKey::Select))
     {
-        // SELECT + A launches a random game. The chord is claimed here, before
-        // the focused view sees the frame, because dispatch is leaf first and
-        // the highlighted game or app bar button would take the A press
-        // otherwise. It is a chord rather than a bare SELECT because on the
-        // DSi SELECT + volume is the brightness shortcut, so SELECT on its own
-        // must not launch anything.
+        // SELECT launches a random game, as the Keybinds sheet says. Claim the
+        // frame before the focused view sees it.
         _romBrowserBottomScreenViewModel.LaunchRandomGame();
     }
     else

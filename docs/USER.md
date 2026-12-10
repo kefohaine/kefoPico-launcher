@@ -12,12 +12,14 @@ root.
 
 | Input | Action |
 |---|---|
-| X (short) | Toggle favorite. |
-| X (hold) | Toggle completed. |
-| A on a DS game with extra saves | Open the save picker. |
-| SELECT + A | Launch a random game from the current folder. |
-| START (hold) | Save a screenshot of both screens. |
-| L / R | In a name-sorted folder, jump by initial; still page lists and cheats. In Screenshots, change the sort. |
+| A | Open the selected item; a DS game with extra saves opens the save picker. |
+| B | Close the open sheet; in the browser, go up a folder (not at the drive root). |
+| Arrows | Navigate the menu. |
+| L / R | Leap by alphabetic initial in name-sorted folders; change the sort in Screenshots. |
+| START | Save a screenshot of both screens. |
+| SELECT | Launch a random game from the current folder. |
+
+X and Y are reserved for upcoming shortcuts.
 
 ## Filter
 
@@ -51,15 +53,16 @@ up/down; its title row says how many items are showing.
 
 ## Preferences
 
-**Preferences** has **Appearance**, **Display**, **Cheats** and **Language**
-rows. Appearance opens the theme sheet, previewing the selected theme on the
-top screen; choosing one restarts the launcher. Display holds Layout, Sorting
-and Light; Cheats opens the cheats sheet for the game selected in the browser.
+**Preferences** has **Language**, **Appearance**, **Display** and **Cheats**
+rows. Language follows the console by default; opening it lists **System**,
+English, Français, Deutsch, Italiano and Español, and choosing one saves it and
+restarts the launcher. Appearance opens the theme sheet, previewing the selected
+theme on the top screen; choosing one restarts the launcher. Display holds
+Layout, Sorting and Light; Cheats opens the cheats sheet for the game selected
+in the browser.
 
-Language follows the console by default. Opening it lists **System**, English,
-Français, Deutsch, Italiano and Español; choosing one saves it and restarts the
-launcher. A Japanese, Chinese or Korean console falls back to English, since
-the bundled fonts cannot draw those interfaces.
+A Japanese, Chinese or Korean console falls back to English, since the bundled
+fonts cannot draw those interfaces.
 
 In addition to the stock layout and sort choices:
 
