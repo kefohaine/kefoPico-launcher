@@ -476,17 +476,13 @@ void ScreenshotsProcess::VBlank()
         sPreview[32 * 256 + i] = 0x03FF;   // yellow: base 0x4000
         sPreview[64 * 256 + i] = 0x7C00;   // blue: base 0x8000
     }
-    memcpy((void*)GFX_BG_SUB, sPreview, sizeof(sPreview));
+    // Same base and offset as the custom top background: sub BG VRAM + 0x8000.
+    memcpy((u8*)GFX_BG_SUB + 0x8000, sPreview, 256 * 192 * 2);
     _previewDirty = false;
 
-    REG_DISPCNT_SUB = (subCnt & ~0xF) | 5 | (1 << 11);
-    REG_BG3CNT_SUB = 0x4084;
-    REG_BG3HOFS_SUB = 0;
-    REG_BG3VOFS_SUB = 0;
-    REG_BG3PA_SUB = 0x100;
-    REG_BG3PB_SUB = 0;
-    REG_BG3PC_SUB = 0;
-    REG_BG3PD_SUB = 0x100;
-    REG_BG3X_SUB = 0;
-    REG_BG3Y_SUB = 0;
+    REG_DISPCNT_SUB = (subCnt & ~0xF) | 5 | (1 << 10);
+    REG_BG2CNT_SUB = 0x4287;
+    REG_BG2HOFS_SUB = 0;
+    REG_BG2VOFS_SUB = 0;
+    gfx_setSubBg2Affine(256, 0, 0, 256, 0, 0);
 }
