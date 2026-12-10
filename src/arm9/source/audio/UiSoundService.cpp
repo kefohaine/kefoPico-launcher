@@ -53,22 +53,11 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
     u32 frequency2 = baseFrequency;
     u32 secondHalf = 0;
 
-    switch (sound)
-    {
-        case UiSound::On:
-            duration = 1638; // ~100 ms
-            amplitude = 9000;
-            frequency2 = baseFrequency + baseFrequency / 4;
-            secondHalf = duration * 11 / 20;
-            break;
-        case UiSound::Off:
-        default:
-            duration = 1310; // ~80 ms
-            amplitude = 7500;
-            frequency = baseFrequency * 3 / 4;
-            frequency2 = frequency;
-            break;
-    }
+    // One cue for every interaction.
+    duration = 1638; // ~100 ms
+    amplitude = 9000;
+    frequency2 = baseFrequency + baseFrequency / 4;
+    secondHalf = duration * 11 / 20;
 
     u32 attack = SAMPLE_RATE / 500; // 2 ms
     if (attack < 1)
@@ -77,8 +66,6 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
     for (u32 i = 0; i < duration; i++)
     {
         u32 freq = (secondHalf && i >= secondHalf) ? frequency2 : frequency;
-        if (sound == UiSound::Off)
-            freq = freq - freq * i / (duration * 3);
 
         s32 wave;
         u32 phase = (i * freq) % SAMPLE_RATE;

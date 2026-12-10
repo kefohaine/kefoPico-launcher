@@ -22,7 +22,7 @@ public:
         {
             _romBrowserDisplaySettings.layout = romBrowserDisplayMode;
             _displaySettingsChanged = true;
-            PlayUiSound(UiSound::On);
+            PlayUiSound(UiSound::Action);
         }
     }
 
@@ -37,7 +37,7 @@ public:
         {
             _romBrowserDisplaySettings.sortMode = romBrowserSortMode;
             _displaySettingsChanged = true;
-            PlayUiSound(UiSound::On);
+            PlayUiSound(UiSound::Action);
         }
     }
 
@@ -52,7 +52,7 @@ public:
         {
             _romBrowserDisplaySettings.hideEmptyFolders = hideEmptyFolders;
             _displaySettingsChanged = true;
-            PlayUiSound(UiSound::On);
+            PlayUiSound(UiSound::Action);
         }
     }
 
@@ -65,7 +65,7 @@ public:
     {
         if (level == _romBrowserController->GetBacklightLevel())
             return;
-        PlayUiSound(UiSound::On);
+        PlayUiSound(UiSound::Action);
         _romBrowserController->SetBacklightLevel(level);
     }
 

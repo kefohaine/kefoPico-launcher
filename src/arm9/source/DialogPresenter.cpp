@@ -36,7 +36,7 @@ void DialogPresenter::CloseDialog()
     if (!_currentDialog || _curState != State::BottomSheetVisible)
         return;
 
-    PlayUiSound(UiSound::Off);
+    PlayUiSound(UiSound::Action);
     _newState = State::BottomSheetClosing;
 }
 

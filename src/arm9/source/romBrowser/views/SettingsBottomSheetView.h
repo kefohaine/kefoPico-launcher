@@ -52,5 +52,4 @@ private:
     int CurrentLanguageIndex() const;
     void CycleLanguage();
     bool ApplyLanguageIfChanged();
-    void ApplyAudioFeedbackIfChanged(bool playCue);
 };

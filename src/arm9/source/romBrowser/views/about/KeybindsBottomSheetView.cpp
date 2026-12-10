@@ -129,7 +129,7 @@ SharedPtr<View> KeybindsBottomSheetView::MoveFocus(const SharedPtr<View>& curren
     else if (direction == FocusMoveDirection::Down)
         ShowFrom(_scroll + 1);
     if (_scroll != before)
-        PlayUiSound(UiSound::On);
+        PlayUiSound(UiSound::Action);
     return nullptr;
 }
 

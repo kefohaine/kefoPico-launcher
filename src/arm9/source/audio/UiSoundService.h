@@ -5,8 +5,7 @@
 
 enum class UiSound : u8
 {
-    On = 0,         ///< An action happened: option, cycle, toggle, movement or launch.
-    Off,            ///< Something was cancelled, closed or backed out of.
+    Action = 0,     ///< The single interaction cue, played while feedback is On.
     Count
 };
 

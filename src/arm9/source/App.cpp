@@ -1013,7 +1013,7 @@ void App::HandleInput()
     else if (_screenshotArmed && !_fadeIn && _inputRepeater.Triggered(InputKey::Start))
     {
         _screenshotArmed = false;
-        PlayUiSound(UiSound::Off);
+        PlayUiSound(UiSound::Action);
         _screenshot.RequestBothScreens();
     }
 
@@ -1096,5 +1096,5 @@ void App::HandleInput()
     const bool filterSheet = _romBrowserController.GetStateMachine().GetCurrentState()
         == RomBrowserState::Filters;
     if (!filterSheet && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
-        PlayUiSound(UiSound::On);
+        PlayUiSound(UiSound::Action);
 }

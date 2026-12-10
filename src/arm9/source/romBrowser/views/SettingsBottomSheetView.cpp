@@ -115,21 +115,28 @@ void SettingsBottomSheetView::Activate(int index)
     if (index == ITEM_LANGUAGE)
     {
         CycleLanguage();
-        PlayUiSound(UiSound::On);
+        PlayUiSound(UiSound::Action);
         return;
     }
 
     if (index == ITEM_AUDIO_FEEDBACK)
     {
+        // Live, and silent: this button must not click.
         _audioFeedback = !_audioFeedback;
-        if (!_audioFeedback)
-            PlayUiSound(UiSound::Off);
+        _uiSounds->SetProfile(_audioFeedback ? SoundProfile::On : SoundProfile::Off);
+        _settings->GetAppSettings().uiSounds = SoundProfileSetting(
+            _audioFeedback ? SoundProfile::On : SoundProfile::Off);
+        IAppSettingsService* settings = _settings;
+        _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
+        {
+            settings->Save();
+            return TaskResult<void>::Completed();
+        });
         return;
     }
 
-    // Leaving for another sheet applies the pending changes; a language change
+    // Leaving for another sheet applies the pending language; a language change
     // restarts and wins over the other sheet.
-    ApplyAudioFeedbackIfChanged(false);
     if (ApplyLanguageIfChanged())
         return;
 
@@ -166,26 +173,8 @@ bool SettingsBottomSheetView::ApplyLanguageIfChanged()
     return true;
 }
 
-void SettingsBottomSheetView::ApplyAudioFeedbackIfChanged(bool playCue)
-{
-    SoundProfile wanted = _audioFeedback ? SoundProfile::On : SoundProfile::Off;
-    if (wanted == _uiSounds->GetProfile())
-        return;
-    _uiSounds->SetProfile(wanted);
-    if (playCue && wanted == SoundProfile::On)
-        PlayUiSound(UiSound::On);
-    _settings->GetAppSettings().uiSounds = SoundProfileSetting(wanted);
-    IAppSettingsService* settings = _settings;
-    _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
-    {
-        settings->Save();
-        return TaskResult<void>::Completed();
-    });
-}
-
 void SettingsBottomSheetView::Close()
 {
-    ApplyAudioFeedbackIfChanged(true);
     if (!ApplyLanguageIfChanged())
         _viewModel->Close();
 }
