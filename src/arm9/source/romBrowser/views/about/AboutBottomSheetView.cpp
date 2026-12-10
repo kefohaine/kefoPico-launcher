@@ -64,20 +64,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
         BUILD_WIDTH, 80, text, Alignment::Start);
 
     if (kLauncherBuild[0] != 0)
-    {
-        // The build marks a dirty tree with a trailing '+'; the sheet only
-        // names the commit, so drop it.
-        char build[sizeof(_commitText) - 2];
-        u32 length = 0;
-        while (kLauncherBuild[length] != 0 && kLauncherBuild[length] != '+'
-            && length + 1 < sizeof(build))
-        {
-            build[length] = kLauncherBuild[length];
-            length++;
-        }
-        build[length] = 0;
-        mini_snprintf(_commitText, sizeof(_commitText), "(%s)", build);
-    }
+        mini_snprintf(_commitText, sizeof(_commitText), "(%s)", kLauncherBuild);
     _commitLabel = sheet::AddLabel(*this, fontRepository, FontType::Medium7_5,
         COMMIT_WIDTH, 16, _commitText, Alignment::End);
 
