@@ -76,6 +76,8 @@ enum class Str : u16
     LastPlayed,
     TimesPlayed,
     ManageRom,
+    Active,
+    Empty,
 
     ByLnh,
     ByKefo,

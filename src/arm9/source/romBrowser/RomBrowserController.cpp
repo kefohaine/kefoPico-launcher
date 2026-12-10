@@ -380,18 +380,8 @@ void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* game
     _triggerFileInfo = FileInfo(fileInfo);
     StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
         sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
-    if (_triggerFileInfo.GetFileType()->UsesLoaderSave())
-    {
-        // the picker must list every save, and the ones noted when the folder was read
-        // can miss some when its saves folder couldn't be read to the end
-        if (_triggerFileInfo.AreSaveSlotsIncomplete())
-            _triggerFileInfo.AddSaveSlots(FindSaveSlotsOnCard(_triggerFileInfo.GetFileName()));
-        if (_triggerFileInfo.GetSaveSlots() & ~1u)
-        {
-            _stateMachine.Fire(RomBrowserStateTrigger::ShowSavePicker);
-            return;
-        }
-    }
+    // The saves manager keeps exactly one active save as <base>.sav; extra
+    // slots are .off until the player activates one.
     LaunchSaveSlot(0);
 }
 
@@ -628,12 +618,164 @@ void RomBrowserController::ShowScreenshots()
 
 void RomBrowserController::ShowSaves()
 {
+    const FileInfo* game = GetSelectedGame();
+    if (game)
+    {
+        _triggerFileInfo = FileInfo(*game);
+        const char* gameCode = FindGameCode(_romBrowserViewModel->GetSelectedItem());
+        StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
+            sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
+    }
     _stateMachine.Fire(RomBrowserStateTrigger::ShowSaves);
 }
 
 void RomBrowserController::HideSaves()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::HideSaves);
+}
+
+u32 RomBrowserController::GetSaveSlotStates(SaveSlotState* states, u32 max) const
+{
+    u32 count = max < IGameDataService::kMaxSaveSlot + 1
+        ? max : IGameDataService::kMaxSaveSlot + 1;
+    for (u32 i = 0; i < count; i++)
+        states[i] = { false, false };
+
+    TCHAR savesFolder[256];
+    if (BuildSavesFolderPath(savesFolder, sizeof(savesFolder)) != FR_OK)
+        return count;
+
+    const char* fileName = _triggerFileInfo.GetFileName();
+    for (u32 slot = 0; slot < count; slot++)
+    {
+        char saveName[256];
+        if (!BuildSaveFileName(fileName, slot, saveName, sizeof(saveName)))
+            continue;
+        TCHAR path[256];
+        mini_snprintf(path, sizeof(path), "%s/%s", savesFolder, saveName);
+        FILINFO info;
+        if (f_stat(path, &info) == FR_OK && !(info.fattrib & AM_DIR))
+        {
+            states[slot].present = true;
+            states[slot].active = true;
+            continue;
+        }
+        mini_snprintf(path, sizeof(path), "%s/%s.off", savesFolder, saveName);
+        if (f_stat(path, &info) == FR_OK && !(info.fattrib & AM_DIR))
+            states[slot].present = true;
+    }
+    return count;
+}
+
+void RomBrowserController::EnableSaveSlot(u32 slot)
+{
+    if (slot > IGameDataService::kMaxSaveSlot)
+        return;
+
+    TCHAR savesFolder[256];
+    if (BuildSavesFolderPath(savesFolder, sizeof(savesFolder)) != FR_OK)
+        return;
+    if (EnsureDirectory(savesFolder) != FR_OK)
+        return;
+
+    const char* fileName = _triggerFileInfo.GetFileName();
+    constexpr u32 count = IGameDataService::kMaxSaveSlot + 1;
+    char saveNames[count][256];
+    bool hasActive[count] = {};
+    bool hasOff[count] = {};
+    TCHAR activePath[256];
+    TCHAR offPath[256];
+
+    for (u32 i = 0; i < count; i++)
+    {
+        if (!BuildSaveFileName(fileName, i, saveNames[i], sizeof(saveNames[i])))
+            return;
+        mini_snprintf(activePath, sizeof(activePath), "%s/%s", savesFolder, saveNames[i]);
+        mini_snprintf(offPath, sizeof(offPath), "%s/%s.off", savesFolder, saveNames[i]);
+        FILINFO info;
+        hasActive[i] = f_stat(activePath, &info) == FR_OK && !(info.fattrib & AM_DIR);
+        hasOff[i] = f_stat(offPath, &info) == FR_OK && !(info.fattrib & AM_DIR);
+    }
+
+    auto pathFor = [&] (u32 i, bool off, TCHAR* buffer)
+    {
+        mini_snprintf(buffer, 256, "%s/%s%s", savesFolder, saveNames[i], off ? ".off" : "");
+    };
+    auto disable = [&] (u32 i)
+    {
+        if (!hasActive[i])
+            return;
+        TCHAR from[256];
+        TCHAR to[256];
+        pathFor(i, false, from);
+        pathFor(i, true, to);
+        FRESULT result = f_rename(from, to);
+        if (result == FR_OK)
+            hasActive[i] = false;
+        else
+            LOG_ERROR("Couldn't disable save %s (%d)\n", from, result);
+    };
+
+    bool chosenPresent = hasActive[slot] || hasOff[slot];
+    if (!chosenPresent)
+    {
+        // Empty choice: every save off, so the game starts on a fresh .sav.
+        for (u32 i = 0; i < count; i++)
+            disable(i);
+    }
+    else if (slot == 0)
+    {
+        if (!hasActive[0] && hasOff[0])
+        {
+            TCHAR from[256];
+            TCHAR to[256];
+            pathFor(0, true, from);
+            pathFor(0, false, to);
+            if (f_rename(from, to) == FR_OK)
+            {
+                hasActive[0] = true;
+                hasOff[0] = false;
+            }
+        }
+        for (u32 i = 1; i < count; i++)
+            disable(i);
+    }
+    else
+    {
+        // Move the chosen save to the regular .sav, then disable the rest.
+        if (hasActive[0])
+            disable(0);
+        if (!hasActive[slot] && hasOff[slot])
+        {
+            TCHAR from[256];
+            TCHAR to[256];
+            pathFor(slot, true, from);
+            pathFor(slot, false, to);
+            if (f_rename(from, to) == FR_OK)
+            {
+                hasActive[slot] = true;
+                hasOff[slot] = false;
+            }
+        }
+        if (hasActive[slot])
+        {
+            TCHAR from[256];
+            TCHAR to[256];
+            pathFor(slot, false, from);
+            pathFor(0, false, to);
+            if (f_rename(from, to) == FR_OK)
+            {
+                hasActive[slot] = false;
+                hasActive[0] = true;
+            }
+        }
+        for (u32 i = 1; i < count; i++)
+            disable(i);
+    }
+
+    const char* gameCode = _triggerGameCode[0] != 0 ? _triggerGameCode : nullptr;
+    if (_gameDataService->SetSaveSlot(fileName, 0, gameCode))
+        _gameDataService->SaveAsync(_ioTaskQueue);
 }
 
 void RomBrowserController::ShowCheatsForSelectedGame()

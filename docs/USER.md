@@ -12,7 +12,7 @@ root.
 
 | Input | Action |
 |---|---|
-| A | Open the selected item; a DS game with extra saves opens the save picker. |
+| A | Open the selected item or game. |
 | B | Close the open sheet; in the browser, go up a folder (not at the drive root). |
 | Y | Manage the selected ROM: name, marks, statistics and saves. |
 | Arrows | Navigate the menu. |
@@ -38,8 +38,8 @@ most played game and two actions:
 - The **most played game** button shows the game title and `played Nx`, with a
   gold frame and star. A or a tap launches it, exactly as its row would in the
   browser.
-- **Saves** lists the save files under `/_pico/custom/saves`. A turns one off or on
-  by adding or removing its `.off` suffix (experimental).
+- **Saves** opens the highlighted game's slot manager: pick the slot that
+  should be active. It becomes `<name>.sav`; the other saves get `.off`.
 - **Screenshots** opens a raw viewer process: a plain list of the file names
   under `/_pico/custom/screenshots`, the selected image on the top screen, and
   a back button. No sorting, pairing or favorites.
@@ -93,9 +93,10 @@ mirrors the manager save next to the ROM; if a save is missing from
 `/_pico/custom/saves`, its local copy is deleted at the next sync. Games start from the
 manager file, so the manager is authoritative.
 
-Pressing A on a DS game with extra saves opens the picker; **New save** uses
-the lowest free slot. The picker opens on the last used slot. A save path that
-is too long is refused (`Name too long for Save N`, `Folder path too long`).
+Pressing A on a DS game starts it on its active `.sav`. In the saves manager
+(ROM Manager → Saves, or Library → Saves for the highlighted game), choose a
+slot to make it the active `.sav`; the game's other saves get `.off`. Choosing
+an empty slot turns them all off so the next launch starts a fresh save.
 
 ## Random, screenshots, music, DSi-only
 

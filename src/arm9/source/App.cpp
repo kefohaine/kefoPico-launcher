@@ -30,7 +30,7 @@
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/library/LibraryBottomSheetView.h"
 #include "romBrowser/viewModels/LibraryViewModel.h"
-#include "romBrowser/views/saves/SavesBottomSheetView.h"
+#include "romBrowser/views/SaveSlotsBottomSheetView.h"
 #include "screenshots/ScreenshotsProcess.h"
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
@@ -635,9 +635,8 @@ void App::HandleHideLibraryTrigger()
 
 void App::HandleShowSavesTrigger()
 {
-    auto savesViewModel = SharedPtr<SavesViewModel>::MakeShared(&_romBrowserController);
-    auto dialog = SavesBottomSheetView::CreateShared(
-        std::move(savesViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    auto dialog = SaveSlotsBottomSheetView::CreateShared(&_romBrowserController,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(dialog));
 }
 

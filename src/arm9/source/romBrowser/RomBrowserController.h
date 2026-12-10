@@ -52,6 +52,8 @@ public:
     void HideLibrary() override;
     void ShowSaves() override;
     void HideSaves() override;
+    u32 GetSaveSlotStates(SaveSlotState* states, u32 max) const override;
+    void EnableSaveSlot(u32 slot) override;
     void ShowScreenshots() override;
     void ShowCheatsForSelectedGame() override;
     void ShowAppearance() override;
