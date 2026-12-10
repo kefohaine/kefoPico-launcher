@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <ctype.h>
 #include "core/SharedPtr.h"
 #include "SdFolder.h"
 #include "viewModels/RomBrowserViewModel.h"
@@ -70,13 +71,29 @@ public:
 
     void Update() override;
 
-    void NotifyBigStepJump() override { _bigStepJumpPending = true; }
+    void NotifyBigStepJump() override
+    {
+        _bigStepJumpPending = true;
+        _bigStepLetter[0] = 0;
+        if (_romBrowserViewModel.IsValid())
+        {
+            int selected = _romBrowserViewModel->GetSelectedItem();
+            if (selected >= 0)
+            {
+                const char* name = _romBrowserViewModel->GetFileInfoManager()
+                    .GetItem(selected).GetFileName();
+                _bigStepLetter[0] = (char)toupper((unsigned char)name[0]);
+                _bigStepLetter[1] = 0;
+            }
+        }
+    }
     bool ConsumeBigStepJump() override
     {
         bool pending = _bigStepJumpPending;
         _bigStepJumpPending = false;
         return pending;
     }
+    const char* GetBigStepLetter() const override { return _bigStepLetter; }
 
     const SdFolder& GetSdFolder() const override { return *_sdFolder; }
     bool IsAtRoot() const override { return _isAtRoot; }
@@ -140,6 +157,7 @@ private:
     bool _completedFilter = false;
     bool _unplayedFilter = false;
     bool _bigStepJumpPending = false;
+    char _bigStepLetter[2] = {};
     volatile bool _isAtRoot = true;
     TCHAR _triggerGameCode[8];
 

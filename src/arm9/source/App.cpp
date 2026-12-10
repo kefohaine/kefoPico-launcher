@@ -829,14 +829,9 @@ void App::Update()
         // will be along again.
         if (_romBrowserController.ConsumeBigStepJump())
         {
-            const auto& viewModel = _romBrowserController.GetRomBrowserViewModel();
-            int selectedItem = viewModel->GetSelectedItem();
-            if (selectedItem >= 0)
-            {
-                char letter[2] = { (char)toupper((unsigned char)
-                    viewModel->GetFileInfoManager().GetItem(selectedItem).GetFileName()[0]), 0 };
+            const char* letter = _romBrowserController.GetBigStepLetter();
+            if (letter && letter[0] != 0)
                 _toast->Show(letter);
-            }
         }
 
         switch (Screenshot::TakeResult())
