@@ -57,6 +57,8 @@ public:
     virtual void HideGameActions() = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
+    virtual void ShowAccessibility() = 0;
+    virtual void HideAccessibility() = 0;
     virtual void HideDisplaySettings() = 0;
     /// @brief The Display sheet behind Settings' Display row.
     virtual void ShowDisplay() = 0;

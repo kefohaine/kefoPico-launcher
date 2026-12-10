@@ -41,6 +41,10 @@ public:
         MenuShortState,
         /// @brief Name on the left, then the state and icon at the right.
         MenuIconRight,
+        /// @brief Name on the left, then the icon and the state at the right.
+        MenuStateIcon,
+        /// @brief Like MenuIconRight, with room for a country name.
+        MenuIconRightWide,
         SavePicker
     };
 
@@ -85,6 +89,7 @@ private:
     int _nameX;
     int _stateWidth;
     bool _iconOnRight;
+    bool _iconBeforeState;
     Rgb<8, 8, 8> _activeColor;    const MaterialColorScheme* _materialColorScheme;
     SharedPtr<Label2DView> _nameLabel;
     /// Small gray text at the end of the item, when one was given.

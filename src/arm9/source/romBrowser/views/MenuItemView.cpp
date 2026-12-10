@@ -38,9 +38,12 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
     , _nameX(layout == Layout::SavePicker ? SAVE_PICKER_NAME_DX
         : layout == Layout::MenuIconRight ? 8 : NAME_DX)
     , _stateWidth(layout == Layout::SavePicker ? DATE_WIDTH
-        : (layout == Layout::MenuShortState || layout == Layout::MenuIconRight)
-            ? SHORT_STATE_WIDTH : STATE_WIDTH)
-    , _iconOnRight(layout == Layout::MenuIconRight)
+        : layout == Layout::MenuIconRightWide ? 88
+        : (layout == Layout::MenuShortState || layout == Layout::MenuIconRight
+            || layout == Layout::MenuStateIcon) ? SHORT_STATE_WIDTH : STATE_WIDTH)
+    , _iconOnRight(layout == Layout::MenuIconRight || layout == Layout::MenuStateIcon
+        || layout == Layout::MenuIconRightWide)
+    , _iconBeforeState(layout == Layout::MenuStateIcon)
     , _activeColor(activeColor), _materialColorScheme(materialColorScheme)
 {
     int trailing = stateText ? _stateWidth + (_iconOnRight ? ICON_SIZE + 4 : 0) : 0;
@@ -52,7 +55,9 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
     AddChildTail(_nameLabel.GetPointer());
     if (stateText)
     {
-        _stateLabel = Label2DView::CreateShared(_stateWidth, 16, 8, fontRepository->GetFont(FontType::Medium7_5));
+        _stateLabel = Label2DView::CreateShared(_stateWidth, 16,
+            layout == Layout::MenuIconRightWide ? 24 : 8,
+            fontRepository->GetFont(FontType::Medium7_5));
         _stateLabel->SetHorizontalAlignment(Alignment::End);
         _stateLabel->SetText(stateText);
         AddChildTail(_stateLabel.GetPointer());
@@ -66,7 +71,9 @@ void MenuItemView::Update()
     _nameLabel->SetPosition(_position.x + _nameX, _position.y + NAME_DY);
     if (_stateLabel)
     {
-        int stateX = _width - 4 - _stateWidth - (_iconOnRight ? ICON_SIZE + 4 : 0);
+        int stateX = _width - 4 - _stateWidth;
+        if (_iconOnRight && !_iconBeforeState)
+            stateX -= ICON_SIZE + 4;
         _stateLabel->SetPosition(_position.x + stateX, _position.y + STATE_DY);
     }
     ViewContainer::Update();
@@ -127,7 +134,13 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
     if (!_hasIcon || !_showIcon)
         return;
     int iconY = _position.y + ICON_DY;
-    int iconX = _iconOnRight ? _position.x + _width - 4 - ICON_SIZE : _position.x + ICON_DX;
+    int iconX;
+    if (_iconBeforeState)
+        iconX = _position.x + _width - 4 - _stateWidth - 4 - ICON_SIZE;
+    else if (_iconOnRight)
+        iconX = _position.x + _width - 4 - ICON_SIZE;
+    else
+        iconX = _position.x + ICON_DX;
     u32 iconRow = _iconPalette
         ? graphicsContext.GetPaletteManager().AllocRow(
             DirectPalette(_iconPalette), iconY, iconY + ICON_SIZE)

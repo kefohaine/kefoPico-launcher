@@ -27,8 +27,8 @@ are listed.
 ## Changed
 
 - App bar is Back, Filter and About; Settings and Cheats open from About as
-  sheets, with Keybinds inside Settings, and a Sound sheet for the generated
-  menu cues. Recently played is a sort mode. Filter has On/Off toggles for
+  sheets, with an Accessibility sheet (Language, Audio Feedback, Keybinds)
+  inside Settings. Recently played is a sort mode. Filter has On/Off toggles for
   Favorites, Completed and New, showing the union when several are on.
 - Games start from one next-to-ROM save; `/_pico/custom/saves` mirrors it and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.

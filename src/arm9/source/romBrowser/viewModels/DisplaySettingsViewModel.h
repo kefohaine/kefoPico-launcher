@@ -102,6 +102,16 @@ public:
         _romBrowserController->ShowDisplay();
     }
 
+    void ShowAccessibility()
+    {
+        _romBrowserController->ShowAccessibility();
+    }
+
+    void CloseAccessibility()
+    {
+        _romBrowserController->HideAccessibility();
+    }
+
     void ShowKeybinds()
     {
         _romBrowserController->ShowKeybinds();

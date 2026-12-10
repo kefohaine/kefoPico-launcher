@@ -38,19 +38,29 @@ browser.
 
 ## Settings
 
-**Settings** has **Language**, **Audio Feedback**, **Display**, **Appearance**
-and **Keybinds** rows, in that order. Language follows the console by default;
-A cycles it through **System** and the five languages, showing the chosen
-language's country flag at the far right (System stays as text). The choice is applied when you
-leave the sheet, and the launcher restarts only if it differs from the current
-one. **Audio Feedback** shows **Yes** or **No** and toggles in place. Display
-holds Layout, Sorting and Light; Appearance opens the theme selector,
-previewing the selected theme on the top screen; choosing one restarts the
-launcher. Keybinds is the controls table, scrolled with up/down, and its title
-row says how many items are showing.
+**Settings** has **Accessibility**, **Display** and **Appearance** rows.
+**Accessibility** holds the accessibility and feedback options described below.
 
 Sheet changes apply when the sheet is closed, except for the Display sheet's
 brightness buttons and Audio Feedback, which apply immediately.
+
+## Accessibility
+
+The **Accessibility** sheet has three rows:
+
+- **Language** follows the console by default; A cycles through **System** and
+  the five languages, showing the chosen language's country flag at the far
+  right with the country name next to it (System stays as text). The choice is
+  applied when you leave the sheet, and the launcher restarts only if it
+  differs from the current one.
+- **Audio Feedback** shows a speaker icon and **Yes** or **No**; it toggles in
+  place and applies immediately.
+- **Keybinds** opens the controls table, scrolled with up/down; its title row
+  says how many items are showing.
+
+**Display** holds Layout, Sorting and Light; **Appearance** opens the theme
+selector, previewing the selected theme on the top screen; choosing one
+restarts the launcher.
 
 ## Audio Feedback
 

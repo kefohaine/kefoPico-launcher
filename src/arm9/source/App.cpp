@@ -30,6 +30,7 @@
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/about/KeybindsBottomSheetView.h"
 #include "romBrowser/views/SettingsBottomSheetView.h"
+#include "romBrowser/views/AccessibilityBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/GameActionsBottomSheetView.h"
 #include "romBrowser/views/BadgeUtils.h"
@@ -419,6 +420,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideDisplaySettingsTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowAccessibility:
+        {
+            HandleShowAccessibilityTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideAccessibility:
+        {
+            HandleHideAccessibilityTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowDisplay:
         {
             HandleShowDisplayTrigger();
@@ -607,12 +618,26 @@ void App::HandleHideGameActionsTrigger()
 void App::HandleShowDisplaySettingsTrigger()
 {
     auto settingsDialog = SettingsBottomSheetView::CreateShared(
-        &_displaySettingsBottomSheetViewModel, &_appSettingsService, &_uiSounds,
+        &_displaySettingsBottomSheetViewModel,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(settingsDialog));
 }
 
 void App::HandleHideDisplaySettingsTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowAccessibilityTrigger()
+{
+    auto dialog = AccessibilityBottomSheetView::CreateShared(
+        &_displaySettingsBottomSheetViewModel, &_appSettingsService, &_uiSounds,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(dialog));
+}
+
+void App::HandleHideAccessibilityTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);

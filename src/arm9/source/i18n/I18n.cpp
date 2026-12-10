@@ -35,6 +35,7 @@ namespace
         { Str::Keybinds, { "Keybinds", "Commandes", "Tasten", "Comandi", "Controles" } },
         { Str::Language, { "Language", "Langue", "Sprache", "Lingua", "Idioma" } },
         { Str::AudioFeedback, { "Audio Feedback", "Retour audio", "Audio-Rückmeldung", "Riscontro audio", "Respuesta de audio" } },
+        { Str::Accessibility, { "Accessibility", "Accessibilité", "Bedienungshilfen", "Accessibilità", "Accesibilidad" } },
 
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },
         { Str::Completed, { "Completed", "Terminés", "Abgeschlossen", "Completati", "Completados" } },

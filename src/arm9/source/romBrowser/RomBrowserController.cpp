@@ -533,6 +533,17 @@ void RomBrowserController::ShowDisplaySettings()
     _stateMachine.Fire(RomBrowserStateTrigger::ShowDisplaySettings);
 }
 
+void RomBrowserController::ShowAccessibility()
+{
+    PlayUiSound(UiSound::Action);
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowAccessibility);
+}
+
+void RomBrowserController::HideAccessibility()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideAccessibility);
+}
+
 
 void RomBrowserController::ShowCheatsForSelectedGame()
 {

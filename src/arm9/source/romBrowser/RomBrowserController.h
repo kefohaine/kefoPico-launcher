@@ -41,6 +41,8 @@ public:
     void HideGameActions() override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
+    void ShowAccessibility() override;
+    void HideAccessibility() override;
     void HideDisplaySettings() override;
     void ShowDisplay() override;
     void HideDisplay() override;
