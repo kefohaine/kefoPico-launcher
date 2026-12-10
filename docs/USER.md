@@ -36,14 +36,14 @@ browser.
 
 ## Settings
 
-**Settings** has **Language**, **Appearance**, **Display** and **Keybinds**
+**Settings** has **Language**, **Keybinds**, **Display** and **Appearance**
 rows. Language follows the console by default; A cycles it through **System**,
 English, Français, Deutsch, Italiano and Español. The choice is applied when you
 leave the sheet, and the launcher restarts only if it differs from the current
-one. Appearance opens the theme selector, previewing the selected theme on
-the top screen; choosing one restarts the launcher. Display holds Layout,
-Sorting and Light; Keybinds is the controls table, scrolled with up/down, and
-its title row says how many items are showing.
+one. Keybinds is the controls table, scrolled with up/down, and its title row
+says how many items are showing. Display holds Layout, Sorting and Light;
+Appearance opens the theme selector, previewing the selected theme on the top
+screen; choosing one restarts the launcher.
 
 A Japanese, Chinese or Korean console falls back to English, since the bundled
 fonts cannot draw those interfaces.

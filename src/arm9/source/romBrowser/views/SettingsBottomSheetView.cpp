@@ -25,15 +25,15 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
     static const Icon kIcons[ITEM_COUNT] =
     {
         { languageIconTiles, languageIconTilesLen },
-        { themeIconTiles, themeIconTilesLen },
+        { controllerIconTiles, controllerIconTilesLen },
         { coverflowIconTiles, coverflowIconTilesLen },
-        { controllerIconTiles, controllerIconTilesLen }
+        { themeIconTiles, themeIconTilesLen }
     };
 
     AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::Menu, &kIcons[ITEM_LANGUAGE]);
-    AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
-    AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
     AddItem(I18n::Get(Str::Keybinds), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_KEYBINDS]);
+    AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
+    AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
 }
 
 int SettingsBottomSheetView::CurrentLanguageIndex() const
@@ -81,12 +81,12 @@ void SettingsBottomSheetView::Activate(int index)
     if (ApplyLanguageIfChanged())
         return;
 
-    if (index == ITEM_APPEARANCE)
-        _viewModel->ShowAppearance();
+    if (index == ITEM_KEYBINDS)
+        _viewModel->ShowKeybinds();
     else if (index == ITEM_DISPLAY)
         _viewModel->ShowDisplay();
-    else if (index == ITEM_KEYBINDS)
-        _viewModel->ShowKeybinds();
+    else if (index == ITEM_APPEARANCE)
+        _viewModel->ShowAppearance();
 }
 
 void SettingsBottomSheetView::CycleLanguage()

@@ -405,6 +405,8 @@ const char* RomBrowserController::FindGameCode(int index) const
     return info ? info->GetGameCode() : nullptr;
 }
 
+static constexpr u16 RANDOM_LAUNCH_FRAMES = 60; // one second before a random pick starts
+
 int RomBrowserController::PickRandomGame()
 {
     if (!_romBrowserViewModel.IsValid()
@@ -426,7 +428,7 @@ int RomBrowserController::PickRandomGame()
             // by index because the listing does not change while the input is
             // locked, and it is checked again when the timer runs out.
             _randomLaunchItemIndex = (int)i;
-            _randomLaunchFrames = 60; // one second at 60 frames
+            _randomLaunchFrames = RANDOM_LAUNCH_FRAMES;
             return (int)i;
         }
         pick--;

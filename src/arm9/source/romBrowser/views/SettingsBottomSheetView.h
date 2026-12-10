@@ -8,7 +8,7 @@ class IFontRepository;
 class IAppSettingsService;
 class TaskQueueBase;
 
-/// @brief The Settings sheet: Language, Appearance, Display and Keybinds as
+/// @brief The Settings sheet: Language, Keybinds, Display and Appearance as
 ///        standard menu rows. Language cycles in place.
 class SettingsBottomSheetView : public MenuSheetView
 {
@@ -25,9 +25,9 @@ private:
     enum Item
     {
         ITEM_LANGUAGE = 0,
-        ITEM_APPEARANCE,
-        ITEM_DISPLAY,
         ITEM_KEYBINDS,
+        ITEM_DISPLAY,
+        ITEM_APPEARANCE,
         ITEM_COUNT
     };
 
