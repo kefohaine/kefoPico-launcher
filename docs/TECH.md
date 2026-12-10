@@ -76,10 +76,8 @@ listed, or by the launch check if it was never listed. This is how saves from
 another launcher are adopted on first use.
 
 Each game has at most eight saves: slot 0 (`<name>.sav`) and slots 1 to 7
-(`<name>.sav1` to `<name>.sav7`). The saves manager shows all eight; picking one
-renames it to `<name>.sav` and appends `.off` to the game's other saves, so the
-launch path is always slot 0. Picking an empty slot leaves every save `.off`, so
-the game starts on a fresh save.
+(`<name>.sav1` to `<name>.sav7`). The launch path is always slot 0; the saves
+management UI is not part of the launcher.
 
 ## Game data
 

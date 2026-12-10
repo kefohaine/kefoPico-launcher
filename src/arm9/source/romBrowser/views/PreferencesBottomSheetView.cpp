@@ -20,6 +20,8 @@ PreferencesBottomSheetView::PreferencesBottomSheetView(DisplaySettingsViewModel*
     , _viewModel(viewModel)
     , _settings(settings)
 {
+    _selectedLanguageIndex = CurrentLanguageIndex();
+
     static const Icon kIcons[ITEM_COUNT] =
     {
         { languageIconTiles, languageIconTilesLen },
@@ -47,18 +49,17 @@ int PreferencesBottomSheetView::CurrentLanguageIndex() const
     return 0;
 }
 
-const char* PreferencesBottomSheetView::CurrentLanguageLabel() const
+const char* PreferencesBottomSheetView::SelectedLanguageLabel() const
 {
-    int index = CurrentLanguageIndex();
-    if (index == 0)
+    if (_selectedLanguageIndex == 0)
         return I18n::Get(Str::System);
-    return I18n::LanguageName((Language)(index - 1));
+    return I18n::LanguageName((Language)(_selectedLanguageIndex - 1));
 }
 
 void PreferencesBottomSheetView::Update()
 {
     MenuSheetView::Update();
-    GetItem(ITEM_LANGUAGE)->SetStateText(CurrentLanguageLabel());
+    GetItem(ITEM_LANGUAGE)->SetStateText(SelectedLanguageLabel());
 
     if (_pendingRestart)
     {
@@ -70,8 +71,17 @@ void PreferencesBottomSheetView::Update()
 void PreferencesBottomSheetView::Activate(int index)
 {
     if (index == ITEM_LANGUAGE)
+    {
         CycleLanguage();
-    else if (index == ITEM_APPEARANCE)
+        return;
+    }
+
+    // Leaving for another sheet applies the pending language; if it changed,
+    // the restart wins and the other sheet is not opened.
+    if (ApplyLanguageIfChanged())
+        return;
+
+    if (index == ITEM_APPEARANCE)
         _viewModel->ShowAppearance();
     else if (index == ITEM_DISPLAY)
         _viewModel->ShowDisplay();
@@ -82,10 +92,17 @@ void PreferencesBottomSheetView::Activate(int index)
 void PreferencesBottomSheetView::CycleLanguage()
 {
     int count = 1 + (int)Language::Count;
-    int next = (CurrentLanguageIndex() + 1) % count;
-    _settings->GetAppSettings().uiLanguage = next == 0
+    _selectedLanguageIndex = (_selectedLanguageIndex + 1) % count;
+}
+
+bool PreferencesBottomSheetView::ApplyLanguageIfChanged()
+{
+    if (_selectedLanguageIndex == CurrentLanguageIndex())
+        return false;
+
+    _settings->GetAppSettings().uiLanguage = _selectedLanguageIndex == 0
         ? "system"
-        : I18n::LanguageSetting((Language)(next - 1));
+        : I18n::LanguageSetting((Language)(_selectedLanguageIndex - 1));
 
     IAppSettingsService* settings = _settings;
     _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
@@ -94,9 +111,11 @@ void PreferencesBottomSheetView::CycleLanguage()
         return TaskResult<void>::Completed();
     });
     _pendingRestart = true;
+    return true;
 }
 
 void PreferencesBottomSheetView::Close()
 {
-    _viewModel->Close();
+    if (!ApplyLanguageIfChanged())
+        _viewModel->Close();
 }

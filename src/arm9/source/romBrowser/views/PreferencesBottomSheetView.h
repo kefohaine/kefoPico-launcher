@@ -33,6 +33,7 @@ private:
 
     DisplaySettingsViewModel* _viewModel;
     IAppSettingsService* _settings;
+    int _selectedLanguageIndex = 0;
     bool _pendingRestart = false;
 
     PreferencesBottomSheetView(DisplaySettingsViewModel* viewModel,
@@ -40,6 +41,7 @@ private:
         const IFontRepository* fontRepository);
 
     int CurrentLanguageIndex() const;
-    const char* CurrentLanguageLabel() const;
+    const char* SelectedLanguageLabel() const;
     void CycleLanguage();
+    bool ApplyLanguageIfChanged();
 };

@@ -46,7 +46,6 @@ public:
 
     void Close() { _romBrowserController->HideLibrary(); }
     void ShowScreenshots() { _romBrowserController->ShowScreenshots(); }
-    void ShowSaves() { _romBrowserController->ShowSaves(); }
     void LaunchMostPlayed();
 
 private:

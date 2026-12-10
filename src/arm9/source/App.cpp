@@ -30,7 +30,6 @@
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/library/LibraryBottomSheetView.h"
 #include "romBrowser/viewModels/LibraryViewModel.h"
-#include "romBrowser/views/SaveSlotsBottomSheetView.h"
 #include "screenshots/ScreenshotsProcess.h"
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
@@ -439,16 +438,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideLibraryTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowSaves:
-        {
-            HandleShowSavesTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideSaves:
-        {
-            HandleHideSavesTrigger();
-            break;
-        }
         case RomBrowserStateTrigger::ShowScreenshots:
         {
             HandleShowScreenshotsTrigger();
@@ -600,19 +589,6 @@ void App::HandleShowLibraryTrigger()
 }
 
 void App::HandleHideLibraryTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
-void App::HandleShowSavesTrigger()
-{
-    auto dialog = SaveSlotsBottomSheetView::CreateShared(&_romBrowserController,
-        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(dialog));
-}
-
-void App::HandleHideSavesTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);

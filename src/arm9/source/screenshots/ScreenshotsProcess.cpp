@@ -74,13 +74,11 @@ void ScreenshotsProcess::Run()
 
     _titleLabel = Label2DView::CreateShared(180, 16, 32, fonts->GetFont(FontType::Medium11));
     _titleLabel->SetText(I18n::Get(Str::Screenshots));
-    _titleLabel->InitVram(_mainVramContext);
 
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
         _rows[i] = Label2DView::CreateShared(224, 16, NAME_LENGTH, fonts->GetFont(FontType::Regular10));
         _rows[i]->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
-        _rows[i]->InitVram(_mainVramContext);
     }
 
     _backButton = IconButton2DView::CreateShared(IconButtonView::Type::Standard,

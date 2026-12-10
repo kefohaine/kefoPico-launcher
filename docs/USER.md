@@ -43,8 +43,7 @@ most played game and one action:
   a back button. No sorting, pairing or favorites.
 
 **Y** opens the ROM Manager for the highlighted game: its title and maker
-(publisher) code, Last played and Combo stats, Favorite and Complete split
-buttons, and its saves.
+(publisher) code, Last played and Combo stats, and Favorite/Complete buttons.
 
 ## About
 
@@ -56,8 +55,9 @@ up/down; its title row says how many items are showing.
 
 **Preferences** has **Language**, **Appearance**, **Display** and **Cheats**
 rows. Language follows the console by default; A cycles it through **System**,
-English, Français, Deutsch, Italiano and Español, saving and restarting the
-launcher. Appearance opens the theme selector, previewing the selected theme on
+English, Français, Deutsch, Italiano and Español. The choice is applied when you
+leave the sheet, and the launcher restarts only if it differs from the current
+one. Appearance opens the theme selector, previewing the selected theme on
 the top screen; choosing one restarts the launcher. Display holds Layout,
 Sorting and Light; Cheats opens the cheats sheet for the game selected in the
 browser.
@@ -92,10 +92,9 @@ mirrors the manager save next to the ROM; if a save is missing from
 `/_pico/custom/saves`, its local copy is deleted at the next sync. Games start from the
 manager file, so the manager is authoritative.
 
-Pressing A on a DS game starts it on its active `.sav`. In the saves manager
-(ROM Manager → Saves), choose a
-slot to make it the active `.sav`; the game's other saves get `.off`. Choosing
-an empty slot turns them all off so the next launch starts a fresh save.
+Pressing A on a DS game starts it on its active `.sav`. The saves manager is not
+exposed in the launcher; the active save is the one named `<name>.sav`, and the
+other slots stay as `.savN` beside it.
 
 ## Random, screenshots, music, DSi-only
 

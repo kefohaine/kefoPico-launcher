@@ -17,12 +17,6 @@ class IBgmService;
 class IRomBrowserController
 {
 public:
-    /// @brief The state of one of the selected game's save slots.
-    struct SaveSlotState
-    {
-        bool present;
-        bool active;
-    };
     virtual ~IRomBrowserController() = 0;
 
     virtual void NavigateUp() = 0;
@@ -66,15 +60,6 @@ public:
     virtual void HideDisplay() = 0;
     virtual void ShowLibrary() = 0;
     virtual void HideLibrary() = 0;
-    virtual void ShowSaves() = 0;
-    virtual void HideSaves() = 0;
-    /// @brief Fills the selected game's eight save-slot states, returning how
-    ///        many were written.
-    virtual u32 GetSaveSlotStates(SaveSlotState* states, u32 max) const = 0;
-    /// @brief Makes \p slot the active save: the chosen file becomes <base>.sav
-    ///        and every other save of the game gets .off. A slot with no file
-    ///        disables all of them, so the game starts on a fresh save.
-    virtual void EnableSaveSlot(u32 slot) = 0;
     virtual void ShowScreenshots() = 0;
     /// @brief Opens the cheats sheet for the game selected in the browser.
     virtual void ShowCheatsForSelectedGame() = 0;
