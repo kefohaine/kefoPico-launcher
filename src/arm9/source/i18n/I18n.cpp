@@ -30,14 +30,16 @@ namespace
         { Str::Sorting, { "Sorting", "Tri", "Sortierung", "Ordinamento", "Orden" } },
         { Str::Light, { "Light", "Luminosité", "Helligkeit", "Luminosità", "Brillo" } },
         { Str::Cheats, { "Cheats", "Codes", "Cheats", "Trucchi", "Trucos" } },
-        { Str::Filter, { "Filter", "Filtre", "Filter", "Filtro", "Filtro" } },
+        { Str::Filter, { "Filter", "Filtrer", "Filtern", "Filtra", "Filtrar" } },
         { Str::About, { "About", "À propos", "Info", "Informazioni", "Acerca de" } },
         { Str::Keybinds, { "Keybinds", "Commandes", "Tasten", "Comandi", "Controles" } },
         { Str::Language, { "Language", "Langue", "Sprache", "Lingua", "Idioma" } },
 
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },
         { Str::Completed, { "Completed", "Terminés", "Abgeschlossen", "Completati", "Completados" } },
-        { Str::Unplayed, { "Unplayed", "Non joués", "Ungespielt", "Mai giocati", "Sin jugar" } },
+        { Str::Complete, { "Complete", "Terminer", "Abschließen", "Completa", "Completar" } },
+        { Str::Played, { "Played", "Joués", "Gespielt", "Giocati", "Jugados" } },
+        { Str::New, { "New", "Nouveaux", "Neu", "Nuovi", "Nuevos" } },
         { Str::On, { "On", "Oui", "Ein", "Sì", "Sí" } },
         { Str::Off, { "Off", "Non", "Aus", "No", "No" } },
 

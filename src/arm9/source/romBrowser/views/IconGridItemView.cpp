@@ -2,6 +2,7 @@
 #include "gui/IVramManager.h"
 #include "gui/VramContext.h"
 #include "gui/input/InputProvider.h"
+#include "BadgeUtils.h"
 #include "IconGridItemView.h"
 
 void IconGridItemView::InitVram(const VramContext& vramContext)
@@ -11,6 +12,7 @@ void IconGridItemView::InitVram(const VramContext& vramContext)
     {
         _iconVramOffset = objVramManager->Alloc(FILE_ICON_VRAM_SIZE);
         _iconVram = objVramManager->GetVramAddress(_iconVramOffset);
+        badges::Upload(*objVramManager, _badgeVram);
     }
 }
 
@@ -22,6 +24,12 @@ void IconGridItemView::Update()
     {
         _icon->Update();
     }
+}
+
+void IconGridItemView::DrawBadges(GraphicsContext& graphicsContext, int rightX, int y) const
+{
+    badges::Draw(graphicsContext, _badgeVram,
+        _viewModel->IsFavorite(), _viewModel->IsCompleted(), _viewModel->IsMostPlayed(), rightX, y);
 }
 
 bool IconGridItemView::HandleInput(const InputProvider& inputProvider, FocusManager& focusManager)

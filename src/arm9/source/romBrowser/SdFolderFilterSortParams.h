@@ -14,7 +14,8 @@ public:
     ///        with none on, nothing is filtered. Requires gameDataService.
     bool favoritesFilter = false;
     bool completedFilter = false;
-    bool unplayedFilter = false;
+    bool playedFilter = false;
+    bool newFilter = false;
     /// @brief When true, folders with no visible content are dropped. Relies
     ///        on FileInfo::IsEmptyFolder() already being populated (see
     ///        SdFolderFactory::HasVisibleContent) - this flag itself does no SD
@@ -25,6 +26,9 @@ public:
     /// @brief When true, folders named "saves" are dropped: with the saves folder setting
     ///        on they hold save files the browser has nothing to show for.
     bool hideSavesFolders = false;
+    /// @brief When true (at the drive root), the launcher's own folder and boot
+    ///        file are dropped from the listing.
+    bool hideSystemEntries = false;
     const IGameDataService* gameDataService = nullptr;
 
     SdFolderFilterSortParams() { }

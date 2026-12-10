@@ -16,7 +16,7 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `src/arm9/fonts` — bitmap fonts compiled into the launcher.
 - `_pico/` — the stock SD-card folder for themes, settings and loader files;
   kefoPico does not bundle it.
-- `_pico/custom/` — kefoPico-only data: `tags.json` and `screenshots/`.
+- `_pico/custom/` — kefoPico-only data: `stats.json` and `screenshots/`.
 - `_pico/custom/saves/` — the authoritative save manager; next-to-ROM files are backups.
 - `tools/` — desktop helper scripts.
 - `builder/` — the Makefiles and newlib license, invoked by `build.sh`.
@@ -67,7 +67,7 @@ not part of the launcher.
 
 ## Game data
 
-kefoPico stores per-game data in `/_pico/custom/tags.json`. Regular users never need
+kefoPico stores per-game data in `/_pico/custom/stats.json`. Regular users never need
 to edit it; deleting it resets all favorites and library counts.
 
 ### Example
@@ -149,7 +149,7 @@ skipped. Years in `lastPlayed` are written as `20YY`.
 - The file is pretty-printed and replaced in full on every save; entry order is
   not meaningful.
 - **Saves are atomic.** The launcher writes `/_pico/custom/tags.tmp` and renames it over
-  `tags.json` once complete. On the next boot a leftover `.tmp` is
+  `stats.json` once complete. On the next boot a leftover `.tmp` is
   deleted when the live file exists, and promoted to the live file when it does
   not. Do not delete it blindly.
 - **If the file cannot be parsed, the launcher refuses to save for that session**

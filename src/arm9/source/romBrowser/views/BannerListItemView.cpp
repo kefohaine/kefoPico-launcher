@@ -2,6 +2,8 @@
 #include "gui/IVramManager.h"
 #include "gui/GraphicsContext.h"
 #include "gui/input/InputProvider.h"
+#include "gui/VramContext.h"
+#include "BadgeUtils.h"
 #include "BannerListItemView.h"
 
 BannerListItemView::BannerListItemView(std::unique_ptr<IRomBrowserItemViewModel> viewModel,
@@ -15,6 +17,20 @@ BannerListItemView::BannerListItemView(std::unique_ptr<IRomBrowserItemViewModel>
     AddChildTail(_firstLine.GetPointer());
     AddChildTail(_secondLine.GetPointer());
     AddChildTail(_thirdLine.GetPointer());
+}
+
+void BannerListItemView::InitVram(const VramContext& vramContext)
+{
+    BannerView::InitVram(vramContext);
+    const auto objVramManager = vramContext.GetObjVramManager();
+    if (objVramManager)
+        badges::Upload(*objVramManager, _badgeVram);
+}
+
+void BannerListItemView::DrawBadges(GraphicsContext& graphicsContext, int rightX, int y) const
+{
+    badges::Draw(graphicsContext, _badgeVram,
+        _viewModel->IsFavorite(), _viewModel->IsCompleted(), _viewModel->IsMostPlayed(), rightX, y);
 }
 
 void BannerListItemView::Update()

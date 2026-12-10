@@ -28,11 +28,11 @@ are listed.
 
 - App bar is Back, Filter and About; Settings and Cheats open from About as
   sheets, with Keybinds inside Settings. Recently played is a sort mode. Filter
-  has On/Off toggles for Favorites, Completed and Unplayed, showing the union
-  when several are on.
+  has On/Off toggles for Favorites, Completed, Played and New, showing the
+  union when several are on.
 - Games start from one next-to-ROM save; `/_pico/custom/saves` mirrors it and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.
-- `gamedata.json` is now `tags.json`.
-- `tags.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the
+- `gamedata.json` is now `stats.json`.
+- `stats.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the
   `session*` keys; `exitCombo` is no longer read from settings.
 - The About sheet names kefoPico and kefohaine.

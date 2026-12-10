@@ -13,6 +13,9 @@ public:
     void Activate() override;
     void ShowGameInfo() override;
     void ShowGameActions() override;
+    bool IsFavorite() const override;
+    bool IsCompleted() const override;
+    bool IsMostPlayed() const override;
     void ToggleFavorite() override;
     void ToggleCompleted() override;
 
@@ -47,8 +50,16 @@ public:
 private:
     int _index = -1;
     QueueTask<void> _queueTask;
+    /// @brief Cached badge flags, refreshed when the binding or the game data
+    ///        version changes.
+    mutable u32 _badgeVersion = 0xFFFFFFFF;
+    mutable int _badgeIndex = -1;
+    mutable bool _favorite = false;
+    mutable bool _completed = false;
+    mutable bool _mostPlayed = false;
 
     IRomBrowserController* _romBrowserController;
 
     const char* GetGameCode(FileInfoManager& fileInfoManager) const;
+    void RefreshBadges() const;
 };

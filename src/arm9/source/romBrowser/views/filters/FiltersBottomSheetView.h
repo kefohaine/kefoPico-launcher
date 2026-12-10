@@ -23,7 +23,8 @@ private:
     {
         ITEM_FAVORITES = 0,
         ITEM_COMPLETED,
-        ITEM_UNPLAYED,
+        ITEM_PLAYED,
+        ITEM_NEW,
         ITEM_COUNT
     };
 

@@ -42,10 +42,13 @@ public:
     /// @brief Sets the On filters and rebuilds the browser's list, which from the
     ///        filters sheet closes it too. A game is kept when it matches at
     ///        least one On filter.
-    virtual void SetFilters(bool favoritesFilter, bool completedFilter, bool unplayedFilter) = 0;
+    virtual void SetFilters(bool favoritesFilter, bool completedFilter, bool playedFilter, bool newFilter) = 0;
     virtual bool IsFavoritesFilterEnabled() const = 0;
     virtual bool IsCompletedFilterEnabled() const = 0;
-    virtual bool IsUnplayedFilterEnabled() const = 0;
+    virtual bool IsPlayedFilterEnabled() const = 0;
+    virtual bool IsNewFilterEnabled() const = 0;
+    /// @brief Whether \p fileName is the game launched most (ties by name).
+    virtual bool IsMostPlayedGame(const char* fileName) const = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void ShowGameActions(const FileInfo& fileInfo) = 0;
     virtual void HideGameActions() = 0;

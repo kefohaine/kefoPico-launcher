@@ -2,6 +2,7 @@
 #include "romBrowser/IRomBrowserController.h"
 #include "RomBrowserViewModel.h"
 #include "romBrowser/FileType/Nds/NdsFileType.h"
+#include "services/gamedata/IGameDataService.h"
 #include "RomBrowserItemViewModel.h"
 
 void RomBrowserItemViewModel::Activate()
@@ -53,6 +54,47 @@ const char* RomBrowserItemViewModel::GetGameCode(FileInfoManager& fileInfoManage
         return nullptr;
     const auto* info = fileInfoManager.GetInternalFileInfo(_index);
     return info ? info->GetGameCode() : nullptr;
+}
+
+void RomBrowserItemViewModel::RefreshBadges() const
+{
+    u32 version = _romBrowserController->GetGameDataService()->GetVersion();
+    if (version == _badgeVersion && _index == _badgeIndex)
+        return;
+    _badgeVersion = version;
+    _badgeIndex = _index;
+    _favorite = _completed = _mostPlayed = false;
+    if (_index < 0 || !_romBrowserController->GetRomBrowserViewModel().IsValid())
+        return;
+    const auto& fileInfoManager = _romBrowserController->GetRomBrowserViewModel()->GetFileInfoManager();
+    const auto& item = fileInfoManager.GetItem(_index);
+    if (item.GetFileType()->GetClassification() != FileTypeClassification::Game)
+        return;
+    const auto* entry = _romBrowserController->GetGameDataService()->GetEntry(item.GetFileName());
+    if (entry)
+    {
+        _favorite = entry->favorite;
+        _completed = entry->completed;
+    }
+    _mostPlayed = _romBrowserController->IsMostPlayedGame(item.GetFileName());
+}
+
+bool RomBrowserItemViewModel::IsFavorite() const
+{
+    RefreshBadges();
+    return _favorite;
+}
+
+bool RomBrowserItemViewModel::IsCompleted() const
+{
+    RefreshBadges();
+    return _completed;
+}
+
+bool RomBrowserItemViewModel::IsMostPlayed() const
+{
+    RefreshBadges();
+    return _mostPlayed;
 }
 
 void RomBrowserItemViewModel::ShowGameActions()

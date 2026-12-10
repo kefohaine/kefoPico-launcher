@@ -10,6 +10,11 @@ public:
     virtual void ShowGameInfo() = 0;
     /// @brief Opens the game actions sheet; folders and non-game rows ignore it.
     virtual void ShowGameActions() { }
+    /// @brief Badge state for the item's cell; folders and untracked files
+    ///        report false.
+    virtual bool IsFavorite() const { return false; }
+    virtual bool IsCompleted() const { return false; }
+    virtual bool IsMostPlayed() const { return false; }
     virtual void ToggleFavorite() = 0;
     virtual void ToggleCompleted() = 0;
     virtual void SetIndex(int index) = 0;

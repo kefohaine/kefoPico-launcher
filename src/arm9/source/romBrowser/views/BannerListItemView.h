@@ -21,6 +21,7 @@ public:
         constexpr u32 GetVramOffset() const { return _vramOffset; }
     };
 
+    void InitVram(const VramContext& vramContext) override;
     void Update() override;
 
     bool HandleInput(const InputProvider& inputProvider, FocusManager& focusManager) override;
@@ -100,6 +101,9 @@ protected:
     SharedPtr<LabelView> _secondLine;
     SharedPtr<LabelView> _thirdLine;
     RomBrowserItemInputHandler _inputHandler;
+    u32 _badgeVram[3] = {};
+
+    void DrawBadges(GraphicsContext& graphicsContext, int rightX, int y) const;
 
     BannerListItemView(std::unique_ptr<IRomBrowserItemViewModel> viewModel, SharedPtr<LabelView> firstLine,
         SharedPtr<LabelView> secondLine, SharedPtr<LabelView> thirdLine);

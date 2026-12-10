@@ -50,6 +50,8 @@ void MaterialIconGridItemView::Draw(GraphicsContext& graphicsContext)
         _icon->SetPosition(6 + _position.x, 6 + _position.y);
         _icon->Draw(graphicsContext, frontColor);
     }
+
+    DrawBadges(graphicsContext, _position.x + 46, _position.y - 2);
 }
 
 MaterialIconGridItemView::VramToken MaterialIconGridItemView::UploadGraphics(const VramContext& vramContext)

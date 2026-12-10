@@ -34,18 +34,27 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
         {
             continue;
         }
+        if (filterSortParams.hideSystemEntries &&
+            ((classification == FileTypeClassification::Folder &&
+                !strcasecmp(file->GetFileName(), "_pico")) ||
+             !strcasecmp(file->GetFileName(), "_picoboot.nds")))
+        {
+            continue;
+        }
         bool anyFilter = filterSortParams.favoritesFilter || filterSortParams.completedFilter ||
-            filterSortParams.unplayedFilter;
+            filterSortParams.playedFilter || filterSortParams.newFilter;
         if (anyFilter && filterSortParams.gameDataService &&
             classification != FileTypeClassification::Folder)
         {
             const auto* entry = filterSortParams.gameDataService->GetEntry(file->GetFileName());
             bool favorite = entry && entry->favorite;
             bool completed = entry && entry->completed;
-            bool unplayed = !entry || entry->launchCount == 0;
+            bool played = entry && entry->launchCount != 0;
+            bool isNew = !played;
             bool matches = (filterSortParams.favoritesFilter && favorite) ||
                 (filterSortParams.completedFilter && completed) ||
-                (filterSortParams.unplayedFilter && unplayed);
+                (filterSortParams.playedFilter && played) ||
+                (filterSortParams.newFilter && isNew);
             if (!matches)
                 continue;
         }

@@ -35,10 +35,12 @@ public:
     bool IsRandomLaunchPending() const { return _randomLaunchFrames > 0; }
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
-    void SetFilters(bool favoritesFilter, bool completedFilter, bool unplayedFilter) override;
+    void SetFilters(bool favoritesFilter, bool completedFilter, bool playedFilter, bool newFilter) override;
     bool IsFavoritesFilterEnabled() const override { return _favoritesFilter; }
     bool IsCompletedFilterEnabled() const override { return _completedFilter; }
-    bool IsUnplayedFilterEnabled() const override { return _unplayedFilter; }
+    bool IsPlayedFilterEnabled() const override { return _playedFilter; }
+    bool IsNewFilterEnabled() const override { return _newFilter; }
+    bool IsMostPlayedGame(const char* fileName) const override;
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void ShowGameActions(const FileInfo& fileInfo) override;
     void HideGameActions() override;
@@ -61,6 +63,15 @@ public:
     void NotifyBigStepJump() override
     {
         _bigStepJumpPending = true;
+    }
+    bool ConsumeBigStepJump() override
+    {
+        if (!_bigStepJumpPending)
+            return false;
+        _bigStepJumpPending = false;
+        // The adapter reports the jump before it moves the selection, so the
+        // letter is read here instead, a frame later, from the item it landed
+        // on - which the browser view wrote back to the view model by now.
         _bigStepLetter[0] = 0;
         if (_romBrowserViewModel.IsValid())
         {
@@ -73,12 +84,7 @@ public:
                 _bigStepLetter[1] = 0;
             }
         }
-    }
-    bool ConsumeBigStepJump() override
-    {
-        bool pending = _bigStepJumpPending;
-        _bigStepJumpPending = false;
-        return pending;
+        return true;
     }
     const char* GetBigStepLetter() const override { return _bigStepLetter; }
 
@@ -142,7 +148,11 @@ private:
     TaskQueueBase* _bgTaskQueue;
     bool _favoritesFilter = false;
     bool _completedFilter = false;
-    bool _unplayedFilter = false;
+    bool _playedFilter = false;
+    bool _newFilter = false;
+    /// @brief Most played file name, cached by game data version.
+    mutable u32 _mostPlayedVersion = 0xFFFFFFFF;
+    mutable char _mostPlayedFileName[64] = {};
     bool _bigStepJumpPending = false;
     char _bigStepLetter[2] = {};
     volatile bool _isAtRoot = true;

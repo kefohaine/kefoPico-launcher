@@ -482,11 +482,13 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
     }
 }
 
-void RomBrowserController::SetFilters(bool favoritesFilter, bool completedFilter, bool unplayedFilter)
+void RomBrowserController::SetFilters(bool favoritesFilter, bool completedFilter,
+    bool playedFilter, bool newFilter)
 {
     _favoritesFilter = favoritesFilter;
     _completedFilter = completedFilter;
-    _unplayedFilter = unplayedFilter;
+    _playedFilter = playedFilter;
+    _newFilter = newFilter;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }
 
@@ -1036,6 +1038,30 @@ void RomBrowserController::HandleLaunchTrigger()
             _launchRefusal = ResolveSavePath();
         return TaskResult<void>::Completed();
     });
+}
+
+bool RomBrowserController::IsMostPlayedGame(const char* fileName) const
+{
+    if (!fileName || !fileName[0])
+        return false;
+    u32 version = _gameDataService->GetVersion();
+    if (version != _mostPlayedVersion)
+    {
+        _mostPlayedVersion = version;
+        _mostPlayedFileName[0] = 0;
+        const GameDataEntry* best = nullptr;
+        for (u32 i = 0; i < _gameDataService->GetEntryCount(); i++)
+        {
+            const auto& entry = _gameDataService->GetEntryByIndex(i);
+            if (entry.launchCount == 0)
+                continue;
+            if (!best || LaunchedMoreThan(entry, *best))
+                best = &entry;
+        }
+        if (best)
+            StringUtil::Copy(_mostPlayedFileName, best->fileName.GetString(), sizeof(_mostPlayedFileName));
+    }
+    return _mostPlayedFileName[0] != 0 && !strcmp(fileName, _mostPlayedFileName);
 }
 
 bool RomBrowserController::IsDsiOnlyCheckNeeded() const

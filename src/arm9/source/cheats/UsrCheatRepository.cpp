@@ -43,6 +43,11 @@ std::unique_ptr<GameCheats> UsrCheatRepository::GetCheatsForGame(const FastFileR
 
 void UsrCheatRepository::UpdateEnabledCheatsForGame(const std::unique_ptr<GameCheats>& cheats) const
 {
+    // Cheats still work from a read-only usrcheat.dat; only the toggles cannot
+    // be written back.
+    if (!_writable)
+        return;
+
     u32 cheatDataLength = 0;
     auto cheatData = cheats->GetCheatData(cheatDataLength);
     if (_usrCheatFile->Seek(cheats->GetFileOffset()) != FR_OK)

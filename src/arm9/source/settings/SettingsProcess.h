@@ -15,7 +15,6 @@
 #include "gui/input/PadInputSource.h"
 #include "gui/input/SampledInputProvider.h"
 #include "gui/input/TouchInputSource.h"
-#include "romBrowser/views/ChipView.h"
 #include "romBrowser/views/IconButton2DView.h"
 #include "settings/views/ThemeListTopView.h"
 #include "settings/views/ThemeListBottomView.h"
@@ -70,7 +69,6 @@ private:
     /// After _focusManager and _mainObjDialogVram: it reads both when built.
     DialogPresenter _dialogPresenter;
 
-    ChipView::VramToken _chipViewVram;
     IconButton2DView::VramToken _iconButtonViewVram;
 
     bool _vcountIrqStarted = false;

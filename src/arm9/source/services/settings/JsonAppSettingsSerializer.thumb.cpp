@@ -30,8 +30,6 @@ static const char* serializeRomBrowserLayout(RomBrowserLayout romBrowserLayout)
             return "VerticalIconGrid";
         case RomBrowserLayout::BannerList:
             return "BannerList";
-        case RomBrowserLayout::FileList:
-            return "FileList";
         case RomBrowserLayout::CoverFlow:
             return "CoverFlow";
         default:
@@ -51,8 +49,6 @@ static bool tryParseRomBrowserLayout(
         romBrowserLayout = RomBrowserLayout::VerticalIconGrid;
     else if (!strcasecmp(romBrowserLayoutString, "BannerList"))
         romBrowserLayout = RomBrowserLayout::BannerList;
-    else if (!strcasecmp(romBrowserLayoutString, "FileList"))
-        romBrowserLayout = RomBrowserLayout::FileList;
     else if (!strcasecmp(romBrowserLayoutString, "CoverFlow"))
         romBrowserLayout = RomBrowserLayout::CoverFlow;
     else

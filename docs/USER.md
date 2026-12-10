@@ -7,7 +7,8 @@ Only what it adds or changes is listed here; everything else works as in the
 ## App bar and controls
 
 The app bar is **Back · Filter · About**. About opens **Settings** and
-**Cheats**, each in its own sheet. The Back arrow is hidden at the drive root.
+**Cheats**, each in its own sheet. The Back arrow is hidden at the drive root,
+and the launcher's own `_pico/` folder and `_picoboot.nds` are not listed there.
 
 | Input | Action |
 |---|---|
@@ -22,11 +23,12 @@ The app bar is **Back · Filter · About**. About opens **Settings** and
 
 ## Filter
 
-The **Filter** sheet has **Favorites**, **Completed** and **Unplayed** toggles,
-each **On** or **Off**. On shows only games matching that filter (hides
+The **Filter** sheet has **Favorites**, **Completed**, **Played** and **New**
+toggles, each **On** or **Off**. On shows only games matching that filter (hides
 everything else); Off ignores it. With several On, a game is shown when it
-matches any one of them. Unplayed means the game has never been launched.
-Filters apply per folder and take effect immediately.
+matches any one of them. Played means the game has been launched at least
+once; New means it never has. Filters apply per folder and take effect
+immediately.
 
 ## About
 
@@ -54,11 +56,20 @@ In addition to the stock layout and sort choices:
   stored.
 - **Recently played** sorting, newest first, unplayed last.
 
-## Favorites, tracking and tags
+## Favorites, tracking and stats
 
-Marks belong to the ROM file name: moving keeps them, renaming starts over. A
-gold star marks the most-launched game. Launches record a count and date unless
-`launchTracking` is `false`; turning it off keeps existing records.
+Marks belong to the ROM file name: moving keeps them, renaming starts over. The
+browser draws the same markers as the top screen on each game's cell: a red
+heart for favorites, a green check for completed, a gold star for the
+most-launched game.
+
+**Y** on a game opens its actions sheet: the game title, its maker code from the
+.nds, and **Favorite** / **Complete** buttons, each shown On or Off. The .nds
+header carries no publisher name, so the maker code is the closest the card
+offers.
+
+Launches record a count and date unless `launchTracking` is `false`; turning it
+off keeps existing records.
 
 ## Saves
 
@@ -100,10 +111,10 @@ Pressing A on a DS game starts it on its `.sav`. There is no saves manager.
 
 Files opened through `fileAssociations` count as games for marks and the
 library. If stock Pico Launcher rewrites `settings.json`, these keys return to
-their defaults; `tags.json` is kept.
+their defaults; `stats.json` is kept.
 
 ## Data
 
 kefoPico-only files live under `/_pico/custom/`: favorites, completed marks,
-launch records in `tags.json`, plus `screenshots/`.
+launch records in `stats.json`, plus `screenshots/`.
 The save manager is `/_pico/custom/saves/`. See the [technical reference](TECH.md#game-data).

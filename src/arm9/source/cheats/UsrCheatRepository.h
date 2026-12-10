@@ -9,9 +9,11 @@ class UsrCheatRepository : public ICheatRepository
 {
 public:
     UsrCheatRepository(std::unique_ptr<File> usrCheatDatFile,
-        std::unique_ptr<usr_cheat_index_entry_t[]> sortedIndices, u32 numberOfIndices)
+        std::unique_ptr<usr_cheat_index_entry_t[]> sortedIndices, u32 numberOfIndices,
+        bool writable)
         : _usrCheatFile(std::move(usrCheatDatFile))
-        , _sortedIndices(std::move(sortedIndices)), _numberOfIndices(numberOfIndices) { }
+        , _sortedIndices(std::move(sortedIndices)), _numberOfIndices(numberOfIndices)
+        , _writable(writable) { }
 
     std::unique_ptr<GameCheats> GetCheatsForGame(const FastFileRef& romFile) const override;
     void UpdateEnabledCheatsForGame(const std::unique_ptr<GameCheats>& cheats) const override;
@@ -20,6 +22,7 @@ private:
     std::unique_ptr<File> _usrCheatFile;
     std::unique_ptr<usr_cheat_index_entry_t[]> _sortedIndices;
     u32 _numberOfIndices;
+    bool _writable;
 
     std::unique_ptr<GameCheats> GetCheatsForGame(u32 gameCode, u32 headerCrc32) const;
     const usr_cheat_index_entry_t* FindIndex(u32 gameCode, u32 headerCrc32) const;

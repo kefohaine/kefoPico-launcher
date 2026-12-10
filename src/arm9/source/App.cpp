@@ -22,11 +22,9 @@
 #include "core/math/RgbMixer.h"
 #include "i18n/I18n.h"
 #include "gui/GraphicsContext.h"
-#include "romBrowser/views/ChipView.h"
 #include "picoLoaderBootstrap.h"
 #include "romBrowser/DisplayMode/RomBrowserDisplayModeFactory.h"
 #include "romBrowser/Theme/Material/MaterialThemeFileIconFactory.h"
-#include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
@@ -214,7 +212,6 @@ void App::Run()
     ShowSplashVersion();
     gx_init();
 
-    _chipViewVram = ChipView::UploadGraphics(_mainObjVram);
     _iconButtonViewVram = IconButton2DView::UploadGraphics(_mainObjVram);
 
     mem_setVramEMapping(MEM_VRAM_E_LCDC);
@@ -487,11 +484,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
 
 void App::HandleShowGameInfoTrigger()
 {
-    // auto gameInfoDialog = std::make_unique<NdsGameDetailsBottomSheetView>(
-    //     &_romBrowserController, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    // gameInfoDialog->SetGraphics(_chipViewVram);
-    // _dialogPresenter.ShowDialog(std::move(gameInfoDialog));
-
     auto cheatsViewModel = SharedPtr<CheatsViewModel>::MakeShared(_romBrowserController.GetTriggerFileInfo(), &_romBrowserController);
     auto cheatsDialog = CheatsBottomSheetView::CreateShared(
         std::move(cheatsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
@@ -515,8 +507,24 @@ void App::HandleHideGameInfoTrigger()
 
 void App::HandleShowGameActionsTrigger()
 {
+    const auto& fileInfo = _romBrowserController.GetTriggerFileInfo();
+    const char16_t* gameTitle = nullptr;
+    const char* makerCode = nullptr;
+    auto romBrowserViewModel = _romBrowserController.GetRomBrowserViewModel();
+    if (romBrowserViewModel.IsValid())
+    {
+        int selectedItem = romBrowserViewModel->GetSelectedItem();
+        const auto* info = selectedItem >= 0
+            ? romBrowserViewModel->GetFileInfoManager().GetInternalFileInfo(selectedItem)
+            : nullptr;
+        if (info)
+        {
+            gameTitle = info->GetGameTitle();
+            makerCode = info->GetMakerCode();
+        }
+    }
     auto gameActionsDialog = GameActionsBottomSheetView::CreateShared(
-        &_romBrowserController, _romBrowserController.GetTriggerFileInfo().GetFileName(),
+        &_romBrowserController, gameTitle, fileInfo.GetFileName(), makerCode,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(gameActionsDialog));
 }

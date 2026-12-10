@@ -8,7 +8,8 @@
 std::unique_ptr<UsrCheatRepository> UsrCheatRepositoryFactory::FromUsrCheatDat(const TCHAR* usrCheatDatPath)
 {
     auto file = std::make_unique<File>();
-    if (file->Open(usrCheatDatPath, FA_READ | FA_WRITE) != FR_OK)
+    bool writable = file->Open(usrCheatDatPath, FA_READ | FA_WRITE) == FR_OK;
+    if (!writable && file->Open(usrCheatDatPath, FA_READ) != FR_OK)
     {
         LOG_ERROR("Failed to open %s\n", usrCheatDatPath);
         return nullptr;
@@ -83,5 +84,6 @@ std::unique_ptr<UsrCheatRepository> UsrCheatRepositoryFactory::FromUsrCheatDat(c
             return a.headerCrc32 < b.headerCrc32;
         });
 
-    return std::make_unique<UsrCheatRepository>(std::move(file), std::move(indices), numberOfIndices);
+    return std::make_unique<UsrCheatRepository>(std::move(file), std::move(indices),
+        numberOfIndices, writable);
 }

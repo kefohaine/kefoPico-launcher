@@ -10,10 +10,10 @@
 #pragma GCC optimize("Os")
 
 #define CUSTOM_DIR            "/_pico/custom"
-#define GAME_DATA_FILE_PATH   CUSTOM_DIR "/tags.json"
+#define GAME_DATA_FILE_PATH   CUSTOM_DIR "/stats.json"
 // written first, then renamed over the real file, so an interrupted save cannot
 // leave the live file truncated (see SaveAsync)
-#define GAME_DATA_TEMP_PATH   CUSTOM_DIR "/tags.tmp"
+#define GAME_DATA_TEMP_PATH   CUSTOM_DIR "/stats.tmp"
 #define KEY_GAMES             "games"
 #define KEY_GAME_CODE         "gameCode"
 #define KEY_FAVORITE          "favorite"

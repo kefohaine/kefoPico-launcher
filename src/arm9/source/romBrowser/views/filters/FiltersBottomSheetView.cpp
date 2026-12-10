@@ -4,6 +4,7 @@
 #include "heartIcon.h"
 #include "checkOutlineIcon.h"
 #include "gamesIcon.h"
+#include "leafIcon.h"
 #include "i18n/I18n.h"
 #include "FiltersBottomSheetView.h"
 
@@ -17,15 +18,18 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
     {
         { heartIconTiles, heartIconTilesLen },
         { checkOutlineIconTiles, checkOutlineIconTilesLen },
-        { gamesIconTiles, gamesIconTilesLen }
+        { gamesIconTiles, gamesIconTilesLen },
+        { leafIconTiles, leafIconTilesLen }
     };
 
     AddItem(I18n::Get(Str::Favorites), "", MenuItemView::Layout::MenuIconRight,
         &kIcons[ITEM_FAVORITES]);
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight,
         &kIcons[ITEM_COMPLETED]);
-    AddItem(I18n::Get(Str::Unplayed), "", MenuItemView::Layout::MenuIconRight,
-        &kIcons[ITEM_UNPLAYED]);
+    AddItem(I18n::Get(Str::Played), "", MenuItemView::Layout::MenuIconRight,
+        &kIcons[ITEM_PLAYED]);
+    AddItem(I18n::Get(Str::New), "", MenuItemView::Layout::MenuIconRight,
+        &kIcons[ITEM_NEW]);
 
     for (int i = 0; i < ITEM_COUNT; i++)
         GetItem(i)->SetIconVisible(false);
@@ -39,11 +43,14 @@ void FiltersBottomSheetView::Update()
         _viewModel->IsFavoritesFilterEnabled() ? Str::On : Str::Off));
     GetItem(ITEM_COMPLETED)->SetStateText(I18n::Get(
         _viewModel->IsCompletedFilterEnabled() ? Str::On : Str::Off));
-    GetItem(ITEM_UNPLAYED)->SetStateText(I18n::Get(
-        _viewModel->IsUnplayedFilterEnabled() ? Str::On : Str::Off));
+    GetItem(ITEM_PLAYED)->SetStateText(I18n::Get(
+        _viewModel->IsPlayedFilterEnabled() ? Str::On : Str::Off));
+    GetItem(ITEM_NEW)->SetStateText(I18n::Get(
+        _viewModel->IsNewFilterEnabled() ? Str::On : Str::Off));
     GetItem(ITEM_FAVORITES)->SetIconVisible(_viewModel->IsFavoritesFilterEnabled());
     GetItem(ITEM_COMPLETED)->SetIconVisible(_viewModel->IsCompletedFilterEnabled());
-    GetItem(ITEM_UNPLAYED)->SetIconVisible(_viewModel->IsUnplayedFilterEnabled());
+    GetItem(ITEM_PLAYED)->SetIconVisible(_viewModel->IsPlayedFilterEnabled());
+    GetItem(ITEM_NEW)->SetIconVisible(_viewModel->IsNewFilterEnabled());
 }
 
 void FiltersBottomSheetView::Activate(int index)
@@ -52,8 +59,10 @@ void FiltersBottomSheetView::Activate(int index)
         _viewModel->ToggleFavorites();
     else if (index == ITEM_COMPLETED)
         _viewModel->ToggleCompleted();
-    else if (index == ITEM_UNPLAYED)
-        _viewModel->ToggleUnplayed();
+    else if (index == ITEM_PLAYED)
+        _viewModel->TogglePlayed();
+    else if (index == ITEM_NEW)
+        _viewModel->ToggleNew();
 }
 
 void FiltersBottomSheetView::Close()
