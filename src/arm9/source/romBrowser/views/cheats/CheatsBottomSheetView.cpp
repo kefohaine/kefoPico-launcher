@@ -86,6 +86,13 @@ CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewMode
     {
         ((CheatsBottomSheetView*)arg)->_viewModel->NavigateUp();
     }, this);
+
+    _backButton = SheetBackButton::CreateShared(materialColorScheme);
+    _backButton->SetAction([] (void* arg)
+    {
+        static_cast<CheatsBottomSheetView*>(arg)->Close();
+    }, this);
+    AddChildTail(_backButton.GetPointer());
 }
 
 void CheatsBottomSheetView::InitVram(const VramContext& vramContext)
@@ -116,12 +123,6 @@ void CheatsBottomSheetView::Update()
     if (_upButton->GetParent() == nullptr && _viewModel->IsInSubCategory())
     {
         AddChildTail(_upButton.GetPointer());
-    _backButton = SheetBackButton::CreateShared(materialColorScheme);
-    _backButton->SetAction([] (void* arg)
-    {
-        static_cast<CheatsBottomSheetView*>(arg)->Close();
-    }, this);
-    AddChildTail(_backButton.GetPointer());
     }
     else if (_upButton->GetParent() != nullptr && !_viewModel->IsInSubCategory())
     {
