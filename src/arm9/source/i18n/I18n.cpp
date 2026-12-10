@@ -55,7 +55,6 @@ namespace
         { Str::NoSaveFound, { "No save found.", "Aucune sauvegarde.", "Kein Spielstand gefunden.", "Nessun salvataggio trovato.", "No se encontró ninguna partida." } },
         { Str::NoScreenshotFound, { "No screenshot found.", "Aucune capture.", "Kein Bildschirmfoto gefunden.", "Nessuna schermata trovata.", "No se encontró ninguna captura." } },
         { Str::NoCheatFound, { "No cheat found.", "Aucun code trouvé.", "Kein Cheat gefunden.", "Nessun trucco trovato.", "No se encontró ningún truco." } },
-        { Str::NoPreviewFound, { "No preview found.", "Aucun aperçu.", "Keine Vorschau.", "Nessuna anteprima.", "Sin vista previa." } },
         { Str::TurnOnOff, { "A: turn on/off", "A : activer/désactiver", "A: ein/aus", "A: attiva/disattiva", "A: activar/desactivar" } },
         { Str::AllOff, { "X: all off", "X : tout désactiver", "X: alle aus", "X: disattiva tutto", "X: desactivar todo" } },
         { Str::FavoriteChip, { "Favorite", "Favori", "Favorit", "Preferito", "Favorito" } },

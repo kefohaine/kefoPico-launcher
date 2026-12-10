@@ -68,7 +68,6 @@ public:
     virtual void ShowCheatsForSelectedGame() = 0;
     /// @brief The filters sheet behind the app bar's funnel button.
     virtual void ShowAppearance() = 0;
-    virtual void HideAppearance() = 0;
     /// @brief The language sheet behind Preferences' Language row.
     virtual void ShowLanguage() = 0;
     virtual void HideLanguage() = 0;

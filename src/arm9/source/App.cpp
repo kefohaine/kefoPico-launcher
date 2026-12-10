@@ -39,7 +39,7 @@
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
 #include "romBrowser/views/PreferencesBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
-#include "romBrowser/views/AppearanceBottomSheetView.h"
+#include "settings/SettingsProcess.h"
 #include "romBrowser/views/LanguageBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
@@ -435,11 +435,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleShowAppearanceTrigger();
             break;
         }
-        case RomBrowserStateTrigger::HideAppearance:
-        {
-            HandleHideAppearanceTrigger();
-            break;
-        }
         case RomBrowserStateTrigger::ShowLanguage:
         {
             HandleShowLanguageTrigger();
@@ -606,18 +601,8 @@ void App::HandleHideDisplayTrigger()
 
 void App::HandleShowAppearanceTrigger()
 {
-    auto dialog = AppearanceBottomSheetView::CreateShared(
-        &_appSettingsService, &_romBrowserController, &_vblankTextureLoader, this,
-        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(dialog));
-}
-
-void App::HandleHideAppearanceTrigger()
-{
-    HideTopPreview();
-    _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    // The theme selector is its own process, as it was before the sheet.
+    gProcessManager.Goto<SettingsProcess>();
 }
 
 void App::HandleShowLanguageTrigger()
@@ -722,7 +707,6 @@ void App::EnterTopPreviewMode()
 
 void App::ShowTopPreview(const u16* buffer)
 {
-    _topMessageActive = false;
     if (!buffer)
     {
         HideTopPreview();
@@ -742,52 +726,12 @@ void App::ShowTopPreview(const u16* buffer)
     }
 }
 
-void App::ShowTopMessage(const char* message)
-{
-    // Stay in preview mode while the sheet is open: toggling the sub display
-    // mode between themes could leave the top screen on a stale bitmap.
-    bool wasActive = _topPreviewActive;
-    if (!wasActive)
-        EnterTopPreviewMode();
-
-    static u16 sMessageImage[256 * 192] alignas(32);
-    static bool sMessageImageFilled = false;
-    if (!sMessageImageFilled)
-    {
-        for (u32 i = 0; i < 256 * 192; i++)
-            sMessageImage[i] = 0;
-        DC_FlushRange(sMessageImage, sizeof(sMessageImage));
-        sMessageImageFilled = true;
-    }
-
-    _topPreviewBuffer = sMessageImage;
-    _topPreviewDirty = true;
-    if (!wasActive)
-    {
-        dma_ntrCopy32(3, sMessageImage, GFX_BG_SUB, sizeof(sMessageImage));
-        _topPreviewDirty = false;
-    }
-
-    if (!_topMessageLabel)
-    {
-        _topMessageLabel = Label2DView::CreateShared(160, 16, 24,
-            _theme->GetFontRepository()->GetFont(FontType::Medium11));
-        _topMessageLabel->SetHorizontalAlignment(Alignment::Center);
-        _topMessageLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
-        _topMessageLabel->InitVram(VramContext(nullptr, &_subObjVram, nullptr, nullptr));
-    }
-    _topMessageLabel->SetText(message);
-    _topMessageLabel->VBlank();
-    _topMessageActive = true;
-}
-
 void App::HideTopPreview()
 {
     if (_topPreviewActive)
         LeaveTopPreviewMode();
     _topPreviewBuffer = nullptr;
     _topPreviewDirty = false;
-    _topMessageActive = false;
 }
 
 void App::LeaveTopPreviewMode()
@@ -1079,14 +1023,6 @@ void App::Draw()
         !_topPreviewActive)
     {
         _romBrowserTopScreenView->Draw(subGraphicsContext);
-    }
-    if (_topMessageActive && _topMessageLabel)
-    {
-        const auto& scheme = _theme->GetMaterialColorScheme();
-        _topMessageLabel->SetPosition(48, 88);
-        _topMessageLabel->SetBackgroundColor(scheme.GetColor(md::sys::color::surfaceContainerLow));
-        _topMessageLabel->SetForegroundColor(scheme.onSurface);
-        _topMessageLabel->Draw(subGraphicsContext);
     }
 
     if (_splashBottom)

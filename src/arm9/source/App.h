@@ -45,7 +45,6 @@ class alignas(32) App : public IProcess, public ITopPreviewPresenter
     void Exit() override;
 
     void ShowTopPreview(const u16* buffer) override;
-    void ShowTopMessage(const char* message) override;
     void HideTopPreview() override;
 
 private:
@@ -101,8 +100,6 @@ private:
     bool _topPreviewActive = false;
     const u16* _topPreviewBuffer = nullptr;
     bool _topPreviewDirty = false;
-    SharedPtr<Label2DView> _topMessageLabel;
-    bool _topMessageActive = false;
     u16 _savedSubDispCnt = 0;
     u16 _savedSubBg2Cnt = 0;
     u16 _savedSubBg2Hofs = 0;
@@ -184,7 +181,6 @@ private:
     void HandleShowDisplayTrigger();
     void HandleHideDisplayTrigger();
     void HandleShowAppearanceTrigger();
-    void HandleHideAppearanceTrigger();
     void HandleShowLanguageTrigger();
     void HandleHideLanguageTrigger();
     void HandleShowLibraryTrigger();

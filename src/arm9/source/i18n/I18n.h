@@ -48,7 +48,6 @@ enum class Str : u16
     NoSaveFound,
     NoScreenshotFound,
     NoCheatFound,
-    NoPreviewFound,
     TurnOnOff,
     AllOff,
     FavoriteChip,

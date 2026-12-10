@@ -236,10 +236,11 @@ boot.
   is missing, a preview is generated from the theme's primary color directly in
   memory; no file is written.
 
-The Appearance sheet lists the themes and previews the selected one on the top
-screen. Choosing a theme saves it and restarts the launcher, so the normal boot
-path reloads it. The sheet itself is always drawn as a Material theme using your
-theme's primary color and dark setting, so the list stays readable.
+The Appearance selector is its own process. It lists the themes on the bottom
+screen and previews the selected one on the top screen. Choosing a theme saves
+it and restarts the launcher, so the normal boot path reloads it. The selector
+itself is always drawn as a Material theme using your theme's primary color and
+dark setting, so the list stays readable.
 
 ### Night backgrounds
 
