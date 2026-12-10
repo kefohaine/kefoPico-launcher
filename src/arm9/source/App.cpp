@@ -203,6 +203,7 @@ void App::VBlankIrq()
 void App::Run()
 {
     _uiSounds.SetProfile(ParseSoundProfile(_appSettingsService.GetAppSettings().uiSounds.GetString()));
+    gUiSoundService = &_uiSounds;
 
     // The hardware OAM still holds whatever the firmware or the previous
     // process left in it, and the splash turns the screens on before the
@@ -295,6 +296,7 @@ void App::Run()
     // ~App frees the controller before the views, so nothing may still run on io
     _ioTaskQueue.WaitForQueued();
 
+    gUiSoundService = nullptr;
     _bgmService.StopBgm();
     rtos_disableIrqMask(RTOS_IRQ_VCOUNT);
     rtos_setIrqFunc(RTOS_IRQ_VCOUNT, nullptr);
@@ -1109,23 +1111,4 @@ void App::HandleInput()
         _lastTouchPoint = touchPoint;
     }
 
-    // Short menu cues. A confirms, B backs out, and anything that moves the
-    // selection or opens something gets the lighter move sound.
-    if (_inputRepeater.Triggered(InputKey::A) || _inputRepeater.Triggered(InputKey::Start))
-        _uiSounds.Play(UiSound::Confirm);
-    else if (_inputRepeater.Triggered(InputKey::B))
-        _uiSounds.Play(UiSound::Cancel);
-    else if (_inputRepeater.Triggered(InputKey::DpadUp) ||
-        _inputRepeater.Triggered(InputKey::DpadDown) ||
-        _inputRepeater.Triggered(InputKey::DpadLeft) ||
-        _inputRepeater.Triggered(InputKey::DpadRight) ||
-        _inputRepeater.Triggered(InputKey::L) ||
-        _inputRepeater.Triggered(InputKey::R) ||
-        _inputRepeater.Triggered(InputKey::X) ||
-        _inputRepeater.Triggered(InputKey::Y) ||
-        _inputRepeater.Triggered(InputKey::Select) ||
-        _inputRepeater.Triggered(InputKey::Touch))
-    {
-        _uiSounds.Play(UiSound::Move);
-    }
 }

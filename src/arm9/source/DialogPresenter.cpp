@@ -7,6 +7,7 @@
 #include "scrim.h"
 #include "gui/materialDesign.h"
 #include "gui/GraphicsContext.h"
+#include "audio/UiSoundService.h"
 #include "DialogPresenter.h"
 
 DialogPresenter::DialogPresenter(FocusManager* focusManager, StackVramManager* vramManager)
@@ -35,6 +36,7 @@ void DialogPresenter::CloseDialog()
     if (!_currentDialog || _curState != State::BottomSheetVisible)
         return;
 
+    PlayUiSound(UiSound::Cancel);
     _newState = State::BottomSheetClosing;
 }
 

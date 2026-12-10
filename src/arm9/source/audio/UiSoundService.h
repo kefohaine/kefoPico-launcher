@@ -5,9 +5,10 @@
 
 enum class UiSound : u8
 {
-    Move = 0,
-    Confirm,
-    Cancel,
+    Confirm = 0,    ///< An option was taken, a value cycled, or a toggle turned on.
+    Off,            ///< A toggle was turned off.
+    Cancel,         ///< A sheet closed or the browser went up a folder.
+    Launch,         ///< A game is actually starting.
     Count
 };
 
@@ -22,7 +23,7 @@ public:
 
 private:
     static constexpr u32 SAMPLE_RATE = 16384;
-    static constexpr u32 MAX_SAMPLES = 2048;
+    static constexpr u32 MAX_SAMPLES = 4096;
     static constexpr u32 SOUND_COUNT = (u32)UiSound::Count;
 
     struct ChannelCommand
@@ -45,3 +46,9 @@ private:
     void Build();
     u32 Generate(UiSound sound, u32 baseFrequency, bool square, u32 dutyPercent);
 };
+
+/// @brief The active service, or null while no App is running.
+extern UiSoundService* gUiSoundService;
+
+/// @brief Plays \p sound when the active service has a style selected.
+void PlayUiSound(UiSound sound);

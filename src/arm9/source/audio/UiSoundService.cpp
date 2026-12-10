@@ -6,6 +6,14 @@
 #include "ipcChannels.h"
 #include "UiSoundService.h"
 
+UiSoundService* gUiSoundService = nullptr;
+
+void PlayUiSound(UiSound sound)
+{
+    if (gUiSoundService)
+        gUiSoundService->Play(sound);
+}
+
 // 64-step signed sine, scaled to +-32767.
 static const s16 sSine[64] =
 {
@@ -52,16 +60,21 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
             frequency2 = baseFrequency + baseFrequency / 4;
             secondHalf = duration * 11 / 20;
             break;
+        case UiSound::Off:
+            duration = 983; // ~60 ms
+            amplitude = 6500;
+            frequency = baseFrequency * 3 / 5;
+            frequency2 = frequency;
+            break;
         case UiSound::Cancel:
             duration = 1310; // ~80 ms
             amplitude = 7500;
             frequency = baseFrequency * 3 / 4;
             frequency2 = frequency;
             break;
-        case UiSound::Move:
-        default:
-            duration = 819; // ~50 ms
-            amplitude = 6000;
+        case UiSound::Launch:
+            duration = 3604; // ~220 ms, three rising notes
+            amplitude = 10000;
             break;
     }
 
@@ -74,6 +87,14 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
         u32 freq = (secondHalf && i >= secondHalf) ? frequency2 : frequency;
         if (sound == UiSound::Cancel)
             freq = freq - freq * i / (duration * 3);
+        else if (sound == UiSound::Launch)
+        {
+            // Three equal steps: below, at, above the base.
+            u32 step = i * 3 / duration;
+            freq = step == 0 ? baseFrequency * 3 / 4
+                : step == 1 ? baseFrequency
+                : baseFrequency * 3 / 2;
+        }
 
         s32 wave;
         u32 phase = (i * freq) % SAMPLE_RATE;

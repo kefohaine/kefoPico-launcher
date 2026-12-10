@@ -1,6 +1,7 @@
 #pragma once
 #include "../IRomBrowserController.h"
 #include "services/settings/RomBrowserDisplaySettings.h"
+#include "audio/UiSoundService.h"
 
 /// @brief View model for the preferences sheet.
 class DisplaySettingsViewModel
@@ -20,6 +21,7 @@ public:
         if (_romBrowserDisplaySettings.layout != romBrowserDisplayMode)
         {
             _romBrowserDisplaySettings.layout = romBrowserDisplayMode;
+            PlayUiSound(UiSound::Confirm);
             _romBrowserController->SetRomBrowserDisplaySettings(_romBrowserDisplaySettings);
         }
     }
@@ -34,6 +36,7 @@ public:
         if (_romBrowserDisplaySettings.sortMode != romBrowserSortMode)
         {
             _romBrowserDisplaySettings.sortMode = romBrowserSortMode;
+            PlayUiSound(UiSound::Confirm);
             _romBrowserController->SetRomBrowserDisplaySettings(_romBrowserDisplaySettings);
         }
     }
@@ -48,6 +51,7 @@ public:
         if (_romBrowserDisplaySettings.hideEmptyFolders != hideEmptyFolders)
         {
             _romBrowserDisplaySettings.hideEmptyFolders = hideEmptyFolders;
+            PlayUiSound(UiSound::Confirm);
             _romBrowserController->SetRomBrowserDisplaySettings(_romBrowserDisplaySettings);
         }
     }
@@ -59,6 +63,9 @@ public:
 
     void SetBacklightLevel(int level)
     {
+        if (level == _romBrowserController->GetBacklightLevel())
+            return;
+        PlayUiSound(UiSound::Confirm);
         _romBrowserController->SetBacklightLevel(level);
     }
 

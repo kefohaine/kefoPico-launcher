@@ -10,6 +10,7 @@
 #include "SdFolderFactory.h"
 #include "services/settings/IAppSettingsService.h"
 #include "cheats/UsrCheatRepositoryFactory.h"
+#include "audio/UiSoundService.h"
 #include "cheats/EmptyCheatRepository.h"
 #include "cheats/PicoLoaderCheatDataFactory.h"
 #include "i18n/I18n.h"
@@ -461,6 +462,8 @@ void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* 
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleFavorite(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
+    const auto* entry = _gameDataService->GetEntry(fileInfo.GetFileName());
+    PlayUiSound(entry && entry->favorite ? UiSound::Confirm : UiSound::Off);
     if (_favoritesFilter)
     {
         // showing only favorites: toggling the mark adds or removes the game
@@ -475,6 +478,8 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleCompleted(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
+    const auto* entry = _gameDataService->GetEntry(fileInfo.GetFileName());
+    PlayUiSound(entry && entry->completed ? UiSound::Confirm : UiSound::Off);
     if (_completedFilter)
     {
         // showing only completed: toggling the mark adds or removes the game
@@ -490,9 +495,18 @@ void RomBrowserController::SetFilters(bool favoritesFilter, bool completedFilter
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }
 
+void RomBrowserController::NavigateUp()
+{
+    if (_isAtRoot)
+        return;
+    PlayUiSound(UiSound::Cancel);
+    NavigateToPath("..");
+}
+
 void RomBrowserController::ShowGameInfo(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowGameInfo);
 }
 
@@ -504,6 +518,7 @@ void RomBrowserController::HideGameInfo()
 void RomBrowserController::ShowGameActions(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowGameActions);
 }
 
@@ -514,6 +529,7 @@ void RomBrowserController::HideGameActions()
 
 void RomBrowserController::ShowDisplaySettings()
 {
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowDisplaySettings);
 }
 
@@ -522,9 +538,14 @@ void RomBrowserController::ShowCheatsForSelectedGame()
 {
     const FileInfo* game = GetSelectedGame();
     if (game && game->GetFileType() == &NdsFileType::sInstance)
+    {
         ShowGameInfo(*game);
+    }
     else
+    {
+        PlayUiSound(UiSound::Confirm);
         _stateMachine.Fire(RomBrowserStateTrigger::ShowCheats);
+    }
 }
 
 void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) const
@@ -539,6 +560,7 @@ void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) co
 
 void RomBrowserController::ShowFilters()
 {
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowFilters);
 }
 
@@ -549,6 +571,7 @@ void RomBrowserController::HideFilters()
 
 void RomBrowserController::ShowAbout()
 {
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowAbout);
 }
 
@@ -559,6 +582,7 @@ void RomBrowserController::HideAbout()
 
 void RomBrowserController::ShowKeybinds()
 {
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowKeybinds);
 }
 
@@ -569,6 +593,7 @@ void RomBrowserController::HideKeybinds()
 
 void RomBrowserController::ShowSound()
 {
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowSound);
 }
 
@@ -593,6 +618,7 @@ void RomBrowserController::HideDisplaySettings()
 
 void RomBrowserController::ShowDisplay()
 {
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowDisplay);
 }
 
@@ -612,6 +638,7 @@ void RomBrowserController::HideDisplay()
 
 void RomBrowserController::ShowAppearance()
 {
+    PlayUiSound(UiSound::Confirm);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowAppearance);
 }
 
@@ -1079,6 +1106,7 @@ bool RomBrowserController::IsDsiOnlyCheckNeeded() const
 
 void RomBrowserController::BeginLaunch()
 {
+    PlayUiSound(UiSound::Launch);
     bool launchTracking = _appSettingsService->GetAppSettings().launchTracking;
     char lastPlayed[20];
     if (launchTracking)

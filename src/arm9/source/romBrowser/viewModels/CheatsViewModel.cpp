@@ -1,6 +1,7 @@
 #include "common.h"
 #include "cheats/ICheatRepository.h"
 #include "fat/File.h"
+#include "audio/UiSoundService.h"
 #include "CheatsViewModel.h"
 
 CheatsViewModel::CheatsViewModel(const FileInfo& romFileInfo, IRomBrowserController* romBrowserController)
@@ -55,6 +56,7 @@ void CheatsViewModel::ActivateItem(int index)
         // Category activated
         if (_categoryStackLevel + 1 != _categoryStack.size())
         {
+            PlayUiSound(UiSound::Confirm);
             _categoryStack[++_categoryStackLevel] = { &entry, (u32)index };
             _selectedItem = 0;
         }
@@ -74,6 +76,7 @@ void CheatsViewModel::ActivateItem(int index)
             }
         }
         entry.SetIsCheatActive(isEnabled);
+        PlayUiSound(isEnabled ? UiSound::Confirm : UiSound::Off);
         _changed = true;
     }
 }
@@ -87,6 +90,7 @@ bool CheatsViewModel::NavigateUp()
     }
     else
     {
+        PlayUiSound(UiSound::Confirm);
         _selectedItem = _categoryStack[_categoryStackLevel].index;
         _categoryStack[_categoryStackLevel--] = { nullptr, 0 };
         return true;
@@ -113,14 +117,16 @@ void CheatsViewModel::Close()
 
 void CheatsViewModel::DisableAllCheats()
 {
-    if (_state == State::DisplayCheats)
+    if (_state == State::DisplayCheats &&
+        DisableAllCheats(_cheats.get()))
     {
-        DisableAllCheats(_cheats.get());
+        PlayUiSound(UiSound::Off);
     }
 }
 
-void CheatsViewModel::DisableAllCheats(const CheatEntry* cheatCategory)
+bool CheatsViewModel::DisableAllCheats(const CheatEntry* cheatCategory)
 {
+    bool changed = false;
     u32 numberOfSubEntries = 0;
     auto subEntries = cheatCategory->GetSubEntries(numberOfSubEntries);
     for (u32 i = 0; i < numberOfSubEntries; i++)
@@ -128,15 +134,18 @@ void CheatsViewModel::DisableAllCheats(const CheatEntry* cheatCategory)
         auto& entry = subEntries[i];
         if (entry.IsCheatCategory())
         {
-            DisableAllCheats(&entry);
+            changed |= DisableAllCheats(&entry);
         }
         else
         {
             if (entry.GetIsCheatActive())
             {
                 entry.SetIsCheatActive(false);
-                _changed = true;
+                changed = true;
             }
         }
     }
+    if (changed)
+        _changed = true;
+    return changed;
 }

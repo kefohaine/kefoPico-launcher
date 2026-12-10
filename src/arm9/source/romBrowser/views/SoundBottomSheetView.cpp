@@ -31,8 +31,20 @@ void SoundBottomSheetView::Activate(int index)
 {
     if (index != ITEM_SOUND)
         return;
-    _profile = (SoundProfile)(((u32)_profile + 1) % (u32)SoundProfile::Count);
-    _uiSounds->SetProfile(_profile);
+    SoundProfile next = (SoundProfile)(((u32)_profile + 1) % (u32)SoundProfile::Count);
+    if (next == SoundProfile::Off)
+    {
+        // The off cue has to play while the old style is still selected.
+        PlayUiSound(UiSound::Off);
+        _profile = next;
+        _uiSounds->SetProfile(next);
+    }
+    else
+    {
+        _profile = next;
+        _uiSounds->SetProfile(next);
+        PlayUiSound(UiSound::Confirm);
+    }
     _changed = true;
 }
 

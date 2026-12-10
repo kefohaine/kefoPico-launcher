@@ -81,5 +81,5 @@ private:
     u32 _categoryStackLevel = 0;
     std::array<CategoryStackEntry, 8> _categoryStack;
 
-    void DisableAllCheats(const CheatEntry* cheatCategory);
+    bool DisableAllCheats(const CheatEntry* cheatCategory);
 };

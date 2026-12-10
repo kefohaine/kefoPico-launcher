@@ -3,6 +3,7 @@
 #include "RomBrowserViewModel.h"
 #include "romBrowser/FileType/Nds/NdsFileType.h"
 #include "services/gamedata/IGameDataService.h"
+#include "audio/UiSoundService.h"
 #include "RomBrowserItemViewModel.h"
 
 void RomBrowserItemViewModel::Activate()
@@ -13,6 +14,7 @@ void RomBrowserItemViewModel::Activate()
         const auto& item = fileInfoManager.GetItem(_index);
         if (item.GetFileType()->GetClassification() == FileTypeClassification::Folder)
         {
+            PlayUiSound(UiSound::Confirm);
             _romBrowserController->NavigateToPath(item.GetFileName());
         }
         else

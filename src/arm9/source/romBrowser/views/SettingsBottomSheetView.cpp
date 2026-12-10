@@ -11,6 +11,7 @@
 #include "musicIcon.h"
 #include "languageIcon.h"
 #include "i18n/I18n.h"
+#include "audio/UiSoundService.h"
 #include "SettingsBottomSheetView.h"
 
 SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewModel,
@@ -76,6 +77,7 @@ void SettingsBottomSheetView::Activate(int index)
     if (index == ITEM_LANGUAGE)
     {
         CycleLanguage();
+        PlayUiSound(UiSound::Confirm);
         return;
     }
 

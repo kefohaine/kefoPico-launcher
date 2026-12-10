@@ -22,11 +22,7 @@ public:
         IGameDataService* gameDataService, IBgmService* bgmService,
         TaskQueueBase* ioTaskQueue, TaskQueueBase* bgTaskQueue);
 
-    void NavigateUp() override
-    {
-        if (!_isAtRoot)
-            NavigateToPath("..");
-    }
+    void NavigateUp() override;
 
     void NavigateToPath(const TCHAR* name) override;
     void LaunchFile(const FileInfo& fileInfo, const char* gameCode) override;
