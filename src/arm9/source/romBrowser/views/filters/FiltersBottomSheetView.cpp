@@ -10,7 +10,6 @@
 #include "heartIcon.h"
 #include "checkIcon.h"
 #include "gamesIcon.h"
-#include "../MarkerColors.h"
 #include "FiltersBottomSheetView.h"
 
 #define TITLE_X             sheet::TitleX
@@ -39,10 +38,9 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
 
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        const Rgb<8, 8, 8>& color = i == ITEM_FAVORITES ? kFavoriteRed
-            : i == ITEM_COMPLETED ? kCompletedGreen : materialColorScheme->primary;
         _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kEntryNames[i],
-            "", color, materialColorScheme, fontRepository, MenuItemView::Layout::MenuShortState);
+            "", materialColorScheme->primary, materialColorScheme, fontRepository,
+            MenuItemView::Layout::MenuShortState);
         AddChildTail(_items[i].GetPointer());
     }
 }
@@ -83,14 +81,6 @@ void FiltersBottomSheetView::Update()
     _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesHidden() ? "Hide" : "Show");
     _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedHidden() ? "Hide" : "Show");
     _items[ITEM_PLAYED]->SetStateText(_viewModel->IsPlayedHidden() ? "Hide" : "Show");
-
-    // Colours mean Show; Hide has no accent colour. Every tag starts on Show.
-    _items[ITEM_FAVORITES]->SetActive(!_viewModel->IsFavoritesHidden());
-    _items[ITEM_FAVORITES]->SetActiveColor(kFavoriteRed);
-    _items[ITEM_COMPLETED]->SetActive(!_viewModel->IsCompletedHidden());
-    _items[ITEM_COMPLETED]->SetActiveColor(kCompletedGreen);
-    _items[ITEM_PLAYED]->SetActive(!_viewModel->IsPlayedHidden());
-    _items[ITEM_PLAYED]->SetActiveColor(_materialColorScheme->primary);
 
     BottomSheetView::Update();
 }

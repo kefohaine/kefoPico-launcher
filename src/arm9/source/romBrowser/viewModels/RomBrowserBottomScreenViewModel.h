@@ -20,6 +20,7 @@ public:
         return state == RomBrowserState::Browser
             || state == RomBrowserState::GameInfo
             || state == RomBrowserState::DisplaySettings
+            || state == RomBrowserState::Display
             || state == RomBrowserState::Library
             || state == RomBrowserState::ManageGames
             || state == RomBrowserState::Screenshots

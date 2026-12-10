@@ -34,6 +34,7 @@
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/about/KeybindsBottomSheetView.h"
 #include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
+#include "romBrowser/views/PreferencesBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
@@ -406,6 +407,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideDisplaySettingsTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowDisplay:
+        {
+            HandleShowDisplayTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideDisplay:
+        {
+            HandleHideDisplayTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowLibrary:
         {
             HandleShowLibraryTrigger();
@@ -519,13 +530,29 @@ void App::HandleHideGameInfoTrigger()
 
 void App::HandleShowDisplaySettingsTrigger()
 {
-    auto displaySettingsDialog = DisplaySettingsBottomSheetView::CreateShared(
-        &_displaySettingsBottomSheetViewModel, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    displaySettingsDialog->SetGraphics(_iconButtonViewVram);
-    _dialogPresenter.ShowDialog(std::move(displaySettingsDialog));
+    auto preferencesDialog = PreferencesBottomSheetView::CreateShared(
+        &_displaySettingsBottomSheetViewModel, &_theme->GetMaterialColorScheme(),
+        _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(preferencesDialog));
 }
 
 void App::HandleHideDisplaySettingsTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowDisplayTrigger()
+{
+    auto displayDialog = DisplaySettingsBottomSheetView::CreateShared(
+        &_displaySettingsBottomSheetViewModel, &_theme->GetMaterialColorScheme(),
+        _theme->GetFontRepository());
+    displayDialog->SetGraphics(_iconButtonViewVram);
+    _dialogPresenter.ShowDialog(std::move(displayDialog));
+}
+
+void App::HandleHideDisplayTrigger()
 {
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())

@@ -8,6 +8,7 @@ enum class RomBrowserState
     LoadingFolder,
     Launching,
     DisplaySettings,
+    Display,
     GoingToSettingsScreen,
     Library,
     ManageGames,

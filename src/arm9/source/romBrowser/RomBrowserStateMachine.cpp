@@ -59,7 +59,11 @@ bool RomBrowserStateMachine::FireDirect(RomBrowserStateTrigger trigger)
         .In(RomBrowserState::DisplaySettings)
             .Trigger(RomBrowserStateTrigger::ChangeDisplayMode).GoesTo(RomBrowserState::DisplaySettings)
             .Trigger(RomBrowserStateTrigger::HideDisplaySettings).GoesTo(RomBrowserState::Browser)
+            .Trigger(RomBrowserStateTrigger::ShowDisplay).GoesTo(RomBrowserState::Display)
             .Trigger(RomBrowserStateTrigger::GotoSettingsScreen).GoesTo(RomBrowserState::GoingToSettingsScreen)
+        .In(RomBrowserState::Display)
+            .Trigger(RomBrowserStateTrigger::ChangeDisplayMode).GoesTo(RomBrowserState::Display)
+            .Trigger(RomBrowserStateTrigger::HideDisplay).GoesTo(RomBrowserState::Browser)
         // A launch that can't go as asked (a DSi-only game on a DS, or a save the
         // loader can't be pointed at) comes straight back, before anything about it
         // was recorded.

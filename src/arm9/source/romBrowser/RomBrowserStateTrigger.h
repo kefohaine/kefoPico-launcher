@@ -12,6 +12,8 @@ enum class RomBrowserStateTrigger
     LaunchRefused,
     ShowDisplaySettings,
     HideDisplaySettings,
+    ShowDisplay,
+    HideDisplay,
     GotoSettingsScreen,
     ShowLibrary,
     HideLibrary,

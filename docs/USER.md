@@ -50,8 +50,10 @@ up/down; its title row says how many items are showing.
 
 ## Preferences
 
-**Theme** is the first row and opens the theme selector. In addition to the
-stock layout and sort choices:
+**Preferences** has **Appearance** and **Display** rows. Appearance opens the
+theme selector; Display holds Layout, Sorting and Light.
+
+In addition to the stock layout and sort choices:
 
 - **Light** (DS Lite/DSi): four or five levels, read live at startup, never
   stored.

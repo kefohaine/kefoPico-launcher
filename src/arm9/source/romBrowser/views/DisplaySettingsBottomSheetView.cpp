@@ -22,7 +22,6 @@
 #include "unknownIcon.h"
 #include "coverflowIcon.h"
 #include "themeIcon.h"
-#include "cheatSelector.h"
 #include "../IRomBrowserController.h"
 #include "gui/input/InputProvider.h"
 #include "gui/views/SheetLayout.h"
@@ -33,13 +32,10 @@
 #define TITLE_LABEL_X       sheet::TitleX
 #define TITLE_LABEL_Y       sheet::Padding
 
-// The theme selector is the first list row, directly above Layout.
-#define THEME_ROW_Y         sheet::Below(TITLE_LABEL_Y, sheet::TitleHeight)
-
 // Each section is one menu row: the label sits centred in the row and the
 // next section starts one row plus the standard spacing below.
 #define LABEL_DY            8
-#define LAYOUT_ROW_Y        sheet::Below(THEME_ROW_Y, sheet::MenuRowHeight)
+#define LAYOUT_ROW_Y        sheet::Below(TITLE_LABEL_Y, sheet::TitleHeight)
 #define SORTING_ROW_Y       sheet::Below(LAYOUT_ROW_Y, sheet::MenuRowHeight)
 #define BRIGHTNESS_ROW_Y    sheet::Below(SORTING_ROW_Y, sheet::MenuRowHeight)
 
@@ -82,12 +78,8 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     , _brightnessLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel->SetText(u"Preferences");
+    _titleLabel->SetText(u"Display");
     AddChildTail(_titleLabel.GetPointer());
-
-    _themeItem = MenuItemView::CreateShared(this, 0, sheet::ContentWidth, "Theme", nullptr,
-        materialColorScheme->primary, materialColorScheme, fontRepository);
-    AddChildTail(_themeItem.GetPointer());
 
     _layoutLabel->SetText(u"Layout");
     AddChildTail(_layoutLabel.GetPointer());
@@ -197,10 +189,6 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
     const auto objVramManager = vramContext.GetObjVramManager();
     if (objVramManager)
     {
-        _themeItem->SetIconVramOffset(LoadIcon(*objVramManager, themeIconTiles, themeIconTilesLen));
-        _themeItem->SetSelectorVramOffset(
-            LoadIcon(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen));
-
         // layout options
         _layoutOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, hGridIconTiles, hGridIconTilesLen));
         _layoutOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, vGridIconTiles, vGridIconTilesLen));
@@ -224,7 +212,6 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
 void DisplaySettingsBottomSheetView::UpdateLabels()
 {
     _titleLabel->SetPosition(TITLE_LABEL_X, _position.y + TITLE_LABEL_Y);
-    _themeItem->SetPosition(sheet::Border, _position.y + THEME_ROW_Y);
     _layoutLabel->SetPosition(LAYOUT_LABEL_X, _position.y + LAYOUT_LABEL_Y);
     _sortingLabel->SetPosition(SORTING_LABEL_X, _position.y + SORTING_LABEL_Y);
     _brightnessLabel->SetPosition(BRIGHTNESS_LABEL_X, _position.y + BRIGHTNESS_LABEL_Y);
@@ -305,18 +292,6 @@ bool DisplaySettingsBottomSheetView::HandleInput(
 SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
     FocusMoveDirection direction, View* source)
 {
-    if (currentFocus.GetPointer() == _themeItem.GetPointer())
-    {
-        if (direction == FocusMoveDirection::Down)
-        {
-            return _layoutOptions[0];
-        }
-        else
-        {
-            return nullptr;
-        }
-    }
-
     int idx = 0;
     for (auto& layoutOption : _layoutOptions)
     {
@@ -336,7 +311,7 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
             }
             else if (direction == FocusMoveDirection::Up)
             {
-                return _themeItem;
+                return nullptr;
             }
             else //if (direction == FocusMoveDirection::Down)
             {
@@ -434,14 +409,9 @@ void DisplaySettingsBottomSheetView::Focus(FocusManager& focusManager)
     focusManager.Focus(_layoutOptions[idx]);
 }
 
-void DisplaySettingsBottomSheetView::Activate(int index)
-{
-    _viewModel->GotoSettingsScreen();
-}
-
 void DisplaySettingsBottomSheetView::Close()
 {
-    _viewModel->Close();
+    _viewModel->CloseDisplay();
 }
 
 u32 DisplaySettingsBottomSheetView::LoadIcon(IVramManager& vramManager,

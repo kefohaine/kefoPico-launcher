@@ -44,6 +44,8 @@ public:
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;
+    void ShowDisplay() override;
+    void HideDisplay() override;
     void ShowLibrary() override;
     void HideLibrary() override;
     void ShowManageGames() override;

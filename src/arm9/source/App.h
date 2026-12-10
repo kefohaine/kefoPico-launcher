@@ -172,6 +172,8 @@ private:
     void HandleHideGameInfoTrigger();
     void HandleShowDisplaySettingsTrigger();
     void HandleHideDisplaySettingsTrigger();
+    void HandleShowDisplayTrigger();
+    void HandleHideDisplayTrigger();
     void HandleShowLibraryTrigger();
     void HandleHideLibraryTrigger();
     void HandleShowManageGamesTrigger();

@@ -51,6 +51,9 @@ public:
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void HideDisplaySettings() = 0;
+    /// @brief The Display sheet behind Preferences' Display row.
+    virtual void ShowDisplay() = 0;
+    virtual void HideDisplay() = 0;
     virtual void ShowLibrary() = 0;
     virtual void HideLibrary() = 0;
     virtual void ShowManageGames() = 0;
