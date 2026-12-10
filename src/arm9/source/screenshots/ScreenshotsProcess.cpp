@@ -205,8 +205,9 @@ void ScreenshotsProcess::InitVramMapping() const
     mem_setVramCMapping(MEM_VRAM_C_SUB_BG_00000);
     mem_setVramDMapping(MEM_VRAM_D_SUB_OBJ_00000);
     mem_setVramEMapping(MEM_VRAM_E_TEX_PLTT_SLOT_0123);
-    mem_setVramFMapping(MEM_VRAM_FG_MAIN_BG_00000);
-    mem_setVramGMapping(MEM_VRAM_FG_MAIN_BG_04000);
+    // F and G would overlap bank A inside the main BG window.
+    mem_setVramFMapping(MEM_VRAM_FG_NONE);
+    mem_setVramGMapping(MEM_VRAM_FG_NONE);
     mem_setVramHMapping(MEM_VRAM_H_SUB_BG_EXT_PLTT_SLOT_0123);
     mem_setVramIMapping(MEM_VRAM_I_SUB_OBJ_00000);
 }
