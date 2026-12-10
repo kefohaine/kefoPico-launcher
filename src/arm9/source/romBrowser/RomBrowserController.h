@@ -144,6 +144,8 @@ private:
     u16 _launchHoldFrames = 0;
     /// @brief The launch check passed and the hold is what is left before starting.
     bool _launchReady = false;
+    bool _hideFiltersAfterApply = false;
+    bool _hideDisplayAfterApply = false;
     FileInfo _triggerFileInfo;
     QueueTask<void> _navigateTask;
     /// @brief Finds out, on the io thread, whether the game about to launch can start, and

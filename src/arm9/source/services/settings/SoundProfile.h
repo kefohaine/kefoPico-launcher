@@ -10,11 +10,6 @@ enum class SoundProfile : u8
     Count
 };
 
-inline const char* SoundProfileName(SoundProfile profile)
-{
-    return profile == SoundProfile::On ? "On" : "Off";
-}
-
 inline const char* SoundProfileSetting(SoundProfile profile)
 {
     return profile == SoundProfile::On ? "on" : "off";

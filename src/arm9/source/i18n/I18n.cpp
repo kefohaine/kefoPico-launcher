@@ -42,6 +42,8 @@ namespace
         { Str::New, { "New", "Nouveaux", "Neu", "Nuovi", "Nuevos" } },
         { Str::On, { "On", "Oui", "Ein", "Sì", "Sí" } },
         { Str::Off, { "Off", "Non", "Aus", "No", "No" } },
+        { Str::Yes, { "Yes", "Oui", "Ja", "Sì", "Sí" } },
+        { Str::No, { "No", "Non", "Nein", "No", "No" } },
 
 
         { Str::Scanning, { "Scanning the SD card...", "Analyse de la carte SD...", "SD-Karte wird gelesen...", "Lettura della scheda SD...", "Leyendo la tarjeta SD..." } },

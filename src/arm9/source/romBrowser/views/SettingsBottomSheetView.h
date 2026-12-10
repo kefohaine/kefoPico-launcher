@@ -9,6 +9,7 @@ class IFontRepository;
 class IAppSettingsService;
 class TaskQueueBase;
 class UiSoundService;
+class VramContext;
 
 /// @brief The Settings sheet: Language, Keybinds, Display and Appearance as
 ///        standard menu rows. Language cycles in place.
@@ -17,6 +18,7 @@ class SettingsBottomSheetView : public MenuSheetView
     SHARED_ONLY(SettingsBottomSheetView)
 
 public:
+    void InitVram(const VramContext& vramContext) override;
     void Update() override;
     void Activate(int index) override;
 
@@ -37,7 +39,10 @@ private:
     DisplaySettingsViewModel* _viewModel;
     IAppSettingsService* _settings;
     UiSoundService* _uiSounds;
+    u32 _languageIconVram = 0;
+    u32 _flagVram[5] = {};
     int _selectedLanguageIndex = 0;
+    bool _audioFeedback = false;
     bool _pendingRestart = false;
 
     SettingsBottomSheetView(DisplaySettingsViewModel* viewModel,
@@ -45,7 +50,7 @@ private:
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
 
     int CurrentLanguageIndex() const;
-    const char* SelectedLanguageLabel() const;
     void CycleLanguage();
     bool ApplyLanguageIfChanged();
+    void ApplyAudioFeedbackIfChanged(bool playCue);
 };

@@ -21,37 +21,41 @@ public:
     void ToggleFavorites()
     {
         _favoritesFilter = !_favoritesFilter;
+        _changed = true;
         PlayUiSound(UiSound::On);
-        Apply();
     }
 
     void ToggleCompleted()
     {
         _completedFilter = !_completedFilter;
+        _changed = true;
         PlayUiSound(UiSound::On);
-        Apply();
     }
 
     void ToggleNew()
     {
         _newFilter = !_newFilter;
+        _changed = true;
         PlayUiSound(UiSound::On);
-        Apply();
     }
 
     void Close()
     {
-        _romBrowserController->HideFilters();
+        if (_changed)
+        {
+            _changed = false;
+            _romBrowserController->SetFilters(_favoritesFilter, _completedFilter, _newFilter);
+        }
+        else
+        {
+            _romBrowserController->HideFilters();
+        }
     }
 
 private:
-    void Apply()
-    {
-        _romBrowserController->SetFilters(_favoritesFilter, _completedFilter, _newFilter);
-    }
-
     IRomBrowserController* _romBrowserController;
     bool _favoritesFilter;
     bool _completedFilter;
     bool _newFilter;
+    bool _changed = false;
 };

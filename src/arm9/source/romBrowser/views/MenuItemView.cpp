@@ -3,6 +3,7 @@
 #include "gui/GraphicsContext.h"
 #include "gui/OamBuilder.h"
 #include "gui/palette/GradientPalette.h"
+#include "gui/palette/DirectPalette.h"
 #include "gui/input/InputProvider.h"
 #include "gui/FocusManager.h"
 #include "core/math/RgbMixer.h"
@@ -127,8 +128,11 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
         return;
     int iconY = _position.y + ICON_DY;
     int iconX = _iconOnRight ? _position.x + _width - 4 - ICON_SIZE : _position.x + ICON_DX;
-    u32 iconRow = graphicsContext.GetPaletteManager().AllocRow(
-        GradientPalette(back, tint), iconY, iconY + ICON_SIZE);
+    u32 iconRow = _iconPalette
+        ? graphicsContext.GetPaletteManager().AllocRow(
+            DirectPalette(_iconPalette), iconY, iconY + ICON_SIZE)
+        : graphicsContext.GetPaletteManager().AllocRow(
+            GradientPalette(back, tint), iconY, iconY + ICON_SIZE);
     auto oams = graphicsContext.GetOamManager().AllocOams(1);
     OamBuilder::OamWithSize<ICON_SIZE, ICON_SIZE>(iconX, iconY, _iconVramOffset >> 7)
         .WithPalette16(iconRow)

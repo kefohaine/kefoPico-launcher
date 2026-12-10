@@ -35,6 +35,8 @@ enum class Str : u16
     New,
     On,
     Off,
+    Yes,
+    No,
 
 
     Scanning,

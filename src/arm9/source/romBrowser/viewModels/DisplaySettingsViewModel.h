@@ -21,8 +21,8 @@ public:
         if (_romBrowserDisplaySettings.layout != romBrowserDisplayMode)
         {
             _romBrowserDisplaySettings.layout = romBrowserDisplayMode;
+            _displaySettingsChanged = true;
             PlayUiSound(UiSound::On);
-            _romBrowserController->SetRomBrowserDisplaySettings(_romBrowserDisplaySettings);
         }
     }
 
@@ -36,8 +36,8 @@ public:
         if (_romBrowserDisplaySettings.sortMode != romBrowserSortMode)
         {
             _romBrowserDisplaySettings.sortMode = romBrowserSortMode;
+            _displaySettingsChanged = true;
             PlayUiSound(UiSound::On);
-            _romBrowserController->SetRomBrowserDisplaySettings(_romBrowserDisplaySettings);
         }
     }
 
@@ -51,8 +51,8 @@ public:
         if (_romBrowserDisplaySettings.hideEmptyFolders != hideEmptyFolders)
         {
             _romBrowserDisplaySettings.hideEmptyFolders = hideEmptyFolders;
+            _displaySettingsChanged = true;
             PlayUiSound(UiSound::On);
-            _romBrowserController->SetRomBrowserDisplaySettings(_romBrowserDisplaySettings);
         }
     }
 
@@ -86,7 +86,15 @@ public:
 
     void CloseDisplay()
     {
-        _romBrowserController->HideDisplay();
+        if (_displaySettingsChanged)
+        {
+            _displaySettingsChanged = false;
+            _romBrowserController->SetRomBrowserDisplaySettings(_romBrowserDisplaySettings);
+        }
+        else
+        {
+            _romBrowserController->HideDisplay();
+        }
     }
 
     void ShowDisplay()
@@ -112,4 +120,5 @@ public:
 private:
     IRomBrowserController* _romBrowserController;
     RomBrowserDisplaySettings _romBrowserDisplaySettings;
+    bool _displaySettingsChanged = false;
 };

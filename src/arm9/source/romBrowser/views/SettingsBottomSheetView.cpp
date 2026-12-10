@@ -13,6 +13,14 @@
 #include "i18n/I18n.h"
 #include "audio/UiSoundService.h"
 #include "core/task/TaskQueue.h"
+#include "gui/VramContext.h"
+#include "gui/IVramManager.h"
+#include "romBrowser/views/SheetUtils.h"
+#include "flagUk.h"
+#include "flagFrance.h"
+#include "flagGermany.h"
+#include "flagItaly.h"
+#include "flagSpain.h"
 #include "SettingsBottomSheetView.h"
 
 SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewModel,
@@ -25,6 +33,7 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
     , _uiSounds(uiSounds)
 {
     _selectedLanguageIndex = CurrentLanguageIndex();
+    _audioFeedback = _uiSounds->GetProfile() == SoundProfile::On;
 
     static const Icon kIcons[ITEM_COUNT] =
     {
@@ -35,7 +44,7 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
         { controllerIconTiles, controllerIconTilesLen }
     };
 
-    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::Menu, &kIcons[ITEM_LANGUAGE]);
+    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::Menu, nullptr);
     AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::Menu, &kIcons[ITEM_AUDIO_FEEDBACK]);
     AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
     AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
@@ -55,18 +64,44 @@ int SettingsBottomSheetView::CurrentLanguageIndex() const
     return 0;
 }
 
-const char* SettingsBottomSheetView::SelectedLanguageLabel() const
+void SettingsBottomSheetView::InitVram(const VramContext& vramContext)
 {
-    if (_selectedLanguageIndex == 0)
-        return I18n::Get(Str::System);
-    return I18n::LanguageName((Language)(_selectedLanguageIndex - 1));
+    MenuSheetView::InitVram(vramContext);
+
+    const auto objVramManager = vramContext.GetObjVramManager();
+    if (!objVramManager)
+        return;
+    _languageIconVram = sheet::LoadSprite(*objVramManager,
+        languageIconTiles, languageIconTilesLen);
+    _flagVram[0] = sheet::LoadSprite(*objVramManager, flagUkTiles, flagUkTilesLen);
+    _flagVram[1] = sheet::LoadSprite(*objVramManager, flagFranceTiles, flagFranceTilesLen);
+    _flagVram[2] = sheet::LoadSprite(*objVramManager, flagGermanyTiles, flagGermanyTilesLen);
+    _flagVram[3] = sheet::LoadSprite(*objVramManager, flagItalyTiles, flagItalyTilesLen);
+    _flagVram[4] = sheet::LoadSprite(*objVramManager, flagSpainTiles, flagSpainTilesLen);
 }
 
 void SettingsBottomSheetView::Update()
 {
     MenuSheetView::Update();
-    GetItem(ITEM_LANGUAGE)->SetStateText(SelectedLanguageLabel());
-    GetItem(ITEM_AUDIO_FEEDBACK)->SetStateText(SoundProfileName(_uiSounds->GetProfile()));
+
+    static const u16* const kFlagPalettes[5] =
+    {
+        flagUkPal, flagFrancePal, flagGermanyPal, flagItalyPal, flagSpainPal
+    };
+    auto languageItem = GetItem(ITEM_LANGUAGE);
+    if (_selectedLanguageIndex == 0)
+    {
+        languageItem->SetIconVramOffset(_languageIconVram);
+        languageItem->ClearIconPalette();
+        languageItem->SetStateText(I18n::Get(Str::System));
+    }
+    else
+    {
+        languageItem->SetIconVramOffset(_flagVram[_selectedLanguageIndex - 1]);
+        languageItem->SetIconPalette(kFlagPalettes[_selectedLanguageIndex - 1]);
+        languageItem->SetStateText("");
+    }
+    GetItem(ITEM_AUDIO_FEEDBACK)->SetStateText(I18n::Get(_audioFeedback ? Str::Yes : Str::No));
 
     if (_pendingRestart)
     {
@@ -84,8 +119,17 @@ void SettingsBottomSheetView::Activate(int index)
         return;
     }
 
-    // Leaving for another sheet applies the pending language; if it changed,
-    // the restart wins and the other sheet is not opened.
+    if (index == ITEM_AUDIO_FEEDBACK)
+    {
+        _audioFeedback = !_audioFeedback;
+        if (!_audioFeedback)
+            PlayUiSound(UiSound::Off);
+        return;
+    }
+
+    // Leaving for another sheet applies the pending changes; a language change
+    // restarts and wins over the other sheet.
+    ApplyAudioFeedbackIfChanged(false);
     if (ApplyLanguageIfChanged())
         return;
 
@@ -95,29 +139,6 @@ void SettingsBottomSheetView::Activate(int index)
         _viewModel->ShowDisplay();
     else if (index == ITEM_APPEARANCE)
         _viewModel->ShowAppearance();
-    else if (index == ITEM_AUDIO_FEEDBACK)
-    {
-        SoundProfile next = _uiSounds->GetProfile() == SoundProfile::On
-            ? SoundProfile::Off : SoundProfile::On;
-        if (next == SoundProfile::Off)
-        {
-            // The off cue plays while interactions are still on.
-            PlayUiSound(UiSound::Off);
-            _uiSounds->SetProfile(SoundProfile::Off);
-        }
-        else
-        {
-            _uiSounds->SetProfile(SoundProfile::On);
-            PlayUiSound(UiSound::On);
-        }
-        _settings->GetAppSettings().uiSounds = SoundProfileSetting(next);
-        IAppSettingsService* settings = _settings;
-        _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
-        {
-            settings->Save();
-            return TaskResult<void>::Completed();
-        });
-    }
 }
 
 void SettingsBottomSheetView::CycleLanguage()
@@ -145,8 +166,26 @@ bool SettingsBottomSheetView::ApplyLanguageIfChanged()
     return true;
 }
 
+void SettingsBottomSheetView::ApplyAudioFeedbackIfChanged(bool playCue)
+{
+    SoundProfile wanted = _audioFeedback ? SoundProfile::On : SoundProfile::Off;
+    if (wanted == _uiSounds->GetProfile())
+        return;
+    _uiSounds->SetProfile(wanted);
+    if (playCue && wanted == SoundProfile::On)
+        PlayUiSound(UiSound::On);
+    _settings->GetAppSettings().uiSounds = SoundProfileSetting(wanted);
+    IAppSettingsService* settings = _settings;
+    _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
+    {
+        settings->Save();
+        return TaskResult<void>::Completed();
+    });
+}
+
 void SettingsBottomSheetView::Close()
 {
+    ApplyAudioFeedbackIfChanged(true);
     if (!ApplyLanguageIfChanged())
         _viewModel->Close();
 }

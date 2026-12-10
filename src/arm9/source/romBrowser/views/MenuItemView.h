@@ -62,6 +62,9 @@ public:
         _hasIcon = true;
     }
     void SetIconVisible(bool visible) { _showIcon = visible; }
+    /// @brief Uses the given 16 colours for the icon instead of the row tint.
+    void SetIconPalette(const u16* colors) { _iconPalette = colors; }
+    void ClearIconPalette() { _iconPalette = nullptr; }
     void SetSelectorVramOffset(u32 vramOffset) { _selectorVramOffset = vramOffset; }
 
     /// @brief A filter that is on draws its name and icon in its color.
@@ -87,6 +90,7 @@ private:
     /// Small gray text at the end of the item, when one was given.
     SharedPtr<Label2DView> _stateLabel;
     u32 _iconVramOffset = 0;
+    const u16* _iconPalette = nullptr;
     u32 _selectorVramOffset = 0;
     bool _hasIcon = false;
     bool _showIcon = true;

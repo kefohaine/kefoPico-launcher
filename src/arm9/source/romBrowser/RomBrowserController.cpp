@@ -491,6 +491,7 @@ void RomBrowserController::SetFilters(bool favoritesFilter, bool completedFilter
     _favoritesFilter = favoritesFilter;
     _completedFilter = completedFilter;
     _newFilter = newFilter;
+    _hideFiltersAfterApply = true;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }
 
@@ -635,6 +636,7 @@ void RomBrowserController::SetRomBrowserDisplaySettings(
 {
     _appSettingsService->GetAppSettings().romBrowserDisplaySettings = romBrowserDisplaySettings;
     _saveSettingsPending = true;
+    _hideDisplayAfterApply = true;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }
 
@@ -758,6 +760,20 @@ void RomBrowserController::Update()
         }
     }
 
+    // A sheet whose settings changed on close waits for the rebuild it asked
+    // for, then closes on the following frame.
+    if (_hideFiltersAfterApply)
+    {
+        _hideFiltersAfterApply = false;
+        if (_stateMachine.GetCurrentState() == RomBrowserState::Filters)
+            _stateMachine.Fire(RomBrowserStateTrigger::HideFilters);
+    }
+    if (_hideDisplayAfterApply)
+    {
+        _hideDisplayAfterApply = false;
+        if (_stateMachine.GetCurrentState() == RomBrowserState::Display)
+            _stateMachine.Fire(RomBrowserStateTrigger::HideDisplay);
+    }
 }
 
 void RomBrowserController::HandleTrigger()
