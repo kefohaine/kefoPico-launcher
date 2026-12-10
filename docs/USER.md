@@ -39,7 +39,7 @@ most played game and one action:
   browser.
 - **Screenshots** opens a raw viewer process: a plain list of the file names
   under `/_pico/custom/screenshots`, the selected image on the top screen, and
-  a back button. No sorting, pairing or favorites.
+  up/down to pick one. No sorting, pairing or favorites; B leaves the viewer.
 
 ## About
 

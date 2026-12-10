@@ -30,10 +30,9 @@
 
 namespace
 {
-    // 256x192, written at the same 0x8000 offset the custom top background
-    // uses (BG2 map base 2), so it anchors at the top of the screen.
-    u16 sPreview[256 * 192] alignas(32);
-    constexpr u32 kPreviewVramOffset = 0x8000;
+    // Mode 5's 256x256 bitmap. The 256x192 capture is anchored at the top and
+    // the spare 64 rows stay black instead of showing stale vram.
+    u16 sPreview[256 * 256] alignas(32);
 
     class ScreenshotListView : public ViewContainer
     {
@@ -58,7 +57,6 @@ ScreenshotsProcess::ScreenshotsProcess(IAppSettingsService& appSettingsService)
 void ScreenshotsProcess::Run()
 {
     InitVramMapping();
-    gx_init();
     sys_setMainEngineToBottomScreen();
 
     // The App may have left the Library/Preferences sheet's BG1/BG2 and its
@@ -84,10 +82,6 @@ void ScreenshotsProcess::Run()
     REG_MASTER_BRIGHT = 0;
     REG_MASTER_BRIGHT_SUB = 0;
     REG_DISPCNT_SUB = 0x40211015;
-
-    mem_setVramEMapping(MEM_VRAM_E_LCDC);
-    _rgb6Palette.UploadGraphics(_mainVramContext);
-    mem_setVramEMapping(MEM_VRAM_E_TEX_PLTT_SLOT_0123);
 
     LoadTheme();
 
@@ -116,29 +110,10 @@ void ScreenshotsProcess::Run()
     ScanFiles();
     Select(0);
 
-    auto scrimBlendColor = Rgb<8, 8, 8>(
-        scheme.inverseOnSurface.r + (scheme.scrim.r - scheme.inverseOnSurface.r) * 5 / 16,
-        scheme.inverseOnSurface.g + (scheme.scrim.g - scheme.inverseOnSurface.g) * 5 / 16,
-        scheme.inverseOnSurface.b + (scheme.scrim.b - scheme.inverseOnSurface.b) * 5 / 16);
-    RgbMixer::MakeGradientPalette((u16*)GFX_PLTT_BG_MAIN, scrimBlendColor,
-        scheme.GetColor(md::sys::color::surfaceContainerLow));
+    // A plain backdrop and OAM labels only: no 3D, no stale BG layers.
     GFX_PLTT_BG_MAIN[0] = ColorConverter::ToGBGR565(scheme.inverseOnSurface);
-    GFX_PLTT_BG_MAIN[31] = ColorConverter::ToGBGR565(scheme.scrim);
-    REG_DISPCNT = 0x211F1B;
-    REG_BG0HOFS = 0;
-    REG_BG0VOFS = 0;
-    REG_BG0CNT = 3;
+    REG_DISPCNT = (1 << 4) | (1 << 12); // OBJ only, 1D tile mapping
     REG_DISPCNT_SUB = 0x40211015;
-
-    Gx::MtxMode(GX_MTX_MODE_PROJECTION);
-    mtx43_t orthoMtx =
-    {
-        2048, 0, 0,
-        0, -21845, 0,
-        0, 0, 4096 >> 5,
-        -4096, 4096, 0
-    };
-    Gx::MtxLoad43(&orthoMtx);
 
     _fadeAnimator = Animator(16, 0, 16, &md::sys::motion::easing::linear);
 
@@ -218,8 +193,6 @@ void ScreenshotsProcess::LoadTheme()
     _theme = ThemeFactory().CreateFromThemeInfo(themeInfo.get());
     themeInfo.reset();
     _theme->LoadRomBrowserResources(_mainVramContext, _subVramContext);
-    _bottomBackground = _theme->CreateRomBrowserBottomBackground();
-    _bottomBackground->LoadResources(*_theme, _mainVramContext);
 }
 
 void ScreenshotsProcess::ScanFiles()
@@ -316,7 +289,9 @@ void ScreenshotsProcess::HandleInput()
 {
     if (_inputRepeater.Triggered(InputKey::B))
     {
-        Exit();
+        // Goto both asks this process to fade out and queues the App after it;
+        // without it the manager would rebuild the viewer over and over.
+        gProcessManager.Goto<App>();
         return;
     }
     if (_inputRepeater.Triggered(InputKey::DpadUp))
@@ -329,9 +304,6 @@ void ScreenshotsProcess::Update()
 {
     if (!_exit)
         HandleInput();
-
-    if (_bottomBackground)
-        _bottomBackground->Update();
 
     const auto& scheme = _theme->GetMaterialColorScheme();
     auto back = scheme.GetColor(md::sys::color::surfaceContainerLow);
@@ -356,23 +328,12 @@ void ScreenshotsProcess::Update()
 
 void ScreenshotsProcess::Draw()
 {
-    gx_reset();
-    Gx::Viewport(0, 0, 255, 191);
-    Gx::MtxMode(GX_MTX_MODE_POSITION_VECTOR);
-    Gx::MtxIdentity();
-
-    GraphicsContext mainGraphicsContext { &_mainOam, &_mainObjPltt, &_rgb6Palette };
+    GraphicsContext mainGraphicsContext { &_mainOam, &_mainObjPltt, nullptr };
 
     _mainOam.Clear();
     _mainObjPltt.Reset();
     mainGraphicsContext.SetPriority(3);
-
-    if (_bottomBackground)
-        _bottomBackground->Draw(mainGraphicsContext);
-
     _listView->Draw(mainGraphicsContext);
-
-    Gx::SwapBuffers(GX_XLU_SORT_MANUAL, GX_DEPTH_MODE_Z);
 }
 
 void ScreenshotsProcess::VBlank()
@@ -383,22 +344,18 @@ void ScreenshotsProcess::VBlank()
     _mainOam.Apply(GFX_OAM_MAIN);
     _mainObjPltt.Apply(GFX_PLTT_OBJ_MAIN);
 
-    if (_bottomBackground)
-        _bottomBackground->VBlank();
-
     _listView->VBlank();
 
     // The selected image fills the top screen in mode 5, like the theme
     // selector's preview.
     REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0xF) | 5 | (4 << 8);
-    REG_BG2CNT_SUB = 0x4284; // 256x256 16bpp bitmap at sub BG VRAM + 0x8000
+    REG_BG2CNT_SUB = 0x4084; // 256x256 16bpp bitmap at the sub BG VRAM base
     REG_BG2HOFS_SUB = 0;
     REG_BG2VOFS_SUB = 0;
     gfx_setSubBg2Affine(256, 0, 0, 256, 0, 0);
     if (_previewDirty)
     {
-        dma_ntrCopy32(3, sPreview, (u8*)GFX_BG_SUB + kPreviewVramOffset,
-            256 * 192 * 2);
+        dma_ntrCopy32(3, sPreview, GFX_BG_SUB, sizeof(sPreview));
         _previewDirty = false;
     }
 }
