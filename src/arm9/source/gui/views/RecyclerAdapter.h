@@ -44,5 +44,7 @@ public:
     /// @param direction 1 to move towards the end of the list, -1 towards the start.
     /// @return The item to select, or -1 to fall back to paging.
     virtual int GetBigStepTarget(int fromIdx, int direction) const { return -1; }
+    /// @brief Called when a GetBigStepTarget jump is actually taken.
+    virtual void OnBigStepJump(int itemIndex) const { }
 
 };

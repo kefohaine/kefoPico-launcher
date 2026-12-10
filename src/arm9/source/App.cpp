@@ -797,6 +797,10 @@ void App::Update()
     // message is true, and it also puts it safely outside the picture.
     if (_toast)
     {
+        const char* jumpLetter = _romBrowserController.ConsumeBigStepJump();
+        if (jumpLetter && jumpLetter[0] != 0)
+            _toast->Show(jumpLetter);
+
         switch (Screenshot::TakeResult())
         {
             case Screenshot::Result::Saved:

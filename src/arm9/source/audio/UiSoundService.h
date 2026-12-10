@@ -5,8 +5,7 @@
 
 enum class UiSound : u8
 {
-    Confirm = 0,    ///< An option was taken, a value cycled, or a toggle turned on.
-    Off,            ///< A toggle was turned off.
+    Action = 0,     ///< An option was taken, a value cycled, or a toggle changed.
     Cancel,         ///< A sheet closed or the browser went up a folder.
     Launch,         ///< A game is actually starting.
     Count

@@ -46,6 +46,10 @@ public:
     virtual bool IsFavoritesFilterEnabled() const = 0;
     virtual bool IsCompletedFilterEnabled() const = 0;
     virtual bool IsNewFilterEnabled() const = 0;
+    /// @brief Records the initial of the item an L/R jump landed on.
+    virtual void NotifyBigStepJump(int itemIndex) = 0;
+    /// @brief Returns the pending jump initial, or nullptr once consumed.
+    virtual const char* ConsumeBigStepJump() = 0;
     /// @brief Whether \p fileName is the game launched most (ties by name).
     virtual bool IsMostPlayedGame(const char* fileName) const = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;

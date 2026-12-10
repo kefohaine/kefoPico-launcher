@@ -35,7 +35,7 @@ namespace
         { Str::Keybinds, { "Keybinds", "Commandes", "Tasten", "Comandi", "Controles" } },
         { Str::Language, { "Language", "Langue", "Sprache", "Lingua", "Idioma" } },
         { Str::Sound, { "Sound", "Son", "Ton", "Audio", "Sonido" } },
-        { Str::SystemSounds, { "System sounds", "Sons du système", "Systemtöne", "Suoni di sistema", "Sonidos del sistema" } },
+        { Str::Interactions, { "Interactions", "Interactions", "Interaktionen", "Interazioni", "Interacciones" } },
 
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },
         { Str::Completed, { "Completed", "Terminés", "Abgeschlossen", "Completati", "Completados" } },

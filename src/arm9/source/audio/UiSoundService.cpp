@@ -54,17 +54,11 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
 
     switch (sound)
     {
-        case UiSound::Confirm:
+        case UiSound::Action:
             duration = 1638; // ~100 ms
             amplitude = 9000;
             frequency2 = baseFrequency + baseFrequency / 4;
             secondHalf = duration * 11 / 20;
-            break;
-        case UiSound::Off:
-            duration = 983; // ~60 ms
-            amplitude = 6500;
-            frequency = baseFrequency * 3 / 5;
-            frequency2 = frequency;
             break;
         case UiSound::Cancel:
             duration = 1310; // ~80 ms

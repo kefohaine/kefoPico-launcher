@@ -18,7 +18,7 @@ SoundBottomSheetView::SoundBottomSheetView(IRomBrowserController* romBrowserCont
     , _profile(uiSounds->GetProfile())
 {
     static const Icon kIcon = { musicIconTiles, musicIconTilesLen };
-    AddItem(I18n::Get(Str::SystemSounds), "", MenuItemView::Layout::Menu, &kIcon);
+    AddItem(I18n::Get(Str::Interactions), "", MenuItemView::Layout::Menu, &kIcon);
 }
 
 void SoundBottomSheetView::Update()
@@ -34,8 +34,8 @@ void SoundBottomSheetView::Activate(int index)
     SoundProfile next = (SoundProfile)(((u32)_profile + 1) % (u32)SoundProfile::Count);
     if (next == SoundProfile::Off)
     {
-        // The off cue has to play while the old style is still selected.
-        PlayUiSound(UiSound::Off);
+        // Same click for every press; it has to be heard before the style goes.
+        PlayUiSound(UiSound::Action);
         _profile = next;
         _uiSounds->SetProfile(next);
     }
@@ -43,7 +43,7 @@ void SoundBottomSheetView::Activate(int index)
     {
         _profile = next;
         _uiSounds->SetProfile(next);
-        PlayUiSound(UiSound::Confirm);
+        PlayUiSound(UiSound::Action);
     }
     _changed = true;
 }

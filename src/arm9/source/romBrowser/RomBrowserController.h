@@ -36,6 +36,8 @@ public:
     bool IsCompletedFilterEnabled() const override { return _completedFilter; }
     bool IsNewFilterEnabled() const override { return _newFilter; }
     bool IsMostPlayedGame(const char* fileName) const override;
+    void NotifyBigStepJump(int itemIndex) override;
+    const char* ConsumeBigStepJump() override;
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void ShowGameActions(const FileInfo& fileInfo) override;
     void HideGameActions() override;
@@ -118,6 +120,8 @@ private:
     bool _favoritesFilter = false;
     bool _completedFilter = false;
     bool _newFilter = false;
+    bool _bigStepJumpPending = false;
+    char _bigStepLetter[2] = {};
     /// @brief Most played file name, cached by game data version.
     mutable u32 _mostPlayedVersion = 0xFFFFFFFF;
     mutable char _mostPlayedFileName[64] = {};

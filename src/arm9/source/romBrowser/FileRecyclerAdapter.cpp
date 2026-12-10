@@ -73,6 +73,11 @@ int FileRecyclerAdapter::GetBigStepTarget(int fromIdx, int direction) const
     return groupStart;
 }
 
+void FileRecyclerAdapter::OnBigStepJump(int itemIndex) const
+{
+    _romBrowserController->NotifyBigStepJump(itemIndex);
+}
+
 void FileRecyclerAdapter::BindView(SharedPtr<View> view, int index) const
 {
     LOG_DEBUG("Binding %d\n", index);

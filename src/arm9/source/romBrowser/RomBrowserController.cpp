@@ -462,8 +462,7 @@ void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* 
         sizeof(fullPath) / sizeof(fullPath[0]));
     _gameDataService->ToggleFavorite(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    const auto* entry = _gameDataService->GetEntry(fileInfo.GetFileName());
-    PlayUiSound(entry && entry->favorite ? UiSound::Confirm : UiSound::Off);
+    PlayUiSound(UiSound::Action);
     if (_favoritesFilter)
     {
         // showing only favorites: toggling the mark adds or removes the game
@@ -479,7 +478,7 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
     _gameDataService->ToggleCompleted(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
     const auto* entry = _gameDataService->GetEntry(fileInfo.GetFileName());
-    PlayUiSound(entry && entry->completed ? UiSound::Confirm : UiSound::Off);
+    PlayUiSound(UiSound::Action);
     if (_completedFilter)
     {
         // showing only completed: toggling the mark adds or removes the game
@@ -506,7 +505,7 @@ void RomBrowserController::NavigateUp()
 void RomBrowserController::ShowGameInfo(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowGameInfo);
 }
 
@@ -518,7 +517,7 @@ void RomBrowserController::HideGameInfo()
 void RomBrowserController::ShowGameActions(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowGameActions);
 }
 
@@ -529,7 +528,7 @@ void RomBrowserController::HideGameActions()
 
 void RomBrowserController::ShowDisplaySettings()
 {
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowDisplaySettings);
 }
 
@@ -543,7 +542,7 @@ void RomBrowserController::ShowCheatsForSelectedGame()
     }
     else
     {
-        PlayUiSound(UiSound::Confirm);
+        PlayUiSound(UiSound::Action);
         _stateMachine.Fire(RomBrowserStateTrigger::ShowCheats);
     }
 }
@@ -560,7 +559,7 @@ void RomBrowserController::FormatNowDateTime(TCHAR* buffer, u32 bufferLength) co
 
 void RomBrowserController::ShowFilters()
 {
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowFilters);
 }
 
@@ -571,7 +570,7 @@ void RomBrowserController::HideFilters()
 
 void RomBrowserController::ShowAbout()
 {
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowAbout);
 }
 
@@ -582,7 +581,7 @@ void RomBrowserController::HideAbout()
 
 void RomBrowserController::ShowKeybinds()
 {
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowKeybinds);
 }
 
@@ -593,7 +592,7 @@ void RomBrowserController::HideKeybinds()
 
 void RomBrowserController::ShowSound()
 {
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowSound);
 }
 
@@ -618,7 +617,7 @@ void RomBrowserController::HideDisplaySettings()
 
 void RomBrowserController::ShowDisplay()
 {
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowDisplay);
 }
 
@@ -638,7 +637,7 @@ void RomBrowserController::HideDisplay()
 
 void RomBrowserController::ShowAppearance()
 {
-    PlayUiSound(UiSound::Confirm);
+    PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowAppearance);
 }
 
@@ -1073,6 +1072,28 @@ void RomBrowserController::HandleLaunchTrigger()
             _launchRefusal = ResolveSavePath();
         return TaskResult<void>::Completed();
     });
+}
+
+void RomBrowserController::NotifyBigStepJump(int itemIndex)
+{
+    _bigStepLetter[0] = 0;
+    if (!_romBrowserViewModel.IsValid())
+        return;
+    auto& fileInfoManager = _romBrowserViewModel->GetFileInfoManager();
+    if (itemIndex < 0 || itemIndex >= (int)fileInfoManager.GetItemCount())
+        return;
+    const char* name = fileInfoManager.GetItem(itemIndex).GetFileName();
+    _bigStepLetter[0] = (char)toupper((unsigned char)name[0]);
+    _bigStepLetter[1] = 0;
+    _bigStepJumpPending = true;
+}
+
+const char* RomBrowserController::ConsumeBigStepJump()
+{
+    if (!_bigStepJumpPending)
+        return nullptr;
+    _bigStepJumpPending = false;
+    return _bigStepLetter;
 }
 
 bool RomBrowserController::IsMostPlayedGame(const char* fileName) const

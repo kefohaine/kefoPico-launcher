@@ -23,6 +23,7 @@ public:
     ///        the list is sorted by name, since that is the order the jump
     ///        follows. Otherwise paging is left in place.
     int GetBigStepTarget(int fromIdx, int direction) const override;
+    void OnBigStepJump(int itemIndex) const override;
 
     /// @brief Tells the controller an L/R jump happened, so the top screen shows
     ///        the letter chip for it (and not for plain d-pad moves).
