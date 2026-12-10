@@ -7,6 +7,11 @@ struct LibraryGame
     char fileName[FF_LFN_BUF + 1];
     char title[128];
     char path[256];
+    /// @brief "YYYY-MM-DD HH:MM", empty when never played.
+    char lastPlayed[20] = {};
+    u32 launchCount = 0;
+    u16 fdate = 0;
+    u16 ftime = 0;
     bool favorite = false;
     bool completed = false;
     bool played = false;
@@ -32,6 +37,10 @@ public:
     u32 GetFavoriteCount() const { return _favoriteCount; }
     u32 GetCompletedCount() const { return _completedCount; }
 
+    /// @brief True when a played game was moved to the top of the list.
+    bool HasMostPlayed() const { return _hasMostPlayed; }
+    bool IsMostPlayed(u32 index) const { return _hasMostPlayed && index == 0; }
+
     /// @brief Flips the game's favorite mark, keeping the scan entry in step.
     void ToggleFavorite(u32 index);
     /// @brief Flips the game's completed mark, keeping the scan entry in step.
@@ -50,4 +59,5 @@ private:
     u32 _playedCount = 0;
     u32 _favoriteCount = 0;
     u32 _completedCount = 0;
+    bool _hasMostPlayed = false;
 };

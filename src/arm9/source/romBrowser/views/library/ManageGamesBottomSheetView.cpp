@@ -11,6 +11,9 @@
 #include "smallHeartIconFilled.h"
 #include "checkIcon.h"
 #include "cheatSelector.h"
+#include "starMarker.h"
+#include "libraryOutlineH.h"
+#include "libraryOutlineV.h"
 #include "ManageGamesBottomSheetView.h"
 
 #define TITLE_X             sheet::TitleX
@@ -71,6 +74,11 @@ void ManageGamesBottomSheetView::InitVram(const VramContext& vramContext)
         smallHeartIconFilledTiles, smallHeartIconFilledTilesLen);
     _listOffsets.completedVramOffset = LoadSprite(*objVramManager, checkIconTiles, checkIconTilesLen);
     _listOffsets.playedVramOffset = LoadSprite(*objVramManager, gamesIconTiles, gamesIconTilesLen);
+    _listOffsets.starVramOffset = LoadSprite(*objVramManager, starMarkerTiles, starMarkerTilesLen);
+    _listOffsets.outlineHVramOffset = LoadSprite(*objVramManager,
+        libraryOutlineHTiles, libraryOutlineHTilesLen);
+    _listOffsets.outlineVVramOffset = LoadSprite(*objVramManager,
+        libraryOutlineVTiles, libraryOutlineVTilesLen);
 }
 
 u32 ManageGamesBottomSheetView::LoadSprite(IVramManager& vramManager,

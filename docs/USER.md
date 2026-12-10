@@ -31,9 +31,11 @@ effect when the sheet closes.
 actions:
 
 - **Games** opens the scrollable list of every game from the card root,
-  subfolders included. `_picoboot.nds` is excluded. Rows show the game title
-  and colored heart, check and controller badges for the tags they have. X
-  marks the selected game as a favorite; holding X marks it completed.
+  subfolders included. `_picoboot.nds` is excluded. The most played game is
+  pinned first with a gold frame and star badge; the rest follow the current
+  Display sort order. Rows show the game title and colored heart, check and
+  controller badges for the tags they have. X marks the selected game as a
+  favorite; holding X marks it completed.
 - **Cheats** opens the cheats sheet for the game selected in the browser.
 - **Screenshots** lists the saved pairs under
   `/_pico/custom/screenshots` and shows the selected shot on the top screen.

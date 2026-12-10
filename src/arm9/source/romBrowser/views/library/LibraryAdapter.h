@@ -33,6 +33,7 @@ public:
     {
         auto item = static_cast<LibraryItemView*>(view.GetPointer());
         item->SetGame(&_viewModel->GetGame(index), index);
+        item->SetPinned(_viewModel->IsMostPlayed(index));
     }
 
     void ReleaseView(SharedPtr<View> view, int index) const override { }

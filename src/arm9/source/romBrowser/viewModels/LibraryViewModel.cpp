@@ -7,6 +7,7 @@
 #include "../FileType/Nds/ndsBanner.h"
 #include "core/task/TaskQueue.h"
 #include "services/gamedata/IGameDataService.h"
+#include "services/settings/RomBrowserSortMode.h"
 #include "LibraryViewModel.h"
 
 namespace
@@ -92,7 +93,7 @@ namespace
     }
 
     void AddGame(const char* fileName, const char* path,
-        const GameDataEntry* entry)
+        const GameDataEntry* entry, u16 fdate, u16 ftime)
     {
         if (sCount == sCapacity)
         {
@@ -124,14 +125,61 @@ namespace
         game.favorite = entry && entry->favorite;
         game.completed = entry && entry->completed;
         game.played = entry && entry->launchCount > 0;
+        game.launchCount = entry ? entry->launchCount : 0;
+        game.lastPlayed[0] = 0;
+        if (entry && entry->lastPlayed.GetString()[0] != 0)
+        {
+            strncpy(game.lastPlayed, entry->lastPlayed.GetString(), sizeof(game.lastPlayed) - 1);
+            game.lastPlayed[sizeof(game.lastPlayed) - 1] = 0;
+        }
+        game.fdate = fdate;
+        game.ftime = ftime;
     }
 
-    int CompareGames(const void* a, const void* b)
+    RomBrowserSortMode sSortMode;
+
+    int CompareGamesForMode(const void* a, const void* b)
     {
         const auto& ga = *(const LibraryGame*)a;
         const auto& gb = *(const LibraryGame*)b;
-        int nameOrder = strcasecmp(ga.fileName, gb.fileName);
-        return nameOrder != 0 ? nameOrder : strcmp(ga.path, gb.path);
+        switch (sSortMode)
+        {
+            case RomBrowserSortMode::NameDescending:
+            {
+                int order = strcasecmp(ga.fileName, gb.fileName);
+                if (order == 0)
+                    order = strcmp(ga.path, gb.path);
+                return -order;
+            }
+            case RomBrowserSortMode::LastModified:
+            {
+                u32 ta = ((u32)ga.fdate << 16) | ga.ftime;
+                u32 tb = ((u32)gb.fdate << 16) | gb.ftime;
+                if (ta != tb)
+                    return ta > tb ? -1 : 1;
+                return strcasecmp(ga.fileName, gb.fileName);
+            }
+            case RomBrowserSortMode::RecentlyPlayed:
+            {
+                bool hasA = ga.lastPlayed[0] != 0;
+                bool hasB = gb.lastPlayed[0] != 0;
+                if (hasA != hasB)
+                    return hasA ? -1 : 1;
+                if (hasA)
+                {
+                    int order = strcmp(ga.lastPlayed, gb.lastPlayed);
+                    if (order != 0)
+                        return -order;
+                }
+                return strcasecmp(ga.fileName, gb.fileName);
+            }
+            case RomBrowserSortMode::NameAscending:
+            default:
+            {
+                int order = strcasecmp(ga.fileName, gb.fileName);
+                return order != 0 ? order : strcmp(ga.path, gb.path);
+            }
+        }
     }
 
     void Scan(IRomBrowserController* controller)
@@ -180,13 +228,13 @@ namespace
                     controller->IsGameFile(fileInfo.fname))
                 {
                     AddGame(fileInfo.fname, path,
-                        controller->GetGameDataService()->GetEntry(fileInfo.fname));
+                        controller->GetGameDataService()->GetEntry(fileInfo.fname),
+                        fileInfo.fdate, fileInfo.ftime);
                 }
             }
         }
 
         delete[] pending;
-        qsort(sGames, sCount, sizeof(LibraryGame), CompareGames);
     }
 }
 
@@ -219,6 +267,38 @@ bool LibraryViewModel::Poll()
         return false;
     asm volatile("" ::: "memory");
     _done = true;
+
+    sSortMode = _romBrowserController->GetRomBrowserDisplaySettings().sortMode;
+    qsort(sGames, sCount, sizeof(LibraryGame), CompareGamesForMode);
+
+    // The most launched game is always the first row, leaving the rest in the
+    // browser's current sort order.
+    _hasMostPlayed = false;
+    if (sCount > 0)
+    {
+        u32 best = 0;
+        for (u32 i = 1; i < sCount; i++)
+        {
+            if (sGames[i].launchCount > sGames[best].launchCount ||
+                (sGames[i].launchCount == sGames[best].launchCount &&
+                    sGames[i].launchCount > 0 &&
+                    strcasecmp(sGames[i].fileName, sGames[best].fileName) < 0))
+            {
+                best = i;
+            }
+        }
+        if (sGames[best].launchCount > 0)
+        {
+            _hasMostPlayed = true;
+            if (best != 0)
+            {
+                LibraryGame pinned = sGames[best];
+                memmove(&sGames[1], &sGames[0], best * sizeof(LibraryGame));
+                sGames[0] = pinned;
+            }
+        }
+    }
+
     _gameCount = sCount;
     for (u32 i = 0; i < sCount; i++)
     {
