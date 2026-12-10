@@ -15,6 +15,7 @@ public:
     virtual bool IsFavorite() const { return false; }
     virtual bool IsCompleted() const { return false; }
     virtual bool IsMostPlayed() const { return false; }
+    virtual bool IsNew() const { return false; }
     virtual void ToggleFavorite() = 0;
     virtual void ToggleCompleted() = 0;
     virtual void SetIndex(int index) = 0;

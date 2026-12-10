@@ -33,7 +33,6 @@ enum class Str : u16
     Favorites,
     Completed,
     Complete,
-    Played,
     New,
     On,
     Off,

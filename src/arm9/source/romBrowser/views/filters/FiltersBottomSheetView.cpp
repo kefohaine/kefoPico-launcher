@@ -3,7 +3,6 @@
 #include "themes/IFontRepository.h"
 #include "heartIcon.h"
 #include "checkOutlineIcon.h"
-#include "gamesIcon.h"
 #include "leafIcon.h"
 #include "i18n/I18n.h"
 #include "FiltersBottomSheetView.h"
@@ -18,7 +17,6 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
     {
         { heartIconTiles, heartIconTilesLen },
         { checkOutlineIconTiles, checkOutlineIconTilesLen },
-        { gamesIconTiles, gamesIconTilesLen },
         { leafIconTiles, leafIconTilesLen }
     };
 
@@ -26,8 +24,6 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
         &kIcons[ITEM_FAVORITES]);
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight,
         &kIcons[ITEM_COMPLETED]);
-    AddItem(I18n::Get(Str::Played), "", MenuItemView::Layout::MenuIconRight,
-        &kIcons[ITEM_PLAYED]);
     AddItem(I18n::Get(Str::New), "", MenuItemView::Layout::MenuIconRight,
         &kIcons[ITEM_NEW]);
 
@@ -43,13 +39,10 @@ void FiltersBottomSheetView::Update()
         _viewModel->IsFavoritesFilterEnabled() ? Str::On : Str::Off));
     GetItem(ITEM_COMPLETED)->SetStateText(I18n::Get(
         _viewModel->IsCompletedFilterEnabled() ? Str::On : Str::Off));
-    GetItem(ITEM_PLAYED)->SetStateText(I18n::Get(
-        _viewModel->IsPlayedFilterEnabled() ? Str::On : Str::Off));
     GetItem(ITEM_NEW)->SetStateText(I18n::Get(
         _viewModel->IsNewFilterEnabled() ? Str::On : Str::Off));
     GetItem(ITEM_FAVORITES)->SetIconVisible(_viewModel->IsFavoritesFilterEnabled());
     GetItem(ITEM_COMPLETED)->SetIconVisible(_viewModel->IsCompletedFilterEnabled());
-    GetItem(ITEM_PLAYED)->SetIconVisible(_viewModel->IsPlayedFilterEnabled());
     GetItem(ITEM_NEW)->SetIconVisible(_viewModel->IsNewFilterEnabled());
 }
 
@@ -59,8 +52,6 @@ void FiltersBottomSheetView::Activate(int index)
         _viewModel->ToggleFavorites();
     else if (index == ITEM_COMPLETED)
         _viewModel->ToggleCompleted();
-    else if (index == ITEM_PLAYED)
-        _viewModel->TogglePlayed();
     else if (index == ITEM_NEW)
         _viewModel->ToggleNew();
 }

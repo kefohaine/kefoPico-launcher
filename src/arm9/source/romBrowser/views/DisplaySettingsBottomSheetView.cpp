@@ -15,7 +15,6 @@
 #include "brightness5Icon.h"
 #include "recentIcon.h"
 #include "recentIcon.h"
-#include "gamesIcon.h"
 #include "picturesIcon.h"
 #include "musicIcon.h"
 #include "moviesIcon.h"

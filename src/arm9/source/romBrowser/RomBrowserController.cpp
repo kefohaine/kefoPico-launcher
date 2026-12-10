@@ -482,12 +482,10 @@ void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char*
     }
 }
 
-void RomBrowserController::SetFilters(bool favoritesFilter, bool completedFilter,
-    bool playedFilter, bool newFilter)
+void RomBrowserController::SetFilters(bool favoritesFilter, bool completedFilter, bool newFilter)
 {
     _favoritesFilter = favoritesFilter;
     _completedFilter = completedFilter;
-    _playedFilter = playedFilter;
     _newFilter = newFilter;
     _stateMachine.Fire(RomBrowserStateTrigger::ChangeDisplayMode);
 }

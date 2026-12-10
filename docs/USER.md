@@ -23,12 +23,11 @@ and the launcher's own `_pico/` folder and `_picoboot.nds` are not listed there.
 
 ## Filter
 
-The **Filter** sheet has **Favorites**, **Completed**, **Played** and **New**
-toggles, each **On** or **Off**. On shows only games matching that filter (hides
+The **Filter** sheet has **Favorites**, **Completed** and **New** toggles,
+each **On** or **Off**. On shows only games matching that filter (hides
 everything else); Off ignores it. With several On, a game is shown when it
-matches any one of them. Played means the game has been launched at least
-once; New means it never has. Filters apply per folder and take effect
-immediately.
+matches any one of them. New means the game has never been launched. Filters
+apply per folder and take effect immediately.
 
 ## About
 
@@ -68,7 +67,7 @@ In addition to the stock layout and sort choices:
 Marks belong to the ROM file name: moving keeps them, renaming starts over. The
 browser draws the same markers as the top screen on each game's cell: a red
 heart for favorites, a green check for completed, a gold star for the
-most-launched game.
+most-launched game, and a teal leaf on a game that has never been launched.
 
 **Y** on a game opens its actions sheet. Its title is the file name without
 `.nds` or its parenthesised region tags. The sheet is otherwise blank for now;

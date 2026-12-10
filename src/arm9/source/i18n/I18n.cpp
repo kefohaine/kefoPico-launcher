@@ -40,7 +40,6 @@ namespace
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },
         { Str::Completed, { "Completed", "Terminés", "Abgeschlossen", "Completati", "Completados" } },
         { Str::Complete, { "Complete", "Terminer", "Abschließen", "Completa", "Completar" } },
-        { Str::Played, { "Played", "Joués", "Gespielt", "Giocati", "Jugados" } },
         { Str::New, { "New", "Nouveaux", "Neu", "Nuovi", "Nuevos" } },
         { Str::On, { "On", "Oui", "Ein", "Sì", "Sí" } },
         { Str::Off, { "Off", "Non", "Aus", "No", "No" } },

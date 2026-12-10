@@ -42,18 +42,16 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
             continue;
         }
         bool anyFilter = filterSortParams.favoritesFilter || filterSortParams.completedFilter ||
-            filterSortParams.playedFilter || filterSortParams.newFilter;
+            filterSortParams.newFilter;
         if (anyFilter && filterSortParams.gameDataService &&
             classification != FileTypeClassification::Folder)
         {
             const auto* entry = filterSortParams.gameDataService->GetEntry(file->GetFileName());
             bool favorite = entry && entry->favorite;
             bool completed = entry && entry->completed;
-            bool played = entry && entry->launchCount != 0;
-            bool isNew = !played;
+            bool isNew = !entry || entry->launchCount == 0;
             bool matches = (filterSortParams.favoritesFilter && favorite) ||
                 (filterSortParams.completedFilter && completed) ||
-                (filterSortParams.playedFilter && played) ||
                 (filterSortParams.newFilter && isNew);
             if (!matches)
                 continue;

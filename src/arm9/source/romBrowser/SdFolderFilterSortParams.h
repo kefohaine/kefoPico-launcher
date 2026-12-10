@@ -14,7 +14,6 @@ public:
     ///        with none on, nothing is filtered. Requires gameDataService.
     bool favoritesFilter = false;
     bool completedFilter = false;
-    bool playedFilter = false;
     bool newFilter = false;
     /// @brief When true, folders with no visible content are dropped. Relies
     ///        on FileInfo::IsEmptyFolder() already being populated (see

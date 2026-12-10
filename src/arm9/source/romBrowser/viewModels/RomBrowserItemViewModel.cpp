@@ -63,7 +63,7 @@ void RomBrowserItemViewModel::RefreshBadges() const
         return;
     _badgeVersion = version;
     _badgeIndex = _index;
-    _favorite = _completed = _mostPlayed = false;
+    _favorite = _completed = _mostPlayed = _isNew = false;
     if (_index < 0 || !_romBrowserController->GetRomBrowserViewModel().IsValid())
         return;
     const auto& fileInfoManager = _romBrowserController->GetRomBrowserViewModel()->GetFileInfoManager();
@@ -76,6 +76,7 @@ void RomBrowserItemViewModel::RefreshBadges() const
         _favorite = entry->favorite;
         _completed = entry->completed;
     }
+    _isNew = !entry || entry->launchCount == 0;
     _mostPlayed = _romBrowserController->IsMostPlayedGame(item.GetFileName());
 }
 
@@ -95,6 +96,12 @@ bool RomBrowserItemViewModel::IsMostPlayed() const
 {
     RefreshBadges();
     return _mostPlayed;
+}
+
+bool RomBrowserItemViewModel::IsNew() const
+{
+    RefreshBadges();
+    return _isNew;
 }
 
 void RomBrowserItemViewModel::ShowGameActions()

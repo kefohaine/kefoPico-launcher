@@ -37,7 +37,6 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
     }
     filterSortParams.favoritesFilter = romBrowserController->IsFavoritesFilterEnabled();
     filterSortParams.completedFilter = romBrowserController->IsCompletedFilterEnabled();
-    filterSortParams.playedFilter = romBrowserController->IsPlayedFilterEnabled();
     filterSortParams.newFilter = romBrowserController->IsNewFilterEnabled();
     filterSortParams.hideEmptyFolders = romBrowserController->GetRomBrowserDisplaySettings().hideEmptyFolders;
     filterSortParams.hideSavesFolders = true;

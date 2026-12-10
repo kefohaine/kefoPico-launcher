@@ -16,6 +16,7 @@ public:
     bool IsFavorite() const override;
     bool IsCompleted() const override;
     bool IsMostPlayed() const override;
+    bool IsNew() const override;
     void ToggleFavorite() override;
     void ToggleCompleted() override;
 
@@ -57,6 +58,7 @@ private:
     mutable bool _favorite = false;
     mutable bool _completed = false;
     mutable bool _mostPlayed = false;
+    mutable bool _isNew = false;
 
     IRomBrowserController* _romBrowserController;
 

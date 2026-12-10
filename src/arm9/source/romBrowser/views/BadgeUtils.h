@@ -16,10 +16,12 @@ namespace badges
     ///        one per marker.
     void BeginFrame();
 
-    /// @brief Uploads the three marker sprites into \p offsets (heart, check, star).
-    void Upload(IVramManager& vramManager, u32 offsets[3]);
+    /// @brief Uploads the four marker sprites into \p offsets (heart, check, star, leaf).
+    void Upload(IVramManager& vramManager, u32 offsets[4]);
 
-    /// @brief Draws the markers right-aligned at \p rightX on row \p y.
-    void Draw(GraphicsContext& graphicsContext, const u32 offsets[3],
-        bool favorite, bool completed, bool mostPlayed, int rightX, int y);
+    /// @brief Draws the favorite/completed/most-played markers right-aligned at
+    ///        \p rightX, and the New leaf at \p leftX, on row \p y.
+    void Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
+        bool favorite, bool completed, bool mostPlayed, bool isNew,
+        int leftX, int rightX, int y);
 }

@@ -35,10 +35,9 @@ public:
     bool IsRandomLaunchPending() const { return _randomLaunchFrames > 0; }
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
-    void SetFilters(bool favoritesFilter, bool completedFilter, bool playedFilter, bool newFilter) override;
+    void SetFilters(bool favoritesFilter, bool completedFilter, bool newFilter) override;
     bool IsFavoritesFilterEnabled() const override { return _favoritesFilter; }
     bool IsCompletedFilterEnabled() const override { return _completedFilter; }
-    bool IsPlayedFilterEnabled() const override { return _playedFilter; }
     bool IsNewFilterEnabled() const override { return _newFilter; }
     bool IsMostPlayedGame(const char* fileName) const override;
     void ShowGameInfo(const FileInfo& fileInfo) override;
@@ -122,7 +121,6 @@ private:
     TaskQueueBase* _bgTaskQueue;
     bool _favoritesFilter = false;
     bool _completedFilter = false;
-    bool _playedFilter = false;
     bool _newFilter = false;
     /// @brief Most played file name, cached by game data version.
     mutable u32 _mostPlayedVersion = 0xFFFFFFFF;

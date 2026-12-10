@@ -54,8 +54,8 @@ void MaterialCoverView::Draw(GraphicsContext& graphicsContext)
     }
 
     badges::Draw(graphicsContext, _badgeVram, _viewModel->IsFavorite(),
-        _viewModel->IsCompleted(), _viewModel->IsMostPlayed(),
-        _position.x + COVER_WIDTH, _position.y);
+        _viewModel->IsCompleted(), _viewModel->IsMostPlayed(), _viewModel->IsNew(),
+        _position.x, _position.x + COVER_WIDTH, _position.y);
 }
 
 bool MaterialCoverView::HandleInput(const InputProvider& inputProvider, FocusManager& focusManager)

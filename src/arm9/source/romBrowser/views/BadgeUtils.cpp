@@ -8,6 +8,7 @@
 #include "heartMarker.h"
 #include "checkMarker.h"
 #include "starMarker.h"
+#include "leafIcon.h"
 #include "MarkerColors.h"
 #include "BadgeUtils.h"
 
@@ -16,8 +17,8 @@ namespace
     struct PaletteCache
     {
         const void* manager;
-        u32 rows[3];
-        bool valid[3];
+        u32 rows[4];
+        bool valid[4];
     };
     PaletteCache sPaletteCache;
 }
@@ -25,7 +26,8 @@ namespace
 void badges::BeginFrame()
 {
     sPaletteCache.manager = nullptr;
-    sPaletteCache.valid[0] = sPaletteCache.valid[1] = sPaletteCache.valid[2] = false;
+    for (int i = 0; i < 4; i++)
+        sPaletteCache.valid[i] = false;
 }
 
 static u32 GetBadgePalette(GraphicsContext& graphicsContext, int kind,
@@ -35,7 +37,8 @@ static u32 GetBadgePalette(GraphicsContext& graphicsContext, int kind,
     if (sPaletteCache.manager != paletteManager)
     {
         sPaletteCache.manager = paletteManager;
-        sPaletteCache.valid[0] = sPaletteCache.valid[1] = sPaletteCache.valid[2] = false;
+        for (int i = 0; i < 4; i++)
+            sPaletteCache.valid[i] = false;
     }
     if (!sPaletteCache.valid[kind])
     {
@@ -46,11 +49,13 @@ static u32 GetBadgePalette(GraphicsContext& graphicsContext, int kind,
     return sPaletteCache.rows[kind];
 }
 
-void badges::Upload(IVramManager& vramManager, u32 offsets[3])
+void badges::Upload(IVramManager& vramManager, u32 offsets[4])
 {
-    const unsigned int* const tiles[3] = { heartMarkerTiles, checkMarkerTiles, starMarkerTiles };
-    const u32 lengths[3] = { heartMarkerTilesLen, checkMarkerTilesLen, starMarkerTilesLen };
-    for (int i = 0; i < 3; i++)
+    const unsigned int* const tiles[4] = { heartMarkerTiles, checkMarkerTiles,
+        starMarkerTiles, leafIconTiles };
+    const u32 lengths[4] = { heartMarkerTilesLen, checkMarkerTilesLen,
+        starMarkerTilesLen, leafIconTilesLen };
+    for (int i = 0; i < 4; i++)
     {
         offsets[i] = vramManager.Alloc(lengths[i]);
         dma_ntrCopy32(3, tiles[i], vramManager.GetVramAddress(offsets[i]), lengths[i]);
@@ -62,8 +67,8 @@ static Rgb<8, 8, 8> edgeOf(const Rgb<8, 8, 8>& tint)
     return Rgb<8, 8, 8>(tint.r * 2 / 5, tint.g * 2 / 5, tint.b * 2 / 5);
 }
 
-void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[3],
-    bool favorite, bool completed, bool mostPlayed, int rightX, int y)
+void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
+    bool favorite, bool completed, bool mostPlayed, bool isNew, int leftX, int rightX, int y)
 {
     struct Marker
     {
@@ -77,6 +82,17 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[3],
     const Marker heart = { favorite, offsets[0], edgeOf(kFavoriteRed), kFavoriteRed };
     const Marker markers[3] = { star, check, heart };
     const int kinds[3] = { 0, 1, 2 };
+
+    if (isNew)
+    {
+        const Rgb<8, 8, 8> newColor(0, 150, 136);
+        u32 paletteRow = GetBadgePalette(graphicsContext, 3, edgeOf(newColor), newColor);
+        auto oams = graphicsContext.GetOamManager().AllocOams(1);
+        OamBuilder::OamWithSize<SPRITE_SIZE, SPRITE_SIZE>(leftX, y, offsets[3] >> 7)
+            .WithPalette16(paletteRow)
+            .WithPriority(graphicsContext.GetPriority())
+            .Build(oams[0]);
+    }
 
     int count = 0;
     for (const auto& marker : markers)
