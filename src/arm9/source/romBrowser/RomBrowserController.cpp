@@ -387,7 +387,7 @@ void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* game
     _launchSaveSlot = 0;
     _launchHoldFrames = LAUNCH_HOLD_FRAMES;
     _launchReady = false;
-    PlayUiSound(UiSound::Action);
+    PlayUiSound(UiSound::Launch);
     _stateMachine.Fire(RomBrowserStateTrigger::Launch);
 }
 
@@ -499,7 +499,7 @@ void RomBrowserController::NavigateUp()
 {
     if (_isAtRoot)
         return;
-    PlayUiSound(UiSound::Action);
+    PlayUiSound(UiSound::Cancel);
     NavigateToPath("..");
 }
 
