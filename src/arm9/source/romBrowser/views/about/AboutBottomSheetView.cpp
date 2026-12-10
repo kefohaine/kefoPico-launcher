@@ -44,7 +44,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
 {
     char text[96];
     _upstreamName = AddLabel(fontRepository, FontType::Medium10, COLUMN_WIDTH, 16, "Pico Launcher", Alignment::Center);
-    _upstreamBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by the LNH team", Alignment::Center);
+    _upstreamBy = AddLabel(fontRepository, FontType::Regular10, COLUMN_WIDTH, 24, "by the LNH Team", Alignment::Center);
     char version[16];
     FormatLauncherVersion(version, sizeof(version), false);
     mini_snprintf(text, sizeof(text), "kefoPico %s", version);
@@ -110,7 +110,7 @@ void AboutBottomSheetView::Update()
 {
     int y = _position.y;
     _upstreamName->SetText("Pico Launcher");
-    _upstreamBy->SetText("by the LNH team");
+    _upstreamBy->SetText("by the LNH Team");
     _forkName->SetText(_forkNameText);
     _forkBy->SetText("by kefohaine");
     _buildLabel->SetText(_buildText);
