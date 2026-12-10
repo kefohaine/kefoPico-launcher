@@ -16,7 +16,6 @@ class LanguageBottomSheetView : public MenuSheetView
 
 public:
     void Update() override;
-    void Focus(FocusManager& focusManager) override;
     void Activate(int index) override;
 
 protected:

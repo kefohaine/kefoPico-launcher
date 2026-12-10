@@ -47,15 +47,6 @@ void LanguageBottomSheetView::Update()
     }
 }
 
-void LanguageBottomSheetView::Focus(FocusManager& focusManager)
-{
-    auto item = GetItem(_currentItem);
-    if (!item)
-        item = GetItem(0);
-    if (item)
-        focusManager.Focus(item);
-}
-
 void LanguageBottomSheetView::Activate(int index)
 {
     if (index < 0 || index >= ITEM_COUNT)

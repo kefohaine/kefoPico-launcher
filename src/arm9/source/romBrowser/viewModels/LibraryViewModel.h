@@ -26,6 +26,10 @@ public:
     /// @brief Starts the one boot-time scan, if it has not started yet.
     static void Prefetch(IRomBrowserController* romBrowserController);
 
+    /// @brief Stops the scan early so a process switch does not wait for the
+    ///        whole card. The next App starts it again with Prefetch.
+    static void CancelPrefetch();
+
     /// @brief Returns true once, on the frame the scan has completed.
     bool Poll();
 

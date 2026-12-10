@@ -22,6 +22,7 @@ namespace
     volatile bool sDone = false;
     volatile bool sRunning = false;
     bool sStarted = false;
+    volatile bool sCancelRequested = false;
 
     void Utf16ToUtf8(const char16_t* source, char* destination, u32 destinationLength)
     {
@@ -137,6 +138,8 @@ namespace
 
         while (pendingCount != 0)
         {
+            if (sCancelRequested)
+                break;
             PendingDir current = pending[--pendingCount];
 
             Directory directory;
@@ -146,6 +149,8 @@ namespace
             FILINFO fileInfo;
             while (directory.Read(&fileInfo) == FR_OK && fileInfo.fname[0] != 0)
             {
+                if (sCancelRequested)
+                    break;
                 if (fileInfo.fname[0] == '.')
                     continue;
 
@@ -194,6 +199,7 @@ void LibraryViewModel::Prefetch(IRomBrowserController* romBrowserController)
     if (!sRunning && !sStarted)
     {
         sStarted = true;
+        sCancelRequested = false;
         delete[] sGames;
         sGames = nullptr;
         sCount = 0;
@@ -212,8 +218,17 @@ void LibraryViewModel::Prefetch(IRomBrowserController* romBrowserController)
     }
 }
 
-bool LibraryViewModel::Poll()
+void LibraryViewModel::CancelPrefetch()
 {
+    if (!sRunning)
+        return;
+    // The scan checks this between entries; the process switch then only waits
+    // for the current read instead of the whole card.
+    sCancelRequested = true;
+    sStarted = false;
+}
+
+bool LibraryViewModel::Poll(){
     if (_done || !sDone)
         return false;
     asm volatile("" ::: "memory");

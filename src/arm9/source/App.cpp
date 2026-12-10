@@ -359,6 +359,8 @@ void App::MainLoop()
 
 void App::Exit()
 {
+    // Do not make the next process wait for the whole card to be scanned.
+    LibraryViewModel::CancelPrefetch();
     _fadeAnimator.Goto(16, 16, &md::sys::motion::easing::linear);
     _exit = true;
 }
