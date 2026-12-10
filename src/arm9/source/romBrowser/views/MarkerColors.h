@@ -6,6 +6,8 @@
 // most launched game is a prize, so it stays gold.
 constexpr Rgb<8, 8, 8> kFavoriteRed(214, 40, 57);
 constexpr Rgb<8, 8, 8> kCompletedGreen(67, 160, 71);
+// The New leaf: a fresh, unlaunched game.
+constexpr Rgb<8, 8, 8> kNewLeafColor(0, 150, 136);
 
 // Dark amber to bright gold: the star's own shading.
 constexpr Rgb<8, 8, 8> kStarOutlineColor(90, 56, 8);

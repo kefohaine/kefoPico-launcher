@@ -85,8 +85,8 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
 
     if (isNew)
     {
-        const Rgb<8, 8, 8> newColor(0, 150, 136);
-        u32 paletteRow = GetBadgePalette(graphicsContext, 3, edgeOf(newColor), newColor);
+        u32 paletteRow = GetBadgePalette(graphicsContext, 3,
+            edgeOf(kNewLeafColor), kNewLeafColor);
         auto oams = graphicsContext.GetOamManager().AllocOams(1);
         OamBuilder::OamWithSize<SPRITE_SIZE, SPRITE_SIZE>(leftX, y, offsets[3] >> 7)
             .WithPalette16(paletteRow)

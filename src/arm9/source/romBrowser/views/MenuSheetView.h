@@ -54,6 +54,11 @@ protected:
         const Icon* icon = nullptr);
     SharedPtr<MenuItemView> GetItem(int index) const;
     int GetItemCount() const { return _itemCount; }
+    void SetTitleEllipsisStyle(LabelView::EllipsisStyle style)
+    {
+        if (_titleLabel)
+            _titleLabel->SetEllipsisStyle(style);
+    }
     const MaterialColorScheme* GetMaterialColorScheme() const { return _materialColorScheme; }
 
 private:

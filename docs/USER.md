@@ -17,17 +17,18 @@ and the launcher's own `_pico/` folder and `_picoboot.nds` are not listed there.
 | X | Toggle the selected game's favorite mark. |
 | Y | Open the selected game's actions sheet. |
 | Arrows | Navigate the menu. |
-| L / R | Jump straight to the next/previous initial's first game in name-sorted folders; unavailable with Most Recent sorting. |
+| L / R | Jump straight to the next/previous initial's first game in name-sorted folders; unavailable with Recent sorting. |
 | START | Save a screenshot of both screens. |
 | SELECT | Pick a random game, show it, then launch it a second later. |
 
 ## Filter
 
-The **Filter** sheet has **Favorites**, **Completed** and **New** toggles,
-each **On** or **Off**. On shows only games matching that filter (hides
-everything else); Off ignores it. With several On, a game is shown when it
-matches any one of them. New means the game has never been launched. Filters
-apply per folder and take effect immediately.
+The **Filter** sheet has **Favorites**, **Completed** and **New** toggles.
+Each row shows a checked box when its filter is On and an unchecked box when it
+is Off. On shows only games matching that filter (hides everything else); Off
+ignores it. With several On, a game is shown when it matches any one of them.
+New means the game has never been launched. Filters apply per folder and take
+effect immediately.
 
 ## About
 
@@ -60,18 +61,20 @@ In addition to the stock layout and sort choices:
 
 - **Light** (DS Lite/DSi): four or five levels, read live at startup, never
   stored.
-- **Recently played** sorting, newest first, unplayed last.
+- **Recent** sorting, newest first, unplayed last.
 
 ## Favorites, tracking and stats
 
 Marks belong to the ROM file name: moving keeps them, renaming starts over. The
-browser draws the same markers as the top screen on each game's cell: a red
-heart for favorites, a green check for completed, a gold star for the
-most-launched game, and a teal leaf on a game that has never been launched.
+browser draws the same markers as the top screen on each game's cell and in
+the top strip: a red heart for favorites, a green check for completed, a gold
+star for the most-launched game, and a filled teal leaf on a game that has never
+been launched.
 
 **Y** on a game opens its actions sheet. Its title is the file name without
-`.nds` or its parenthesised region tags. The sheet is otherwise blank for now;
-its actions are being added back one at a time.
+`.nds` or its parenthesised region tags; names too long for the sheet scroll.
+The sheet is otherwise blank for now; its actions are being added back one at a
+time.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

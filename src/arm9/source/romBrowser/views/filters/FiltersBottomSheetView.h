@@ -12,6 +12,7 @@ class FiltersBottomSheetView : public MenuSheetView
     SHARED_ONLY(FiltersBottomSheetView)
 
 public:
+    void InitVram(const VramContext& vramContext) override;
     void Update() override;
     void Activate(int index) override;
 
@@ -28,6 +29,8 @@ private:
     };
 
     SharedPtr<FiltersViewModel> _viewModel;
+    u32 _uncheckedIconVram = 0;
+    u32 _checkedIconVram = 0;
 
     FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);

@@ -54,7 +54,7 @@ namespace
 
         { Str::SortNameAsc, { "Name A-Z", "Nom A-Z", "Name A-Z", "Nome A-Z", "Nombre A-Z" } },
         { Str::SortNameDesc, { "Name Z-A", "Nom Z-A", "Name Z-A", "Nome Z-A", "Nombre Z-A" } },
-        { Str::SortNewest, { "Newest", "Récentes", "Neueste", "Recenti", "Recientes" } },
+        { Str::SortNewest, { "Recent", "Récent", "Aktuell", "Recente", "Reciente" } },
         { Str::SortOldest, { "Oldest", "Anciennes", "Älteste", "Vecchie", "Antiguas" } },
         { Str::Top, { "Top", "Haut", "Oben", "Alto", "Arriba" } },
         { Str::Bottom, { "Bottom", "Bas", "Unten", "Basso", "Abajo" } },

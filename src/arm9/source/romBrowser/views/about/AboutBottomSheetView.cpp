@@ -9,7 +9,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "lnhChipLogo.h"
-#include "kefoPicoIcon.h"
+#include "kefohaineIcon.h"
 #include "settingsIcon.h"
 #include "checkboxChecked.h"
 #include "Version.h"
@@ -100,7 +100,7 @@ void AboutBottomSheetView::InitVram(const VramContext& vramContext)
     _logoVramOffset = sheet::LoadSprite(*objVramManager,
         lnhChipLogoTiles, lnhChipLogoTilesLen);
     _kefoIconVramOffset = sheet::LoadSprite(*objVramManager,
-        kefoPicoIconTiles, kefoPicoIconTilesLen);
+        kefohaineIconTiles, kefohaineIconTilesLen);
 }
 
 void AboutBottomSheetView::Update()
@@ -155,7 +155,7 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
         if (graphicsContext.IsVisible(Rectangle(KEFO_ICON_X, logoY, LOGO_ART, LOGO_ART)))
         {
             u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-                DirectPalette(kefoPicoIconPal), logoY, logoY + LOGO_ART);
+                DirectPalette(kefohaineIconPal), logoY, logoY + LOGO_ART);
             auto oams = graphicsContext.GetOamManager().AllocOams(1);
             OamBuilder::OamWithSize<LOGO_ART, LOGO_ART>(KEFO_ICON_X, logoY, _kefoIconVramOffset >> 7)
                 .WithPalette16(paletteRow).WithPriority(graphicsContext.GetPriority()).Build(oams[0]);

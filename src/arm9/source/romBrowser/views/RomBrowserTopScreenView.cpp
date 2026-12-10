@@ -21,6 +21,7 @@
 #include "heartMarker.h"
 #include "checkMarker.h"
 #include "starMarker.h"
+#include "leafIcon.h"
 #include "stripChipBg.h"
 #include "RomBrowserTopScreenView.h"
 
@@ -76,6 +77,9 @@ void RomBrowserTopScreenView::InitVram(const VramContext& vramContext)
         _starVramOffset = objVramManager->Alloc(starMarkerTilesLen);
         dma_ntrCopy32(3, starMarkerTiles,
             objVramManager->GetVramAddress(_starVramOffset), starMarkerTilesLen);
+        _leafVramOffset = objVramManager->Alloc(leafIconTilesLen);
+        dma_ntrCopy32(3, leafIconTiles,
+            objVramManager->GetVramAddress(_leafVramOffset), leafIconTilesLen);
         _chipVramOffset = objVramManager->Alloc(stripChipBgTilesLen);
         dma_ntrCopy32(3, stripChipBgTiles,
             objVramManager->GetVramAddress(_chipVramOffset), stripChipBgTilesLen);
@@ -150,6 +154,7 @@ void RomBrowserTopScreenView::Update()
         _selectedFavorite = false;
         _selectedCompleted = false;
         _selectedStarred = false;
+        _selectedNew = false;
         if (selectedItem >= 0)
         {
             const auto& item = _viewModel->GetFileInfoManager().GetItem(selectedItem);
@@ -166,6 +171,8 @@ void RomBrowserTopScreenView::Update()
                 _selectedStarred = _mostPlayedFileName.GetString()[0] != 0 &&
                     strcmp(entry->fileName.GetString(), _mostPlayedFileName.GetString()) == 0;
             }
+            _selectedNew = item.GetFileType()->GetClassification() == FileTypeClassification::Game &&
+                (!entry || entry->launchCount == 0);
         }
         _lastGameDataItem = selectedItem;
         _lastGameDataVersion = gameDataVersion;
@@ -223,7 +230,9 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         edgeOf(kFavoriteRed), kFavoriteRed };
     const Marker check = { _selectedCompleted && !_launchInfoHidden, _checkVramOffset,
         edgeOf(kCompletedGreen), kCompletedGreen };
-    Marker markers[3] = { star, check, heart };
+    const Marker leaf = { _selectedNew && !_launchInfoHidden, _leafVramOffset,
+        edgeOf(kNewLeafColor), kNewLeafColor };
+    Marker markers[4] = { star, check, heart, leaf };
     if (_launchInfoCentered)
     {
         markers[1] = heart;
@@ -254,8 +263,8 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         x = chipX + (chipWidth - clusterWidth) / 2;
         DrawChip(graphicsContext, chipX, _launchInfoPosition.y, chipWidth, chipPaletteRow);
     }
-    int markerX[3] = {};
-    for (int i = 0; i < 3; i++)
+    int markerX[4] = {};
+    for (int i = 0; i < 4; i++)
     {
         if (!markers[i].show)
             continue;
@@ -263,7 +272,7 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         x += MARKER_STRIDE;
     }
     ViewContainer::Draw(graphicsContext);
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 4; i++)
     {
         if (!markers[i].show)
             continue;

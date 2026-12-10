@@ -25,7 +25,7 @@ private:
     static constexpr u32 MAX_SAMPLES = 2048;
     static constexpr u32 SOUND_COUNT = (u32)UiSound::Count;
 
-    struct alignas(32) ChannelCommand
+    struct ChannelCommand
     {
         snd_ipc_cmd_setup_channel_t left;
         snd_ipc_cmd_setup_channel_t right;
