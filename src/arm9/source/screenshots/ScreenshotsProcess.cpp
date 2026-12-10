@@ -29,9 +29,10 @@
 
 namespace
 {
-    // Mode 5's 256x256 bitmap. The 256x192 capture is anchored at the top and
-    // the spare 64 rows stay black instead of showing stale vram.
-    u16 sPreview[256 * 256] alignas(32);
+    // 256x192, written at the same 0x8000 offset the custom top background
+    // uses (BG2 map base 2), so it anchors at the top of the screen.
+    u16 sPreview[256 * 192] alignas(32);
+    constexpr u32 kPreviewVramOffset = 0x8000;
 }
 
 ScreenshotsProcess::ScreenshotsProcess(IAppSettingsService& appSettingsService)
@@ -290,7 +291,7 @@ void ScreenshotsProcess::LoadPreview()
             sPreview[outY * width + x] = ColorConverter::ToXBGR555(Rgb<5, 5, 5>(Rgb8(r, g, b)));
         }
     }
-    DC_FlushRange(sPreview, 256 * 192 * 2);
+    DC_FlushRange(sPreview, sizeof(sPreview));
     _previewDirty = true;
 }
 
@@ -405,13 +406,14 @@ void ScreenshotsProcess::VBlank()
     // The selected image fills the top screen in mode 5, like the theme
     // selector's preview.
     REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0xF) | 5 | (4 << 8);
-    REG_BG2CNT_SUB = 0x4084;
+    REG_BG2CNT_SUB = 0x4284; // 256x256 16bpp bitmap at sub BG VRAM + 0x8000
     REG_BG2HOFS_SUB = 0;
     REG_BG2VOFS_SUB = 0;
     gfx_setSubBg2Affine(256, 0, 0, 256, 0, 0);
     if (_previewDirty)
     {
-        dma_ntrCopy32(3, sPreview, GFX_BG_SUB, sizeof(sPreview));
+        dma_ntrCopy32(3, sPreview, (u8*)GFX_BG_SUB + kPreviewVramOffset,
+            256 * 192 * 2);
         _previewDirty = false;
     }
 }
