@@ -45,7 +45,6 @@ public:
     bool HasMostPlayed() const { return _hasMostPlayed; }
 
     void Close() { _romBrowserController->HideLibrary(); }
-    void ShowScreenshots() { _romBrowserController->ShowScreenshots(); }
     void LaunchMostPlayed();
 
 private:

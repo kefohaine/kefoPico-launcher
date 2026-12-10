@@ -5,7 +5,6 @@
 #include "romBrowser/views/BottomSheetView.h"
 #include "gui/views/Label2DView.h"
 #include "romBrowser/viewModels/LibraryViewModel.h"
-#include "romBrowser/views/MenuItemView.h"
 #include "MostPlayedButtonView.h"
 
 class MaterialColorScheme;
@@ -13,8 +12,8 @@ class IFontRepository;
 class IVramManager;
 
 /// @brief The library sheet: four figures (total, combo, favorites,
-///        completed) over the most played game and the Screenshots action.
-class LibraryBottomSheetView : public BottomSheetView, public IMenuItemHost
+///        completed) over the most played game.
+class LibraryBottomSheetView : public BottomSheetView
 {
     SHARED_ONLY(LibraryBottomSheetView)
 
@@ -27,19 +26,11 @@ public:
         FocusMoveDirection direction, View* source) override;
     void Focus(FocusManager& focusManager) override;
 
-    void Activate(int index) override;
-
 protected:
     void Close() override;
 
 private:
     static constexpr u32 TILE_COUNT = 4;
-    static constexpr int ITEM_COUNT = 1;
-
-    enum Item
-    {
-        ITEM_SCREENSHOTS = 0,
-    };
 
     SharedPtr<LibraryViewModel> _viewModel;
     const MaterialColorScheme* _materialColorScheme;
@@ -50,7 +41,6 @@ private:
     SharedPtr<Label2DView> _tileCaptions[TILE_COUNT];
     u32 _tileIconVramOffsets[TILE_COUNT] = {};
     SharedPtr<MostPlayedButtonView> _mostPlayedButton;
-    SharedPtr<MenuItemView> _items[ITEM_COUNT];
 
     LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);

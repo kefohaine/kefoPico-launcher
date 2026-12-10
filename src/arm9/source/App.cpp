@@ -30,7 +30,6 @@
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/library/LibraryBottomSheetView.h"
 #include "romBrowser/viewModels/LibraryViewModel.h"
-#include "screenshots/ScreenshotsProcess.h"
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/about/KeybindsBottomSheetView.h"
@@ -436,11 +435,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideLibraryTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowScreenshots:
-        {
-            HandleShowScreenshotsTrigger();
-            break;
-        }
         case RomBrowserStateTrigger::ShowFilters:
         {
             HandleShowFiltersTrigger();
@@ -570,11 +564,6 @@ void App::HandleHideLibraryTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
-void App::HandleShowScreenshotsTrigger()
-{
-    gProcessManager.Goto<ScreenshotsProcess>();
 }
 
 void App::HandleShowFiltersTrigger()

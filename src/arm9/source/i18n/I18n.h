@@ -26,7 +26,6 @@ enum class Str : u16
     Filter,
     Library,
     Saves,
-    Screenshots,
     About,
     Keybinds,
     Language,
@@ -46,7 +45,6 @@ enum class Str : u16
 
     Scanning,
     NoSaveFound,
-    NoScreenshotFound,
     NoCheatFound,
     TurnOnOff,
     AllOff,

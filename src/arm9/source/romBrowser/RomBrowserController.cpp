@@ -534,11 +534,6 @@ void RomBrowserController::ShowLibrary()
     _stateMachine.Fire(RomBrowserStateTrigger::ShowLibrary);
 }
 
-void RomBrowserController::ShowScreenshots()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowScreenshots);
-}
-
 void RomBrowserController::ShowCheatsForSelectedGame()
 {
     const FileInfo* game = GetSelectedGame();

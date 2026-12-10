@@ -14,7 +14,6 @@
 #include "controllerIcon.h"
 #include "smallHeartIconFilled.h"
 #include "checkIcon.h"
-#include "picturesIcon.h"
 #include "cheatSelector.h"
 #include "starMarker.h"
 #include "libraryOutlineH.h"
@@ -75,15 +74,6 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
         ((LibraryBottomSheetView*)arg)->_viewModel->LaunchMostPlayed();
     }, this);
     AddChildTail(_mostPlayedButton.GetPointer());
-
-    static const char* const kItemNames[ITEM_COUNT] =
-        { I18n::Get(Str::Screenshots) };
-    for (int i = 0; i < ITEM_COUNT; i++)
-    {
-        _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kItemNames[i], nullptr,
-            materialColorScheme->primary, materialColorScheme, fontRepository);
-        AddChildTail(_items[i].GetPointer());
-    }
 }
 
 void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
@@ -101,16 +91,7 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
     for (u32 i = 0; i < TILE_COUNT; i++)
         _tileIconVramOffsets[i] = sheet::LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
 
-    static const unsigned int* const kItemTiles[ITEM_COUNT] =
-        { picturesIconTiles };
-    static const u32 kItemTilesLength[ITEM_COUNT] =
-        { picturesIconTilesLen };
     u32 selectorVramOffset = sheet::LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
-    for (int i = 0; i < ITEM_COUNT; i++)
-    {
-        _items[i]->SetIconVramOffset(sheet::LoadSprite(*objVramManager, kItemTiles[i], kItemTilesLength[i]));
-        _items[i]->SetSelectorVramOffset(selectorVramOffset);
-    }
 
     MostPlayedButtonView::VramOffsets buttonOffsets;
     buttonOffsets.selectorVramOffset = selectorVramOffset;
@@ -149,8 +130,6 @@ void LibraryBottomSheetView::Update()
         _tileNumbers[i]->SetPosition(tileX + TILE_NUMBER_DX, y + TILE_Y + TILE_NUMBER_DY);
         _tileCaptions[i]->SetPosition(tileX, y + CAPTION_Y);
     }
-    for (int i = 0; i < ITEM_COUNT; i++)
-        _items[i]->SetPosition(ITEMS_X, y + ITEMS_Y + (i + 1) * ITEM_SPACING);
     _mostPlayedButton->SetPosition(ITEMS_X, y + ITEMS_Y);
 
     if (_viewModel->Poll())
@@ -214,41 +193,15 @@ bool LibraryBottomSheetView::HandleInput(const InputProvider& inputProvider, Foc
     return false;
 }
 
-SharedPtr<View> LibraryBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
-    FocusMoveDirection direction, View* source)
+SharedPtr<View> LibraryBottomSheetView::MoveFocus(const SharedPtr<View>&, FocusMoveDirection, View*)
 {
-    if (currentFocus.GetPointer() == _mostPlayedButton.GetPointer())
-    {
-        if (direction == FocusMoveDirection::Down)
-            return _items[0];
-        return nullptr;
-    }
-
-    int idx = -1;
-    for (int i = 0; i < ITEM_COUNT; i++)
-    {
-        if (currentFocus.GetPointer() == _items[i].GetPointer())
-            idx = i;
-    }
-    if (idx < 0)
-        return nullptr;
-
-    if (direction == FocusMoveDirection::Down && idx + 1 < ITEM_COUNT)
-        return _items[idx + 1];
-    if (direction == FocusMoveDirection::Up)
-        return idx == 0 ? SharedPtr<View>(_mostPlayedButton) : SharedPtr<View>(_items[idx - 1]);
+    // The most played game is the only focusable row left in this sheet.
     return nullptr;
 }
 
 void LibraryBottomSheetView::Focus(FocusManager& focusManager)
 {
     focusManager.Focus(_mostPlayedButton);
-}
-
-void LibraryBottomSheetView::Activate(int index)
-{
-    if (index == ITEM_SCREENSHOTS)
-        _viewModel->ShowScreenshots();
 }
 
 void LibraryBottomSheetView::Close()

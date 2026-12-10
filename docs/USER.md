@@ -37,9 +37,6 @@ most played game and one action:
 - The **most played game** button shows the game title and `Combo Nx`, with a
   gold frame and star. A or a tap launches it, exactly as its row would in the
   browser.
-- **Screenshots** opens a raw viewer process: a plain list of the file names
-  under `/_pico/custom/screenshots`, the selected image on the top screen, and
-  up/down to pick one. No sorting, pairing or favorites; B leaves the viewer.
 
 ## About
 
@@ -95,9 +92,7 @@ Pressing A on a DS game starts it on its `.sav`. There is no saves manager.
 - **Random:** SELECT + A picks from the current folder after filters; SELECT
   alone does nothing.
 - **Screenshots:** press START; writes `shotNNN_bot.bmp` and `shotNNN_top.bmp`
-  to `/_pico/custom/screenshots`, except while the theme selector is open. Browse them
-  from **Library → Screenshots** or the raw viewer process: the top screen shows
-  the selected image.
+  to `/_pico/custom/screenshots`, except while the theme selector is open.
 - **Per-folder music:** put `bgm.bcstm` directly in a folder; subfolders do not
   inherit it.
 - **DSi-only games:** on DS/DS Lite the launch is refused with `Needs a DSi or

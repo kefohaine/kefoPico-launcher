@@ -11,7 +11,6 @@ enum class RomBrowserState
     Display,
     Appearance,
     Library,
-    Screenshots,
     Filters,
     About,
     Keybinds,

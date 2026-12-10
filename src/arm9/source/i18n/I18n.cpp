@@ -33,7 +33,6 @@ namespace
         { Str::Filter, { "Filter", "Filtre", "Filter", "Filtro", "Filtro" } },
         { Str::Library, { "Library", "Bibliothèque", "Bibliothek", "Libreria", "Biblioteca" } },
         { Str::Saves, { "Saves", "Sauvegardes", "Spielstände", "Salvataggi", "Partidas" } },
-        { Str::Screenshots, { "Screenshots", "Captures", "Bildschirmfotos", "Schermate", "Capturas" } },
         { Str::About, { "About", "À propos", "Info", "Informazioni", "Acerca de" } },
         { Str::Keybinds, { "Keybinds", "Commandes", "Tasten", "Comandi", "Controles" } },
         { Str::Language, { "Language", "Langue", "Sprache", "Lingua", "Idioma" } },
@@ -53,7 +52,6 @@ namespace
 
         { Str::Scanning, { "Scanning the SD card...", "Analyse de la carte SD...", "SD-Karte wird gelesen...", "Lettura della scheda SD...", "Leyendo la tarjeta SD..." } },
         { Str::NoSaveFound, { "No save found.", "Aucune sauvegarde.", "Kein Spielstand gefunden.", "Nessun salvataggio trovato.", "No se encontró ninguna partida." } },
-        { Str::NoScreenshotFound, { "No screenshot found.", "Aucune capture.", "Kein Bildschirmfoto gefunden.", "Nessuna schermata trovata.", "No se encontró ninguna captura." } },
         { Str::NoCheatFound, { "No cheat found.", "Aucun code trouvé.", "Kein Cheat gefunden.", "Nessun trucco trovato.", "No se encontró ningún truco." } },
         { Str::TurnOnOff, { "A: turn on/off", "A : activer/désactiver", "A: ein/aus", "A: attiva/disattiva", "A: activar/desactivar" } },
         { Str::AllOff, { "X: all off", "X : tout désactiver", "X: alle aus", "X: disattiva tutto", "X: desactivar todo" } },

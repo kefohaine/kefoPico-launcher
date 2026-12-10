@@ -18,7 +18,6 @@ enum class RomBrowserStateTrigger
     ShowAppearance,
     ShowLibrary,
     HideLibrary,
-    ShowScreenshots,
     ShowFilters,
     HideFilters,
     ShowAbout,

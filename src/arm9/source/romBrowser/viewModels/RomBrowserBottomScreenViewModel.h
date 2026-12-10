@@ -23,7 +23,6 @@ public:
             || state == RomBrowserState::Display
             || state == RomBrowserState::Appearance
             || state == RomBrowserState::Library
-            || state == RomBrowserState::Screenshots
             || state == RomBrowserState::Filters
             || state == RomBrowserState::About
             || state == RomBrowserState::Keybinds

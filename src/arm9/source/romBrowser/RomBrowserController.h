@@ -46,7 +46,6 @@ public:
     void HideDisplay() override;
     void ShowLibrary() override;
     void HideLibrary() override;
-    void ShowScreenshots() override;
     void ShowCheatsForSelectedGame() override;
     void ShowAppearance() override;
     void ShowFilters() override;
