@@ -12,7 +12,7 @@ public:
     ///        "english", "french", "german", "italian" or "spanish".
     String<char, 16> uiLanguage = "system";
     String<char, 64> theme = "material";
-    /// @brief Menu cue profile: "off", "ds", "dslite", "dsi" or "dsixl".
+    /// @brief Menu cue style: "off", "retro", "mellow", "airy" or "crisp".
     String<char, 16> uiSounds = "off";
     String<char, 256> lastUsedFilePath = "";
     /// @brief Whether a launch is recorded in the game data (launch count

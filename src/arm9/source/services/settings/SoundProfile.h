@@ -2,15 +2,15 @@
 #include "common.h"
 #include <string.h>
 
-/// @brief Which console's menu cues the launcher imitates. The sounds are
-///        generated, not sampled from the consoles.
+/// @brief Style of the generated menu cues. The names describe the sound,
+///        they do not claim to be a console's own audio.
 enum class SoundProfile : u8
 {
     Off = 0,
-    Ds,
-    DsLite,
-    Dsi,
-    DsiXl,
+    Retro,
+    Mellow,
+    Airy,
+    Crisp,
     Count
 };
 
@@ -18,10 +18,10 @@ inline const char* SoundProfileName(SoundProfile profile)
 {
     switch (profile)
     {
-        case SoundProfile::Ds: return "DS";
-        case SoundProfile::DsLite: return "DS Lite";
-        case SoundProfile::Dsi: return "DSi";
-        case SoundProfile::DsiXl: return "DSi XL";
+        case SoundProfile::Retro: return "Retro";
+        case SoundProfile::Mellow: return "Mellow";
+        case SoundProfile::Airy: return "Airy";
+        case SoundProfile::Crisp: return "Crisp";
         default: return "Off";
     }
 }
@@ -30,10 +30,10 @@ inline const char* SoundProfileSetting(SoundProfile profile)
 {
     switch (profile)
     {
-        case SoundProfile::Ds: return "ds";
-        case SoundProfile::DsLite: return "dslite";
-        case SoundProfile::Dsi: return "dsi";
-        case SoundProfile::DsiXl: return "dsixl";
+        case SoundProfile::Retro: return "retro";
+        case SoundProfile::Mellow: return "mellow";
+        case SoundProfile::Airy: return "airy";
+        case SoundProfile::Crisp: return "crisp";
         default: return "off";
     }
 }
@@ -42,13 +42,22 @@ inline SoundProfile ParseSoundProfile(const char* value)
 {
     if (!value)
         return SoundProfile::Off;
+    if (!strcasecmp(value, "retro"))
+        return SoundProfile::Retro;
+    if (!strcasecmp(value, "mellow"))
+        return SoundProfile::Mellow;
+    if (!strcasecmp(value, "airy"))
+        return SoundProfile::Airy;
+    if (!strcasecmp(value, "crisp"))
+        return SoundProfile::Crisp;
+    // The first build named the styles after consoles; keep those saved values.
     if (!strcasecmp(value, "ds"))
-        return SoundProfile::Ds;
+        return SoundProfile::Retro;
     if (!strcasecmp(value, "dslite"))
-        return SoundProfile::DsLite;
+        return SoundProfile::Mellow;
     if (!strcasecmp(value, "dsi"))
-        return SoundProfile::Dsi;
+        return SoundProfile::Airy;
     if (!strcasecmp(value, "dsixl"))
-        return SoundProfile::DsiXl;
+        return SoundProfile::Crisp;
     return SoundProfile::Off;
 }

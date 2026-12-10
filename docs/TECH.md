@@ -221,8 +221,8 @@ boot.
 
 Menu sounds are generated at runtime (no sampled console audio) and played on
 sound channels 2 and 5, so they mix with the background music streaming on
-channels 0 and 1. The Sound sheet picks Off, DS, DS Lite, DSi or DSi XL; the
-profile changes the waveform, pitch and envelope of the move, confirm and back
+channels 0 and 1. The Sound sheet picks Off, Retro, Mellow, Airy or Crisp; the
+style changes the waveform, pitch and envelope of the move, confirm and back
 cues.
 
 ### Appearance icon and preview

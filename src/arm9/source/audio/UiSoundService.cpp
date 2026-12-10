@@ -98,22 +98,22 @@ void UiSoundService::Build()
     u32 dutyPercent;
     switch (_profile)
     {
-        case SoundProfile::Ds:
+        case SoundProfile::Retro:
             baseFrequency = 1046;
             square = true;
             dutyPercent = 50;
             break;
-        case SoundProfile::DsLite:
+        case SoundProfile::Mellow:
             baseFrequency = 880;
             square = false;
             dutyPercent = 50;
             break;
-        case SoundProfile::Dsi:
+        case SoundProfile::Airy:
             baseFrequency = 1318;
             square = false;
             dutyPercent = 50;
             break;
-        case SoundProfile::DsiXl:
+        case SoundProfile::Crisp:
         default:
             baseFrequency = 1174;
             square = true;
