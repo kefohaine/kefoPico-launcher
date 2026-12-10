@@ -129,11 +129,10 @@ void ScreenshotsProcess::Run()
     Select(0);
     if (!_previewDirty)
     {
-        // A flat theme colour instead of stale vram when the shot can't be read.
-        auto placeholderColor = scheme.GetColor(md::sys::color::surfaceContainerLow);
-        u16 placeholder = ColorConverter::ToXBGR555(Rgb<5, 5, 5>(placeholderColor));
+        // Loud magenta instead of stale vram when the shot can't be read, so a
+        // failed load cannot be mistaken for a dark screenshot.
         for (u32 i = 0; i < 256 * 256; i++)
-            sPreview[i] = placeholder;
+            sPreview[i] = 0x7C1F;
         DC_FlushRange(sPreview, sizeof(sPreview));
         _previewDirty = true;
     }
@@ -371,7 +370,10 @@ void ScreenshotsProcess::Update()
     {
         int idx = _scroll + i;
         _rows[i]->SetPosition(16, 40 + i * 24);
-        _rows[i]->SetText(idx < (int)_count ? _names[idx] : "");
+        if (_count == 0)
+            _rows[i]->SetText(i == 0 ? "No screenshots" : "");
+        else
+            _rows[i]->SetText(idx < (int)_count ? _names[idx] : "");
         bool selected = idx == _selected;
         _rows[i]->SetBackgroundColor(selected ? selectedBack : back);
         _rows[i]->SetForegroundColor(selected ? scheme.onSurface : scheme.onSurfaceVariant);
