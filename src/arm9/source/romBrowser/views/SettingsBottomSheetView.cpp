@@ -44,7 +44,7 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
         { controllerIconTiles, controllerIconTilesLen }
     };
 
-    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::Menu, nullptr);
+    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::Menu, &kIcons[ITEM_AUDIO_FEEDBACK]);
     AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
     AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
