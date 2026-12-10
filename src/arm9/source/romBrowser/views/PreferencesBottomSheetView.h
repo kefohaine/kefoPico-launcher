@@ -5,14 +5,17 @@
 
 class MaterialColorScheme;
 class IFontRepository;
+class IAppSettingsService;
+class TaskQueueBase;
 
 /// @brief The Preferences sheet: Language, Appearance, Display and Cheats as
-///        standard menu rows.
+///        standard menu rows. Language cycles in place.
 class PreferencesBottomSheetView : public MenuSheetView
 {
     SHARED_ONLY(PreferencesBottomSheetView)
 
 public:
+    void Update() override;
     void Activate(int index) override;
 
 protected:
@@ -29,7 +32,14 @@ private:
     };
 
     DisplaySettingsViewModel* _viewModel;
+    IAppSettingsService* _settings;
+    bool _pendingRestart = false;
 
     PreferencesBottomSheetView(DisplaySettingsViewModel* viewModel,
-        const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
+        IAppSettingsService* settings, const MaterialColorScheme* materialColorScheme,
+        const IFontRepository* fontRepository);
+
+    int CurrentLanguageIndex() const;
+    const char* CurrentLanguageLabel() const;
+    void CycleLanguage();
 };

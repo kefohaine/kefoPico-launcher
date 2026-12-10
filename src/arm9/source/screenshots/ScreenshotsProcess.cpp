@@ -33,6 +33,12 @@ namespace
     // uses (BG2 map base 2), so it anchors at the top of the screen.
     u16 sPreview[256 * 192] alignas(32);
     constexpr u32 kPreviewVramOffset = 0x8000;
+
+    class ScreenshotListView : public ViewContainer
+    {
+    public:
+        Rectangle GetBounds() const override { return Rectangle(0, 0, 256, 192); }
+    };
 }
 
 ScreenshotsProcess::ScreenshotsProcess(IAppSettingsService& appSettingsService)
@@ -88,6 +94,13 @@ void ScreenshotsProcess::Run()
     {
         gProcessManager.Goto<App>();
     }, nullptr);
+
+    _listView = std::make_unique<ScreenshotListView>();
+    _listView->AddChildTail(_backButton.GetPointer());
+    _listView->AddChildTail(_titleLabel.GetPointer());
+    for (auto& row : _rows)
+        _listView->AddChildTail(row.GetPointer());
+    _listView->InitVram(_mainVramContext);
 
     ScanFiles();
     Select(0);
@@ -349,6 +362,7 @@ void ScreenshotsProcess::Update()
         _rows[i]->SetBackgroundColor(selected ? selectedBack : back);
         _rows[i]->SetForegroundColor(selected ? scheme.onSurface : scheme.onSurfaceVariant);
     }
+    _listView->Update();
 }
 
 void ScreenshotsProcess::Draw()
@@ -367,10 +381,7 @@ void ScreenshotsProcess::Draw()
     if (_bottomBackground)
         _bottomBackground->Draw(mainGraphicsContext);
 
-    _backButton->Draw(mainGraphicsContext);
-    _titleLabel->Draw(mainGraphicsContext);
-    for (int i = 0; i < VISIBLE_ROWS; i++)
-        _rows[i]->Draw(mainGraphicsContext);
+    _listView->Draw(mainGraphicsContext);
 
     _mainObjPltt.EndOfFrame();
     Gx::SwapBuffers(GX_XLU_SORT_MANUAL, GX_DEPTH_MODE_Z);
@@ -399,9 +410,7 @@ void ScreenshotsProcess::VBlank()
     if (_bottomBackground)
         _bottomBackground->VBlank();
 
-    _titleLabel->VBlank();
-    for (int i = 0; i < VISIBLE_ROWS; i++)
-        _rows[i]->VBlank();
+    _listView->VBlank();
 
     // The selected image fills the top screen in mode 5, like the theme
     // selector's preview.

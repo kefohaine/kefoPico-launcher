@@ -55,12 +55,12 @@ up/down; its title row says how many items are showing.
 ## Preferences
 
 **Preferences** has **Language**, **Appearance**, **Display** and **Cheats**
-rows. Language follows the console by default; opening it lists **System**,
-English, Français, Deutsch, Italiano and Español, and choosing one saves it and
-restarts the launcher. Appearance opens the theme selector, previewing the
-selected theme on the top screen; choosing one restarts the launcher. Display
-holds Layout, Sorting and Light; Cheats opens the cheats sheet for the game
-selected in the browser.
+rows. Language follows the console by default; A cycles it through **System**,
+English, Français, Deutsch, Italiano and Español, saving and restarting the
+launcher. Appearance opens the theme selector, previewing the selected theme on
+the top screen; choosing one restarts the launcher. Display holds Layout,
+Sorting and Light; Cheats opens the cheats sheet for the game selected in the
+browser.
 
 A Japanese, Chinese or Korean console falls back to English, since the bundled
 fonts cannot draw those interfaces.

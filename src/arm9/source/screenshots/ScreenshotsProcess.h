@@ -13,6 +13,7 @@
 #include "gui/input/SampledInputProvider.h"
 #include "gui/input/TouchInputSource.h"
 #include "gui/views/Label2DView.h"
+#include "gui/views/ViewContainer.h"
 #include "romBrowser/views/IconButton2DView.h"
 #include "themes/ITheme.h"
 #include "services/process/IProcess.h"
@@ -66,6 +67,7 @@ private:
 
     SharedPtr<Label2DView> _titleLabel;
     SharedPtr<Label2DView> _rows[VISIBLE_ROWS];
+    std::unique_ptr<ViewContainer> _listView;
 
     char _names[MAX_FILES][NAME_LENGTH];
     u32 _count = 0;

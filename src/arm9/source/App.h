@@ -157,8 +157,6 @@ private:
     void HandleShowDisplayTrigger();
     void HandleHideDisplayTrigger();
     void HandleShowAppearanceTrigger();
-    void HandleShowLanguageTrigger();
-    void HandleHideLanguageTrigger();
     void HandleShowLibraryTrigger();
     void HandleHideLibraryTrigger();
     void HandleShowSavesTrigger();

@@ -58,8 +58,6 @@ public:
     void ShowScreenshots() override;
     void ShowCheatsForSelectedGame() override;
     void ShowAppearance() override;
-    void ShowLanguage() override;
-    void HideLanguage() override;
     void ShowFilters() override;
     void HideFilters() override;
     void ShowAbout() override;

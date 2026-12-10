@@ -40,7 +40,6 @@
 #include "romBrowser/views/PreferencesBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "settings/SettingsProcess.h"
-#include "romBrowser/views/LanguageBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
 #include "themes/ThemeInfoFactory.h"
@@ -430,16 +429,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleShowAppearanceTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowLanguage:
-        {
-            HandleShowLanguageTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideLanguage:
-        {
-            HandleHideLanguageTrigger();
-            break;
-        }
         case RomBrowserStateTrigger::ShowLibrary:
         {
             HandleShowLibraryTrigger();
@@ -570,8 +559,8 @@ void App::HandleHideGameInfoTrigger()
 void App::HandleShowDisplaySettingsTrigger()
 {
     auto preferencesDialog = PreferencesBottomSheetView::CreateShared(
-        &_displaySettingsBottomSheetViewModel, &_theme->GetMaterialColorScheme(),
-        _theme->GetFontRepository());
+        &_displaySettingsBottomSheetViewModel, &_appSettingsService,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(preferencesDialog));
 }
 
@@ -600,20 +589,6 @@ void App::HandleShowAppearanceTrigger()
 {
     // The theme selector is its own process, as it was before the sheet.
     gProcessManager.Goto<SettingsProcess>();
-}
-
-void App::HandleShowLanguageTrigger()
-{
-    auto dialog = LanguageBottomSheetView::CreateShared(
-        &_appSettingsService, &_romBrowserController,
-        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(dialog));
-}
-
-void App::HandleHideLanguageTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowLibraryTrigger()

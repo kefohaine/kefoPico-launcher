@@ -887,16 +887,6 @@ void RomBrowserController::ShowAppearance()
     _stateMachine.Fire(RomBrowserStateTrigger::ShowAppearance);
 }
 
-void RomBrowserController::ShowLanguage()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowLanguage);
-}
-
-void RomBrowserController::HideLanguage()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideLanguage);
-}
-
 void RomBrowserController::SetRomBrowserDisplaySettings(
     const RomBrowserDisplaySettings& romBrowserDisplaySettings)
 {

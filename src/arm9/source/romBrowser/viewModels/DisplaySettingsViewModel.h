@@ -97,9 +97,9 @@ public:
         _romBrowserController->ShowAppearance();
     }
 
-    void ShowLanguage()
+    TaskQueueBase* GetIoTaskQueue() const
     {
-        _romBrowserController->ShowLanguage();
+        return _romBrowserController->GetIoTaskQueue();
     }
 
 private:
