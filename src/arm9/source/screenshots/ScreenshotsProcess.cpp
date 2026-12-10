@@ -455,16 +455,13 @@ void ScreenshotsProcess::VBlank()
 
     _listView->VBlank();
 
-    // The selected image fills the top screen in mode 5, like the theme
-    // selector's preview. Only BG2 stays on: no leftover window or sprite
-    // from the App may sit over the bitmap.
+    // TEMPORARY diagnostic: no background at all, so the upper screen shows
+    // the sub engine backdrop. Magenta means the sub engine drives the top
+    // screen and the bitmap path is what fails; black means it never gets there.
     u32 subCnt = REG_DISPCNT_SUB;
-    subCnt &= ~((1 << 8) | (1 << 9) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 15));
-    REG_DISPCNT_SUB = (subCnt & ~0xF) | 5 | (1 << 10);
-    REG_BG2CNT_SUB = 0x4084; // 256x256 16bpp bitmap at the sub BG VRAM base
-    REG_BG2HOFS_SUB = 0;
-    REG_BG2VOFS_SUB = 0;
-    gfx_setSubBg2Affine(256, 0, 0, 256, 0, 0);
+    subCnt &= ~((1 << 8) | (1 << 9) | (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 15));
+    REG_DISPCNT_SUB = subCnt & ~0xF;
+    GFX_PLTT_BG_SUB[0] = 0x7C1F;
     // TEMPORARY diagnostic: green at the buffer start, blue where a base-2
     // bitmap would start (0x8000 bytes in). Whichever shows at the top names
     // the base the sub engine reads. Remove once confirmed.
