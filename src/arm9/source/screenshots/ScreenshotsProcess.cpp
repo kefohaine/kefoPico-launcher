@@ -100,11 +100,10 @@ void ScreenshotsProcess::Run()
     const auto& scheme = _theme->GetMaterialColorScheme();
     const auto& fonts = _theme->GetFontRepository();
 
-    _titleLabel = Label2DView::CreateShared(140, 16, 32, fonts->GetFont(FontType::Medium11));
+    _titleLabel = Label2DView::CreateShared(108, 16, 32, fonts->GetFont(FontType::Medium11));
     _titleLabel->SetText(I18n::Get(Str::Screenshots));
-    _backHint = Label2DView::CreateShared(84, 16, 16, fonts->GetFont(FontType::Regular10));
-    _backHint->SetHorizontalAlignment(Alignment::End);
-    _backHint->SetText("B: Back");
+    _rangeLabel = Label2DView::CreateShared(84, 16, 24, fonts->GetFont(FontType::Regular10));
+    _rangeLabel->SetHorizontalAlignment(Alignment::End);
 
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
@@ -112,20 +111,28 @@ void ScreenshotsProcess::Run()
         _rows[i]->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
     }
 
+    _buttonVram = IconButton2DView::UploadGraphics(_mainObjVram);
+    _backButton = IconButton2DView::CreateShared(IconButtonView::Type::Standard,
+        IconButtonView::State::NoToggle, md::sys::color::inverseOnSurface, &scheme);
+    _backButton->SetGraphics(_buttonVram);
+    _backButton->SetPosition(8, 8);
+    _backIconVram = _mainObjVram.Alloc(backIconTilesLen);
+    dma_ntrCopy32(3, backIconTiles, _mainObjVram.GetVramAddress(_backIconVram), backIconTilesLen);
+    _backButton->SetIconVramOffset(_backIconVram);
+    _backButton->SetAction([] (IconButtonView* sender, void* arg)
+    {
+        gProcessManager.Goto<App>();
+    }, nullptr);
+
     _listView = std::make_unique<ScreenshotListView>();
+    _listView->AddChildTail(_backButton.GetPointer());
     _listView->AddChildTail(_titleLabel.GetPointer());
-    _listView->AddChildTail(_backHint.GetPointer());
+    _listView->AddChildTail(_rangeLabel.GetPointer());
     for (auto& row : _rows)
         _listView->AddChildTail(row.GetPointer());
     _listView->InitVram(_mainVramContext);
 
     ScanFiles();
-
-    // Show how many shots were found; with none there is nothing to preview.
-    char title[48];
-    mini_snprintf(title, sizeof(title), "%s %u", I18n::Get(Str::Screenshots), _count);
-    _titleLabel->SetText(title);
-
     Select(0);
     if (!_previewDirty)
     {
@@ -347,6 +354,24 @@ void ScreenshotsProcess::HandleInput()
         Select(_selected - 1);
     else if (_inputRepeater.Triggered(InputKey::DpadDown))
         Select(_selected + 1);
+
+    Point touchPoint;
+    if (_inputRepeater.Triggered(InputKey::Touch) &&
+        _inputRepeater.GetCurrentTouchPoint(touchPoint))
+    {
+        _backButton->HandlePenDown(touchPoint, _focusManager);
+        _lastTouchPoint = touchPoint;
+    }
+    else if (_inputRepeater.Released(InputKey::Touch))
+    {
+        _backButton->HandlePenUp(_lastTouchPoint, _focusManager);
+    }
+    else if (_inputRepeater.Current(InputKey::Touch) &&
+        _inputRepeater.GetCurrentTouchPoint(touchPoint))
+    {
+        _backButton->HandlePenMove(touchPoint, _focusManager);
+        _lastTouchPoint = touchPoint;
+    }
 }
 
 void ScreenshotsProcess::Update()
@@ -360,12 +385,24 @@ void ScreenshotsProcess::Update()
     const auto& scheme = _theme->GetMaterialColorScheme();
     auto back = scheme.GetColor(md::sys::color::surfaceContainerLow);
     auto selectedBack = scheme.GetColor(md::sys::color::surfaceContainerHighest);
-    _titleLabel->SetPosition(16, 12);
+    _titleLabel->SetPosition(48, 12);
     _titleLabel->SetBackgroundColor(back);
     _titleLabel->SetForegroundColor(scheme.onSurface);
-    _backHint->SetPosition(160, 12);
-    _backHint->SetBackgroundColor(back);
-    _backHint->SetForegroundColor(scheme.onSurfaceVariant);
+    char range[24];
+    if (_count == 0)
+        mini_snprintf(range, sizeof(range), "0/0");
+    else
+    {
+        int first = _scroll + 1;
+        int last = _scroll + VISIBLE_ROWS;
+        if (last > (int)_count)
+            last = (int)_count;
+        mini_snprintf(range, sizeof(range), "%d-%d/%u", first, last, _count);
+    }
+    _rangeLabel->SetPosition(160, 12);
+    _rangeLabel->SetBackgroundColor(back);
+    _rangeLabel->SetForegroundColor(scheme.onSurfaceVariant);
+    _rangeLabel->SetText(range);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
         int idx = _scroll + i;
@@ -428,11 +465,14 @@ void ScreenshotsProcess::VBlank()
     REG_BG2HOFS_SUB = 0;
     REG_BG2VOFS_SUB = 0;
     gfx_setSubBg2Affine(256, 0, 0, 256, 0, 0);
-    // TEMPORARY diagnostic: a green band on the preview proves where the
-    // sub engine actually reads the bitmap from. Remove once confirmed.
+    // TEMPORARY diagnostic: green at the buffer start, blue where a base-2
+    // bitmap would start (0x8000 bytes in). Whichever shows at the top names
+    // the base the sub engine reads. Remove once confirmed.
     for (u32 i = 0; i < 256 * 16; i++)
+    {
         sPreview[i] = 0x03E0;
-    DC_FlushRange(sPreview, sizeof(sPreview));
-    dma_ntrCopy32(3, sPreview, GFX_BG_SUB, sizeof(sPreview));
+        sPreview[64 * 256 + i] = 0x7C00;
+    }
+    memcpy((void*)GFX_BG_SUB, sPreview, sizeof(sPreview));
     _previewDirty = false;
 }

@@ -61,8 +61,12 @@ private:
 
     FocusManager _focusManager;
 
+    IconButton2DView::VramToken _buttonVram;
+    u32 _backIconVram = 0;
+    SharedPtr<IconButton2DView> _backButton;
+
     SharedPtr<Label2DView> _titleLabel;
-    SharedPtr<Label2DView> _backHint;
+    SharedPtr<Label2DView> _rangeLabel;
     SharedPtr<Label2DView> _rows[VISIBLE_ROWS];
     std::unique_ptr<ViewContainer> _listView;
 
