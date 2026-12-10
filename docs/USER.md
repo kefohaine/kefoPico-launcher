@@ -35,7 +35,7 @@ most played game and two actions:
 - The **most played game** button shows the game title and `played Nx`, with a
   gold frame and star. A or a tap launches it, exactly as its row would in the
   browser.
-- **Saves** lists the save files under `/_pico/saves`. A turns one off or on
+- **Saves** lists the save files under `/_pico/custom/saves`. A turns one off or on
   by adding or removing its `.off` suffix (experimental).
 - **Screenshots** lists the saved pairs under
   `/_pico/custom/screenshots` and shows the selected shot on the top screen.
@@ -75,13 +75,14 @@ gold star marks the most-launched game. Launches record a count and date unless
 
 ## Saves
 
-Saves live in `/_pico/saves`, mirroring the game folder: `/Games/nds/Some
-Game.nds` → `/_pico/saves/Games/nds/Some Game.sav`, with `.sav1` to `.sav7` for
-extra slots.
+Saves live in `/_pico/custom/saves`, mirroring the game folder:
+`/Games/nds/Some Game.nds` → `/_pico/custom/saves/Games/nds/Some Game.sav`, with
+`.sav1` to `.sav7` for extra slots. A `/_pico/saves` tree from an older build is
+moved there once at startup.
 
 The next-to-ROM copies are backups. At startup and before a launch the launcher
 mirrors the manager save next to the ROM; if a save is missing from
-`/_pico/saves`, its local copy is deleted at the next sync. Games start from the
+`/_pico/custom/saves`, its local copy is deleted at the next sync. Games start from the
 manager file, so the manager is authoritative.
 
 Pressing A on a DS game with extra saves opens the picker; **New save** uses
@@ -118,4 +119,4 @@ their defaults; `tags.json` is kept.
 
 kefoPico-only files live under `/_pico/custom/`: favorites, completed marks,
 launch records and save-slot metadata in `tags.json`, plus `screenshots/`.
-The save manager is `/_pico/saves/`. See the [technical reference](TECH.md#game-data).
+The save manager is `/_pico/custom/saves/`. See the [technical reference](TECH.md#game-data).

@@ -32,7 +32,7 @@ are listed.
   — each opening its own sheet. The screenshot gallery is a sheet, not a
   separate process. Filter has On/Off toggles for Favorites, Completed and
   Unplayed, showing the union when several are on.
-- Games start from next-to-ROM saves; `/_pico/saves` mirrors them and wins
+- Games start from next-to-ROM saves; `/_pico/custom/saves` mirrors them and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.
 - `gamedata.json` is now `tags.json`.
 - `tags.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the

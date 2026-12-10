@@ -1,7 +1,7 @@
 #pragma once
 #include "romBrowser/IRomBrowserController.h"
 
-/// @brief View model for the experimental Saves sheet. Scans /_pico/saves on
+/// @brief View model for the experimental Saves sheet. Scans /_pico/custom/saves on
 ///        the IO thread and lists every save file; a save is disabled by
 ///        renaming it with an ".off" suffix. The scan state is a file-static
 ///        buffer, like the library's.
@@ -10,7 +10,7 @@ class SavesViewModel
 public:
     struct Entry
     {
-        /// @brief Path below /_pico/saves, including ".off" when disabled.
+        /// @brief Path below /_pico/custom/saves, including ".off" when disabled.
         char relative[256];
         bool disabled;
     };

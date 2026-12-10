@@ -17,7 +17,7 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `_pico/` — the stock SD-card folder for themes, settings and loader files;
   kefoPico does not bundle it.
 - `_pico/custom/` — kefoPico-only data: `tags.json` and `screenshots/`.
-- `_pico/saves/` — the authoritative save manager; next-to-ROM files are backups.
+- `_pico/custom/saves/` — the authoritative save manager; next-to-ROM files are backups.
 - `tools/` — desktop helper scripts.
 - `builder/` — the Makefiles and newlib license, invoked by `build.sh`.
 - `libs/` — the libtwl submodule.
@@ -62,13 +62,13 @@ navigates to the game's folder and launches it. Badges come from each entry in
 
 ## Save files
 
-DS saves live in `/_pico/saves/`, mirroring the game folder:
-`/Games/nds/Some Game.nds` uses `/_pico/saves/Games/nds/Some Game.sav`, with
-`.sav1` to `.sav7` for extra slots. Pico Loader gets that manager path in
-`savePath`.
+DS saves live in `/_pico/custom/saves/`, mirroring the game folder:
+`/Games/nds/Some Game.nds` uses `/_pico/custom/saves/Games/nds/Some Game.sav`, with
+`.sav1` to `.sav7` for extra slots. A `/_pico/saves` tree from an older build is
+moved there once at startup. Pico Loader gets that manager path in `savePath`.
 
-`/_pico/saves/.mirror` records the mirrored paths. At startup each manager save
-is copied next to its ROM; before a launch the selected save is synced too. A
+`/_pico/custom/saves/.mirror` records the mirrored paths. At startup each manager
+save is copied next to its ROM; before a launch the selected save is synced too. A
 path in `.mirror` whose manager file is gone has its local backup deleted at the
 next sync. The manager always wins.
 

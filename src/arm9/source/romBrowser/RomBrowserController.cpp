@@ -46,10 +46,11 @@ RomBrowserController::RomBrowserController(
 
 namespace
 {
-    constexpr const char* kSavesFolder = "/_pico/saves";
-    constexpr u32 kSavesFolderLength = 12; // strlen("/_pico/saves")
+    constexpr const char* kSavesFolder = "/_pico/custom/saves";
+    constexpr u32 kSavesFolderLength = 19; // strlen("/_pico/custom/saves")
+    constexpr const char* kLegacySavesFolder = "/_pico/saves";
 
-    // The save path for the current folder: /_pico/saves plus the current folder's path
+    // The save path for the current folder: the saves folder plus the current folder's path
     // below the card root, so games with the same file name in different folders
     // never share a save.
     FRESULT BuildSavesFolderPath(TCHAR* buffer, u32 bufferLength)
@@ -166,8 +167,8 @@ namespace
         return FR_OK;
     }
 
-    constexpr const char* kMirrorManifest = "/_pico/saves/.mirror";
-    constexpr const char* kMirrorManifestTmp = "/_pico/saves/.mirror.tmp";
+    constexpr const char* kMirrorManifest = "/_pico/custom/saves/.mirror";
+    constexpr const char* kMirrorManifestTmp = "/_pico/custom/saves/.mirror.tmp";
 
     bool IsMirrorPath(const char* relativePath)
     {
@@ -213,9 +214,11 @@ namespace
                 u32 lineLength = strlen(line);
                 TCHAR savesPath[256];
                 TCHAR outsidePath[256];
-                if (20 + lineLength + 1 <= sizeof(savesPath) && 1 + lineLength + 1 <= sizeof(outsidePath))
+                if (kSavesFolderLength + 1 + lineLength + 1 <= sizeof(savesPath) &&
+                    1 + lineLength + 1 <= sizeof(outsidePath))
                 {
-                    strcpy(savesPath, "/_pico/saves/");
+                    strcpy(savesPath, kSavesFolder);
+                    strcat(savesPath, "/");
                     strcat(savesPath, line);
                     strcpy(outsidePath, "/");
                     strcat(outsidePath, line);
@@ -326,8 +329,25 @@ namespace
         return result;
     }
 
+    // Saves used to live in /_pico/saves. Move that tree once, in place, so
+    // existing saves keep working after the folder moved under custom/.
+    void MigrateLegacySavesFolder()
+    {
+        FILINFO info;
+        if (f_stat(kSavesFolder, &info) == FR_OK)
+            return;
+        if (f_stat(kLegacySavesFolder, &info) != FR_OK || !(info.fattrib & AM_DIR))
+            return;
+        EnsureDirectory("/_pico/custom");
+        FRESULT result = f_rename(kLegacySavesFolder, kSavesFolder);
+        if (result != FR_OK)
+            LOG_ERROR("Couldn't move %s to %s (%d)\n", kLegacySavesFolder, kSavesFolder, result);
+    }
+
     void SyncSaves()
     {
+        MigrateLegacySavesFolder();
+
         Directory savesDirectory;
         if (savesDirectory.Open(kSavesFolder) != FR_OK)
         {
@@ -1229,7 +1249,7 @@ void RomBrowserController::SetPicoLoaderParams() const
 }
 
 // Picks the save the loader uses: the local save next to the ROM (slot 0 is the
-// plain .sav, slots 1-9 use .savN). /_pico/saves mirrors the same relative path;
+// plain .sav, slots 1-9 use .savN). /_pico/custom/saves mirrors the same relative path;
 // the newer copy is copied to the other side, and the manager wins ties. A save
 // path that cannot be built turns the launch away.
 RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()

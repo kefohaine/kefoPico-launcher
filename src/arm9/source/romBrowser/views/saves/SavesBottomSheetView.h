@@ -8,7 +8,7 @@
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief Experimental Saves sheet: every save file under /_pico/saves, with
+/// @brief Experimental Saves sheet: every save file under /_pico/custom/saves, with
 ///        A turning one off or on by adding or removing its ".off" suffix.
 class SavesBottomSheetView : public BottomSheetView
 {

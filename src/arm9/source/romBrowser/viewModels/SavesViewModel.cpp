@@ -10,7 +10,7 @@
 
 namespace
 {
-    constexpr const char* kSavesDir = "/_pico/saves";
+    constexpr const char* kSavesDir = "/_pico/custom/saves";
     constexpr u32 kMaxEntries = 256;
 
     struct PendingDir
