@@ -7,6 +7,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "i18n/I18n.h"
+#include "romBrowser/views/SheetUtils.h"
 #include "SavesBottomSheetView.h"
 
 #define TITLE_X             sheet::TitleX
@@ -31,25 +32,14 @@ SavesBottomSheetView::SavesBottomSheetView(SharedPtr<SavesViewModel> viewModel,
     : _viewModel(std::move(viewModel))
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25,
+    _titleLabel = sheet::AddLabel(*this,fontRepository, FontType::Medium11, TITLE_WIDTH, 25,
         I18n::Get(Str::Saves), Alignment::Start);
-    _statusLabel = AddLabel(fontRepository, FontType::Regular10, STATUS_WIDTH, 40, "", Alignment::Start);
+    _statusLabel = sheet::AddLabel(*this,fontRepository, FontType::Regular10, STATUS_WIDTH, 40, "", Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
-        _rows[i] = AddLabel(fontRepository, FontType::Regular10, ROW_WIDTH, ROW_MAX_CHARS, "", Alignment::Start);
-        _states[i] = AddLabel(fontRepository, FontType::Regular10, STATE_WIDTH, 8, "", Alignment::End);
+        _rows[i] = sheet::AddLabel(*this,fontRepository, FontType::Regular10, ROW_WIDTH, ROW_MAX_CHARS, "", Alignment::Start);
+        _states[i] = sheet::AddLabel(*this,fontRepository, FontType::Regular10, STATE_WIDTH, 8, "", Alignment::End);
     }
-}
-
-SharedPtr<Label2DView> SavesBottomSheetView::AddLabel(const IFontRepository* fontRepository,
-    FontType fontType, u32 width, u32 maxChars, const char* text, Alignment alignment)
-{
-    auto label = Label2DView::CreateShared(width, 16, maxChars, fontRepository->GetFont(fontType));
-    label->SetHorizontalAlignment(alignment);
-    label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
-    label->SetText(text);
-    AddChildTail(label.GetPointer());
-    return label;
 }
 
 void SavesBottomSheetView::RefreshRows()

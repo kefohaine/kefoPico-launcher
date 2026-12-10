@@ -41,8 +41,6 @@ private:
     SavesBottomSheetView(SharedPtr<SavesViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
 
-    SharedPtr<Label2DView> AddLabel(const IFontRepository* fontRepository, FontType fontType,
-        u32 width, u32 maxChars, const char* text, Alignment alignment);
     void RefreshRows();
     void EnsureVisible();
 };

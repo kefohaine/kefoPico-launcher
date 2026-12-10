@@ -57,9 +57,6 @@ private:
     LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
 
-    SharedPtr<Label2DView> AddLabel(const IFontRepository* fontRepository, FontType fontType,
-        u32 width, u32 maxChars, const char* text, Alignment alignment = Alignment::Start);
-    u32 LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const;
     void DrawIcon(GraphicsContext& graphicsContext, int x, int y, u32 vramOffset,
         const Rgb<8, 8, 8>& backColor, const Rgb<8, 8, 8>& tint) const;
     void UpdateTileNumbers();

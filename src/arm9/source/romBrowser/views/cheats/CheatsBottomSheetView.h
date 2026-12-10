@@ -56,5 +56,4 @@ private:
 
     void UpdateCheatList();
     void UpdateDescriptionText();
-    u32 LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const;
 };

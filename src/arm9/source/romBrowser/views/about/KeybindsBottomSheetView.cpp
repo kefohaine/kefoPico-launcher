@@ -7,6 +7,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "i18n/I18n.h"
+#include "romBrowser/views/SheetUtils.h"
 #include "../../IRomBrowserController.h"
 #include "KeybindsBottomSheetView.h"
 
@@ -40,26 +41,15 @@ KeybindsBottomSheetView::KeybindsBottomSheetView(IRomBrowserController* controll
     : _controller(controller)
     , _materialColorScheme(materialColorScheme)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, sheet::TitleWidth, 25,
+    _titleLabel = sheet::AddLabel(*this,fontRepository, FontType::Medium11, sheet::TitleWidth, 25,
         I18n::Get(Str::Keybinds), Alignment::Start);
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
-        _buttons[i] = AddLabel(fontRepository, FontType::Regular10, BUTTON_WIDTH, 10, "", Alignment::Start);
-        _actions[i] = AddLabel(fontRepository, FontType::Regular10, ACTION_WIDTH, 40, "", Alignment::Start);
+        _buttons[i] = sheet::AddLabel(*this,fontRepository, FontType::Regular10, BUTTON_WIDTH, 10, "", Alignment::Start);
+        _actions[i] = sheet::AddLabel(*this,fontRepository, FontType::Regular10, ACTION_WIDTH, 40, "", Alignment::Start);
     }
-    _rangeLabel = AddLabel(fontRepository, FontType::Medium7_5, RANGE_WIDTH, 32, "", Alignment::End);
+    _rangeLabel = sheet::AddLabel(*this,fontRepository, FontType::Medium7_5, RANGE_WIDTH, 32, "", Alignment::End);
     ShowFrom(0);
-}
-
-SharedPtr<Label2DView> KeybindsBottomSheetView::AddLabel(const IFontRepository* fontRepository,
-    FontType fontType, u32 width, u32 maxChars, const char* text, Alignment alignment)
-{
-    auto label = Label2DView::CreateShared(width, 16, maxChars, fontRepository->GetFont(fontType));
-    label->SetHorizontalAlignment(alignment);
-    label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
-    label->SetText(text);
-    AddChildTail(label.GetPointer());
-    return label;
 }
 
 void KeybindsBottomSheetView::ShowFrom(int scroll)

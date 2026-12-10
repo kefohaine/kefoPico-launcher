@@ -14,6 +14,7 @@
 #include "cheatSelector.h"
 #include "gui/DescendingStackVramManager.h"
 #include "i18n/I18n.h"
+#include "romBrowser/views/SheetUtils.h"
 #include "CheatsBottomSheetView.h"
 
 #define TITLE_LABEL_X               sheet::TitleX
@@ -95,16 +96,16 @@ void CheatsBottomSheetView::InitVram(const VramContext& vramContext)
     if (objVramManager)
     {
         _vramOffsets.folderIconVramOffset
-            = LoadSprite(*objVramManager, folderIconTiles, folderIconTilesLen);
+            = sheet::LoadSprite(*objVramManager,folderIconTiles, folderIconTilesLen);
         _vramOffsets.checkboxUncheckedIconVramOffset
-            = LoadSprite(*objVramManager, checkboxUncheckedTiles, checkboxUncheckedTilesLen);
+            = sheet::LoadSprite(*objVramManager,checkboxUncheckedTiles, checkboxUncheckedTilesLen);
         _vramOffsets.checkboxCheckedIconVramOffset
-            = LoadSprite(*objVramManager, checkboxCheckedTiles, checkboxCheckedTilesLen);
+            = sheet::LoadSprite(*objVramManager,checkboxCheckedTiles, checkboxCheckedTilesLen);
         _vramOffsets.cheatSelectorVramOffset
-            = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
+            = sheet::LoadSprite(*objVramManager,cheatSelectorTiles, cheatSelectorTilesLen);
         auto iconButtonVramToken = IconButton2DView::UploadGraphics(*objVramManager);
         _upButton->SetGraphics(iconButtonVramToken);
-        _upButton->SetIconVramOffset(LoadSprite(*objVramManager, upIconTiles, upIconTilesLen));
+        _upButton->SetIconVramOffset(sheet::LoadSprite(*objVramManager,upIconTiles, upIconTilesLen));
     }
 
     _objVramManager = vramContext.GetObjVramManager();
@@ -330,11 +331,4 @@ void CheatsBottomSheetView::UpdateDescriptionText()
         auto subEntries = cheatCategory->GetSubEntries(numberOfSubEntries);
         _descriptionLabel->SetText(subEntries[selectedItem].GetDescription());
     }
-}
-
-u32 CheatsBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const
-{
-    u32 vramOffset = vramManager.Alloc(tilesLength);
-    dma_ntrCopy32(3, tiles, vramManager.GetVramAddress(vramOffset), tilesLength);
-    return vramOffset;
 }

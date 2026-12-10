@@ -2,18 +2,16 @@
 #include "core/SharedPtr.h"
 #include "core/math/Rgb.h"
 #include "gui/Alignment.h"
-#include "romBrowser/views/BottomSheetView.h"
+#include "romBrowser/views/MenuSheetView.h"
 #include "gui/views/Label2DView.h"
-#include "romBrowser/views/MenuItemView.h"
 #include "romBrowser/viewModels/AboutViewModel.h"
 
 class MaterialColorScheme;
 class IFontRepository;
-class IVramManager;
 
 /// @brief The About sheet: credits/build on top, then Preferences and Keybinds.
 ///        Keybinds opens its own sheet.
-class AboutBottomSheetView : public BottomSheetView, public IMenuItemHost
+class AboutBottomSheetView : public MenuSheetView
 {
     SHARED_ONLY(AboutBottomSheetView)
 
@@ -21,10 +19,6 @@ public:
     void InitVram(const VramContext& vramContext) override;
     void Update() override;
     void Draw(GraphicsContext& graphicsContext) override;
-    bool HandleInput(const InputProvider& inputProvider, FocusManager& focusManager) override;
-    SharedPtr<View> MoveFocus(const SharedPtr<View>& currentFocus,
-        FocusMoveDirection direction, View* source) override;
-    void Focus(FocusManager& focusManager) override;
 
     void Activate(int index) override;
 
@@ -45,14 +39,9 @@ private:
     char _forkNameText[32] = {};
     char _buildText[96] = {};
     char _commitText[16] = {};
-    SharedPtr<MenuItemView> _items[ITEM_COUNT];
     u32 _logoVramOffset = 0;
     u32 _kefoIconVramOffset = 0;
 
     AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
-
-    SharedPtr<Label2DView> AddLabel(const IFontRepository* fontRepository, FontType fontType,
-        u32 width, u32 maxChars, const char* text, Alignment alignment);
-    u32 LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const;
 };

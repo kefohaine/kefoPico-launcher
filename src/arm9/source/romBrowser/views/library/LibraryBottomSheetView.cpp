@@ -20,6 +20,7 @@
 #include "libraryOutlineH.h"
 #include "libraryOutlineV.h"
 #include "i18n/I18n.h"
+#include "romBrowser/views/SheetUtils.h"
 #include "LibraryBottomSheetView.h"
 
 // Everything is placed from the sheet's top edge, which rests at y 32 once the
@@ -50,7 +51,8 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     , _materialColorScheme(materialColorScheme)
     , _fontRepository(fontRepository)
 {
-    _titleLabel = AddLabel(fontRepository, FontType::Medium11, TITLE_WIDTH, 25, I18n::Get(Str::Library));
+    _titleLabel = sheet::AddLabel(*this, fontRepository, FontType::Medium11,
+        TITLE_WIDTH, 25, I18n::Get(Str::Library), Alignment::Start);
 
     static const char* const kCaptions[TILE_COUNT] =
     {
@@ -61,9 +63,10 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     };
     for (u32 i = 0; i < TILE_COUNT; i++)
     {
-        _tileNumbers[i] = AddLabel(fontRepository, FontType::Medium11, TILE_NUMBER_WIDTH, 10, "0");
-        _tileCaptions[i] = AddLabel(fontRepository, FontType::Medium7_5, TILE_WIDTH, 15, kCaptions[i],
-            Alignment::Center);
+        _tileNumbers[i] = sheet::AddLabel(*this, fontRepository, FontType::Medium11,
+            TILE_NUMBER_WIDTH, 10, "0", Alignment::Start);
+        _tileCaptions[i] = sheet::AddLabel(*this, fontRepository, FontType::Medium7_5,
+            TILE_WIDTH, 15, kCaptions[i], Alignment::Center);
     }
 
     _mostPlayedButton = MostPlayedButtonView::CreateShared(materialColorScheme, fontRepository);
@@ -83,17 +86,6 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     }
 }
 
-SharedPtr<Label2DView> LibraryBottomSheetView::AddLabel(const IFontRepository* fontRepository,
-    FontType fontType, u32 width, u32 maxChars, const char* text, Alignment alignment)
-{
-    auto label = Label2DView::CreateShared(width, 16, maxChars, fontRepository->GetFont(fontType));
-    label->SetHorizontalAlignment(alignment);
-    label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
-    label->SetText(text);
-    AddChildTail(label.GetPointer());
-    return label;
-}
-
 void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
 {
     BottomSheetView::InitVram(vramContext);
@@ -107,34 +99,27 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
     static const u32 kTilesLength[TILE_COUNT] =
         { folderIconTilesLen, controllerIconTilesLen, smallHeartIconFilledTilesLen, checkIconTilesLen };
     for (u32 i = 0; i < TILE_COUNT; i++)
-        _tileIconVramOffsets[i] = LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
+        _tileIconVramOffsets[i] = sheet::LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
 
     static const unsigned int* const kItemTiles[ITEM_COUNT] =
         { folderIconTiles, picturesIconTiles };
     static const u32 kItemTilesLength[ITEM_COUNT] =
         { folderIconTilesLen, picturesIconTilesLen };
-    u32 selectorVramOffset = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
+    u32 selectorVramOffset = sheet::LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        _items[i]->SetIconVramOffset(LoadSprite(*objVramManager, kItemTiles[i], kItemTilesLength[i]));
+        _items[i]->SetIconVramOffset(sheet::LoadSprite(*objVramManager, kItemTiles[i], kItemTilesLength[i]));
         _items[i]->SetSelectorVramOffset(selectorVramOffset);
     }
 
     MostPlayedButtonView::VramOffsets buttonOffsets;
     buttonOffsets.selectorVramOffset = selectorVramOffset;
-    buttonOffsets.starVramOffset = LoadSprite(*objVramManager, starMarkerTiles, starMarkerTilesLen);
-    buttonOffsets.outlineHVramOffset = LoadSprite(*objVramManager,
+    buttonOffsets.starVramOffset = sheet::LoadSprite(*objVramManager, starMarkerTiles, starMarkerTilesLen);
+    buttonOffsets.outlineHVramOffset = sheet::LoadSprite(*objVramManager,
         libraryOutlineHTiles, libraryOutlineHTilesLen);
-    buttonOffsets.outlineVVramOffset = LoadSprite(*objVramManager,
+    buttonOffsets.outlineVVramOffset = sheet::LoadSprite(*objVramManager,
         libraryOutlineVTiles, libraryOutlineVTilesLen);
     _mostPlayedButton->SetVramOffsets(buttonOffsets);
-}
-
-u32 LibraryBottomSheetView::LoadSprite(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const
-{
-    u32 vramOffset = vramManager.Alloc(tilesLength);
-    dma_ntrCopy32(3, tiles, vramManager.GetVramAddress(vramOffset), tilesLength);
-    return vramOffset;
 }
 
 void LibraryBottomSheetView::UpdateTileNumbers()

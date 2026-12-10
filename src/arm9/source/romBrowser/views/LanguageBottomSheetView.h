@@ -1,31 +1,21 @@
 #pragma once
 #include "core/SharedPtr.h"
-#include "gui/Alignment.h"
-#include "BottomSheetView.h"
-#include "MenuItemView.h"
+#include "MenuSheetView.h"
 #include "i18n/I18n.h"
 
 class MaterialColorScheme;
 class IFontRepository;
 class IAppSettingsService;
 class IRomBrowserController;
-class IVramManager;
 
 /// @brief Picks the interface language: System (the console's language) or
 ///        one of the languages the bundled fonts can draw.
-class LanguageBottomSheetView : public BottomSheetView, public IMenuItemHost
+class LanguageBottomSheetView : public MenuSheetView
 {
     SHARED_ONLY(LanguageBottomSheetView)
 
 public:
-    void InitVram(const VramContext& vramContext) override;
-    void Update() override;
-    void Draw(GraphicsContext& graphicsContext) override;
-    bool HandleInput(const InputProvider& inputProvider, FocusManager& focusManager) override;
-    SharedPtr<View> MoveFocus(const SharedPtr<View>& currentFocus,
-        FocusMoveDirection direction, View* source) override;
     void Focus(FocusManager& focusManager) override;
-
     void Activate(int index) override;
 
 protected:
@@ -37,9 +27,6 @@ private:
 
     IAppSettingsService* _settings;
     IRomBrowserController* _controller;
-    const MaterialColorScheme* _materialColorScheme;
-    SharedPtr<Label2DView> _titleLabel;
-    SharedPtr<MenuItemView> _items[ITEM_COUNT];
     int _currentItem;
 
     LanguageBottomSheetView(IAppSettingsService* settings, IRomBrowserController* controller,
