@@ -455,21 +455,38 @@ void ScreenshotsProcess::VBlank()
 
     _listView->VBlank();
 
-    // TEMPORARY diagnostic: no background at all, so the upper screen shows
-    // the sub engine backdrop. Magenta means the sub engine drives the top
-    // screen and the bitmap path is what fails; black means it never gets there.
+    // TEMPORARY: the backdrop proved the sub engine drives the upper screen.
+    // Check that its BG vram window is readable, then try BG3 (App's cover
+    // layer) instead of BG2 for the bitmap.
+    GFX_BG_SUB[0] = 0x7C1F;
+    bool vramMapped = (GFX_BG_SUB[0] == 0x7C1F);
     u32 subCnt = REG_DISPCNT_SUB;
     subCnt &= ~((1 << 8) | (1 << 9) | (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 15));
-    REG_DISPCNT_SUB = subCnt & ~0xF;
-    GFX_PLTT_BG_SUB[0] = 0x7C1F;
-    // TEMPORARY diagnostic: green at the buffer start, blue where a base-2
-    // bitmap would start (0x8000 bytes in). Whichever shows at the top names
-    // the base the sub engine reads. Remove once confirmed.
+    if (!vramMapped)
+    {
+        REG_DISPCNT_SUB = subCnt & ~0xF;
+        GFX_PLTT_BG_SUB[0] = 0x001F; // red: sub BG vram window unusable
+        return;
+    }
+    // TEMPORARY: green at the buffer start, blue where a base-2 bitmap would
+    // start (0x8000 bytes in).
     for (u32 i = 0; i < 256 * 16; i++)
     {
-        sPreview[i] = 0x03E0;
-        sPreview[64 * 256 + i] = 0x7C00;
+        sPreview[i] = 0x03E0;              // green: base 0
+        sPreview[32 * 256 + i] = 0x03FF;   // yellow: base 0x4000
+        sPreview[64 * 256 + i] = 0x7C00;   // blue: base 0x8000
     }
     memcpy((void*)GFX_BG_SUB, sPreview, sizeof(sPreview));
     _previewDirty = false;
+
+    REG_DISPCNT_SUB = (subCnt & ~0xF) | 5 | (1 << 11);
+    REG_BG3CNT_SUB = 0x4084;
+    REG_BG3HOFS_SUB = 0;
+    REG_BG3VOFS_SUB = 0;
+    REG_BG3PA_SUB = 0x100;
+    REG_BG3PB_SUB = 0;
+    REG_BG3PC_SUB = 0;
+    REG_BG3PD_SUB = 0x100;
+    REG_BG3X_SUB = 0;
+    REG_BG3Y_SUB = 0;
 }
