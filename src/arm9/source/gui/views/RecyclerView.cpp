@@ -339,7 +339,6 @@ bool RecyclerView::HandleInput(const InputProvider& inputProvider, FocusManager&
         int bigStep = _adapter->GetBigStepTarget(selected, -direction);
         if (bigStep >= 0)
         {
-            _adapter->OnBigStepJump();
             EnsureVisible(bigStep, false);
             focusManager.Unfocus();
             SetSelectedItem(bigStep);

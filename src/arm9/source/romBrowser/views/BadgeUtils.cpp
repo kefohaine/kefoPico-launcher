@@ -11,6 +11,41 @@
 #include "MarkerColors.h"
 #include "BadgeUtils.h"
 
+namespace
+{
+    struct PaletteCache
+    {
+        const void* manager;
+        u32 rows[3];
+        bool valid[3];
+    };
+    PaletteCache sPaletteCache;
+}
+
+void badges::BeginFrame()
+{
+    sPaletteCache.manager = nullptr;
+    sPaletteCache.valid[0] = sPaletteCache.valid[1] = sPaletteCache.valid[2] = false;
+}
+
+static u32 GetBadgePalette(GraphicsContext& graphicsContext, int kind,
+    const Rgb<8, 8, 8>& edge, const Rgb<8, 8, 8>& fill)
+{
+    auto* paletteManager = &graphicsContext.GetPaletteManager();
+    if (sPaletteCache.manager != paletteManager)
+    {
+        sPaletteCache.manager = paletteManager;
+        sPaletteCache.valid[0] = sPaletteCache.valid[1] = sPaletteCache.valid[2] = false;
+    }
+    if (!sPaletteCache.valid[kind])
+    {
+        sPaletteCache.rows[kind] = paletteManager->AllocRow(
+            GradientPalette(edge, fill), 0, 192);
+        sPaletteCache.valid[kind] = true;
+    }
+    return sPaletteCache.rows[kind];
+}
+
 void badges::Upload(IVramManager& vramManager, u32 offsets[3])
 {
     const unsigned int* const tiles[3] = { heartMarkerTiles, checkMarkerTiles, starMarkerTiles };
@@ -41,6 +76,7 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[3],
     const Marker check = { completed, offsets[1], edgeOf(kCompletedGreen), kCompletedGreen };
     const Marker heart = { favorite, offsets[0], edgeOf(kFavoriteRed), kFavoriteRed };
     const Marker markers[3] = { star, check, heart };
+    const int kinds[3] = { 0, 1, 2 };
 
     int count = 0;
     for (const auto& marker : markers)
@@ -53,8 +89,8 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[3],
     {
         if (!marker.show)
             continue;
-        u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-            GradientPalette(marker.edge, marker.fill), y, y + SPRITE_SIZE);
+        u32 paletteRow = GetBadgePalette(graphicsContext, kinds[&marker - markers],
+            marker.edge, marker.fill);
         auto oams = graphicsContext.GetOamManager().AllocOams(1);
         OamBuilder::OamWithSize<SPRITE_SIZE, SPRITE_SIZE>(x, y, marker.vramOffset >> 7)
             .WithPalette16(paletteRow)

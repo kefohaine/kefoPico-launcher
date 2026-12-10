@@ -60,34 +60,6 @@ public:
 
     void Update() override;
 
-    void NotifyBigStepJump() override
-    {
-        _bigStepJumpPending = true;
-    }
-    bool ConsumeBigStepJump() override
-    {
-        if (!_bigStepJumpPending)
-            return false;
-        _bigStepJumpPending = false;
-        // The adapter reports the jump before it moves the selection, so the
-        // letter is read here instead, a frame later, from the item it landed
-        // on - which the browser view wrote back to the view model by now.
-        _bigStepLetter[0] = 0;
-        if (_romBrowserViewModel.IsValid())
-        {
-            int selected = _romBrowserViewModel->GetSelectedItem();
-            if (selected >= 0)
-            {
-                const char* name = _romBrowserViewModel->GetFileInfoManager()
-                    .GetItem(selected).GetFileName();
-                _bigStepLetter[0] = (char)toupper((unsigned char)name[0]);
-                _bigStepLetter[1] = 0;
-            }
-        }
-        return true;
-    }
-    const char* GetBigStepLetter() const override { return _bigStepLetter; }
-
     const SdFolder& GetSdFolder() const override { return *_sdFolder; }
     bool IsAtRoot() const override { return _isAtRoot; }
 
@@ -153,8 +125,6 @@ private:
     /// @brief Most played file name, cached by game data version.
     mutable u32 _mostPlayedVersion = 0xFFFFFFFF;
     mutable char _mostPlayedFileName[64] = {};
-    bool _bigStepJumpPending = false;
-    char _bigStepLetter[2] = {};
     volatile bool _isAtRoot = true;
     TCHAR _triggerGameCode[8];
 

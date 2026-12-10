@@ -45,8 +45,4 @@ public:
     /// @return The item to select, or -1 to fall back to paging.
     virtual int GetBigStepTarget(int fromIdx, int direction) const { return -1; }
 
-    /// @brief Called by the view right after it performs a GetBigStepTarget jump,
-    ///        so an adapter can react to it. Const like GetBigStepTarget: it does
-    ///        not change the adapter, only forwards elsewhere. Default does nothing.
-    virtual void OnBigStepJump() const { }
 };

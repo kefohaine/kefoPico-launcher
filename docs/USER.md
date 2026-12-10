@@ -17,7 +17,7 @@ and the launcher's own `_pico/` folder and `_picoboot.nds` are not listed there.
 | X | Toggle the selected game's favorite mark. |
 | Y | Open the selected game's actions sheet. |
 | Arrows | Navigate the menu. |
-| L / R | Leap by alphabetic initial in name-sorted folders. |
+| L / R | Jump straight to the next/previous initial's first game in name-sorted folders. |
 | START | Save a screenshot of both screens. |
 | SELECT | Pick a random game, show it, then launch it a second later. |
 
@@ -63,10 +63,8 @@ browser draws the same markers as the top screen on each game's cell: a red
 heart for favorites, a green check for completed, a gold star for the
 most-launched game.
 
-**Y** on a game opens its actions sheet: the game title, its maker code from the
-.nds, and **Favorite** / **Complete** buttons, each shown On or Off. The .nds
-header carries no publisher name, so the maker code is the closest the card
-offers.
+**Y** on a game opens its actions sheet. The sheet is blank for now; its
+actions are being added back one at a time.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

@@ -192,8 +192,6 @@ bool CarouselRecyclerView::HandleInput(const InputProvider& inputProvider, Focus
         // Let the adapter offer something better than a fixed step, such as the
         // next initial in a folder sorted by name.
         int bigStep = _adapter->GetBigStepTarget(_selectedItem->itemIdx, direction);
-        if (bigStep >= 0)
-            _adapter->OnBigStepJump();
         int selected = bigStep >= 0
             ? bigStep
             : std::clamp(_selectedItem->itemIdx + 10 * direction, 0, (int)_itemCount - 1);

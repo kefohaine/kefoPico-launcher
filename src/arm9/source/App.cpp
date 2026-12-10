@@ -32,6 +32,7 @@
 #include "romBrowser/views/SettingsBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/GameActionsBottomSheetView.h"
+#include "romBrowser/views/BadgeUtils.h"
 #include "settings/SettingsProcess.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
@@ -507,24 +508,8 @@ void App::HandleHideGameInfoTrigger()
 
 void App::HandleShowGameActionsTrigger()
 {
-    const auto& fileInfo = _romBrowserController.GetTriggerFileInfo();
-    const char16_t* gameTitle = nullptr;
-    const char* makerCode = nullptr;
-    auto romBrowserViewModel = _romBrowserController.GetRomBrowserViewModel();
-    if (romBrowserViewModel.IsValid())
-    {
-        int selectedItem = romBrowserViewModel->GetSelectedItem();
-        const auto* info = selectedItem >= 0
-            ? romBrowserViewModel->GetFileInfoManager().GetInternalFileInfo(selectedItem)
-            : nullptr;
-        if (info)
-        {
-            gameTitle = info->GetGameTitle();
-            makerCode = info->GetMakerCode();
-        }
-    }
     auto gameActionsDialog = GameActionsBottomSheetView::CreateShared(
-        &_romBrowserController, gameTitle, fileInfo.GetFileName(), makerCode,
+        &_romBrowserController, _romBrowserController.GetTriggerFileInfo().GetFileName(),
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(gameActionsDialog));
 }
@@ -702,24 +687,6 @@ void App::Update()
     // message is true, and it also puts it safely outside the picture.
     if (_toast)
     {
-        // An L/R jump crosses the list by whole initials, which is easy to lose
-        // your place in, so the letter landed on is said for a moment. The flag
-        // is drained every frame whether or not there is anything to show, so a
-        // jump is never kept to be announced later. It is read here, before
-        // this frame's input, so the jump it sees is last frame's - and by the
-        // end of that frame the browser view had already written the new
-        // selection back into the view model, which is where the name is read.
-        //
-        // Before the screenshot below on purpose: only one message shows at a
-        // time and the newest wins, and of the two the letter is the one that
-        // will be along again.
-        if (_romBrowserController.ConsumeBigStepJump())
-        {
-            const char* letter = _romBrowserController.GetBigStepLetter();
-            if (letter && letter[0] != 0)
-                _toast->Show(letter);
-        }
-
         switch (Screenshot::TakeResult())
         {
             case Screenshot::Result::Saved:
@@ -797,6 +764,7 @@ void App::Draw()
     _subOam.Clear();
     _mainObjPltt.Reset();
     _subObjPltt.Reset();
+    badges::BeginFrame();
     mainGraphicsContext.SetPriority(3);
     subGraphicsContext.SetPriority(2);
 

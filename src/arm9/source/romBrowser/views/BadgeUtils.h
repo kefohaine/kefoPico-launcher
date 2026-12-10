@@ -11,6 +11,11 @@ namespace badges
     constexpr int SPRITE_SIZE = 16;
     constexpr int STRIDE = 15;
 
+    /// @brief Clears the per-frame palette row cache; call once before drawing
+    ///        the browser so every cell reuses three rows instead of adding
+    ///        one per marker.
+    void BeginFrame();
+
     /// @brief Uploads the three marker sprites into \p offsets (heart, check, star).
     void Upload(IVramManager& vramManager, u32 offsets[3]);
 

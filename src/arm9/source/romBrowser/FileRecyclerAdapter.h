@@ -26,7 +26,6 @@ public:
 
     /// @brief Tells the controller an L/R jump happened, so the top screen shows
     ///        the letter chip for it (and not for plain d-pad moves).
-    void OnBigStepJump() const override;
 
     void SetIconFrameCounter(u32 iconFrameCounter)
     {
