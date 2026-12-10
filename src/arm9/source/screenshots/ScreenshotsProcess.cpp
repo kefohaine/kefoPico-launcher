@@ -86,6 +86,13 @@ void ScreenshotsProcess::Run()
     REG_BLDALPHA = 0;
     REG_MASTER_BRIGHT = 0;
     REG_MASTER_BRIGHT_SUB = 0;
+    // The App's top-screen windows/blend/mosaic would also clip the preview.
+    REG_WININ_SUB = 0;
+    REG_WINOUT_SUB = 0;
+    REG_BLDCNT_SUB = 0;
+    REG_BLDALPHA_SUB = 0;
+    REG_BLDY_SUB = 0;
+    REG_MOSAIC_SUB = 0;
     REG_DISPCNT_SUB = 0x40211015;
 
     LoadTheme();
@@ -400,6 +407,9 @@ void ScreenshotsProcess::VBlank()
     _inputRepeater.Update();
     _mainOam.Apply(GFX_OAM_MAIN);
     _mainObjPltt.Apply(GFX_PLTT_OBJ_MAIN);
+    // Wipe the App's top-screen sprites (the selected game's logo) instead of
+    // letting them sit over the preview bitmap.
+    _subOam.Apply(GFX_OAM_SUB);
 
     if (_bottomBackground)
         _bottomBackground->VBlank();
@@ -407,8 +417,11 @@ void ScreenshotsProcess::VBlank()
     _listView->VBlank();
 
     // The selected image fills the top screen in mode 5, like the theme
-    // selector's preview.
-    REG_DISPCNT_SUB = (REG_DISPCNT_SUB & ~0xF) | 5 | (4 << 8);
+    // selector's preview. Only BG2 stays on: no leftover window or sprite
+    // from the App may sit over the bitmap.
+    u32 subCnt = REG_DISPCNT_SUB;
+    subCnt &= ~((1 << 8) | (1 << 9) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 15));
+    REG_DISPCNT_SUB = (subCnt & ~0xF) | 5 | (1 << 10);
     REG_BG2CNT_SUB = 0x4084; // 256x256 16bpp bitmap at the sub BG VRAM base
     REG_BG2HOFS_SUB = 0;
     REG_BG2VOFS_SUB = 0;
