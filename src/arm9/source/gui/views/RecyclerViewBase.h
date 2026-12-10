@@ -12,6 +12,9 @@ public:
     virtual void SetAdapter(SharedPtr<const RecyclerAdapter> adapter, int initialSelectedIndex = 0) = 0;
     virtual void Focus(FocusManager& focusManager) = 0;
     virtual int GetSelectedItem() const = 0;
+    /// @brief Selects and reveals an item without moving the focus through the
+    ///        rows, e.g. to show the game a random pick landed on.
+    virtual void SelectItem(int itemIdx) = 0;
 
 protected:
     SharedPtr<const RecyclerAdapter> _adapter;

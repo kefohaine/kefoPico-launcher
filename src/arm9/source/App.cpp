@@ -930,6 +930,11 @@ void App::RestoreVramState(const VramState& vramState)
 
 void App::HandleInput()
 {
+    // SELECT's random pick owns the controls until it starts, so a stray press
+    // can't navigate away from the game it is showing.
+    if (_romBrowserController.IsRandomLaunchPending())
+        return;
+
     // A sheet that just replaced another can be left without focus for a
     // frame; put it back before the input goes anywhere.
     if (_dialogPresenter.IsBottomSheetVisible())
@@ -956,9 +961,15 @@ void App::HandleInput()
     if (!_dialogPresenter.IsBottomSheetVisible() &&
         _inputRepeater.Triggered(InputKey::Select))
     {
-        // SELECT launches a random game, as the Keybinds sheet says. Claim the
-        // frame before the focused view sees it.
-        _romBrowserBottomScreenViewModel.LaunchRandomGame();
+        // SELECT picks a random game, as the Keybinds sheet says. Show it in
+        // the browser first: the controller waits a second, then launches it.
+        // Claim the frame before the focused view sees it.
+        int randomIndex = _romBrowserBottomScreenViewModel.PickRandomGame();
+        if (randomIndex >= 0)
+        {
+            _romBrowserBottomScreenView->SelectItem(randomIndex);
+            _romBrowserBottomScreenView->Focus(_focusManager);
+        }
     }
     else
     {

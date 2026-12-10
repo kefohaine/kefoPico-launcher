@@ -30,7 +30,9 @@ public:
 
     void NavigateToPath(const TCHAR* name) override;
     void LaunchFile(const FileInfo& fileInfo, const char* gameCode) override;
-    void LaunchRandomGame() override;
+    int PickRandomGame() override;
+    /// @brief Whether a random pick is waiting out its second before launching.
+    bool IsRandomLaunchPending() const { return _randomLaunchFrames > 0; }
     void LaunchGameFromLibrary(const char* fullPath) override;
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
@@ -166,6 +168,10 @@ private:
     /// @brief File to launch once the library's navigation finishes.
     TCHAR _pendingLaunchName[256] = {};
     bool _pendingLaunch = false;
+    /// @brief Item index of the random pick waiting to launch.
+    int _randomLaunchItemIndex = -1;
+    /// @brief Frames left before that pick launches; 0 when nothing is waiting.
+    u16 _randomLaunchFrames = 0;
     FileInfo _triggerFileInfo;
     QueueTask<void> _navigateTask;
     /// @brief Finds out, on the io thread, whether the game about to launch can start, and

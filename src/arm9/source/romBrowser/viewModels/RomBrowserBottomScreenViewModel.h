@@ -44,9 +44,9 @@ public:
         _romBrowserController->NavigateUp();
     }
 
-    void LaunchRandomGame()
+    int PickRandomGame()
     {
-        _romBrowserController->LaunchRandomGame();
+        return _romBrowserController->PickRandomGame();
     }
 
 private:

@@ -432,14 +432,15 @@ void RomBrowserController::LaunchGameFromLibrary(const char* fullPath)
     NavigateToPath(folder);
 }
 
-void RomBrowserController::LaunchRandomGame()
+int RomBrowserController::PickRandomGame()
 {
-    if (!_romBrowserViewModel.IsValid())
-        return;
+    if (!_romBrowserViewModel.IsValid()
+        || _stateMachine.GetCurrentState() != RomBrowserState::Browser)
+        return -1;
     auto& fileInfoManager = _romBrowserViewModel->GetFileInfoManager();
     u32 gameCount = fileInfoManager.GetGameCount();
     if (gameCount == 0)
-        return;
+        return -1;
     u32 pick = gRandomGenerator->NextU32(gameCount);
     for (u32 i = 0; i < fileInfoManager.GetItemCount(); i++)
     {
@@ -448,14 +449,16 @@ void RomBrowserController::LaunchRandomGame()
             continue;
         if (pick == 0)
         {
-            // an off-screen random pick usually has no file info loaded yet, so
-            // the code is simply not recorded; it is metadata, and the entry is
-            // keyed by file name either way
-            LaunchFile(item, FindGameCode(i));
-            return;
+            // Let the browser show the pick before it starts; the item is kept
+            // by index because the listing does not change while the input is
+            // locked, and it is checked again when the timer runs out.
+            _randomLaunchItemIndex = (int)i;
+            _randomLaunchFrames = 60; // one second at 60 frames
+            return (int)i;
         }
         pick--;
     }
+    return -1;
 }
 
 FRESULT RomBrowserController::BuildCurrentFolderFilePath(const char* fileName,
@@ -746,6 +749,33 @@ void RomBrowserController::Update()
             break;
         }
     }
+
+    if (_randomLaunchFrames == 0)
+        return;
+    if (_stateMachine.GetCurrentState() != RomBrowserState::Browser)
+    {
+        // Anything that left the browser (a launch, a sheet, navigation) takes
+        // the pick with it; the launch it was waiting for is no longer wanted.
+        _randomLaunchFrames = 0;
+        _randomLaunchItemIndex = -1;
+        return;
+    }
+    if (--_randomLaunchFrames != 0)
+        return;
+    int index = _randomLaunchItemIndex;
+    _randomLaunchItemIndex = -1;
+    if (!_romBrowserViewModel.IsValid())
+        return;
+    auto& fileInfoManager = _romBrowserViewModel->GetFileInfoManager();
+    if (index < 0 || index >= (int)fileInfoManager.GetItemCount())
+        return;
+    const auto& item = fileInfoManager.GetItem(index);
+    if (item.GetFileType()->GetClassification() != FileTypeClassification::Game)
+        return;
+    // an off-screen random pick usually has no file info loaded yet, so the
+    // code is simply not recorded; it is metadata, and the entry is keyed by
+    // file name either way
+    LaunchFile(item, FindGameCode(index));
 }
 
 void RomBrowserController::HandleTrigger()

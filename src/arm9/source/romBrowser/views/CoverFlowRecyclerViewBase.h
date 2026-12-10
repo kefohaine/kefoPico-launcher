@@ -33,6 +33,11 @@ public:
         return _selectedItem ? _selectedItem->itemIdx : -1;
     }
 
+    void SelectItem(int itemIdx) override
+    {
+        SetSelectedItem(itemIdx, false);
+    }
+
 protected:
     struct ViewPoolEntry
     {

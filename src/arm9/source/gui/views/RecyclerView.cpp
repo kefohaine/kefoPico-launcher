@@ -601,6 +601,11 @@ void RecyclerView::ReleaseRange(int start, int end)
     }
 }
 
+void RecyclerView::SelectItem(int itemIdx)
+{
+    SetSelectedItem(itemIdx);
+}
+
 void RecyclerView::SetSelectedItem(int itemIdx)
 {
     if (_selectedItem)

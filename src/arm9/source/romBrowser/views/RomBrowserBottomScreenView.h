@@ -36,6 +36,12 @@ public:
         }
     }
 
+    void SelectItem(int itemIdx)
+    {
+        if (_romBrowserView)
+            _romBrowserView->SelectItem(itemIdx);
+    }
+
     bool HandleInput(const InputProvider& inputProvider, FocusManager& focusManager) override;
     void HandlePenDown(const Point& touchPoint, FocusManager& focusManager) override;
     void HandlePenMove(const Point& touchPoint, FocusManager& focusManager) override;

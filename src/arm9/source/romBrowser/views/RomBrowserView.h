@@ -22,6 +22,11 @@ public:
         return Rectangle(0, 0, 256, 192);
     }
 
+    void SelectItem(int itemIdx)
+    {
+        _fileGridView->SelectItem(itemIdx);
+    }
+
     bool Focus(FocusManager& focusManager)
     {
         if (!_fileRecyclerAdapter || _fileRecyclerAdapter->GetItemCount() == 0)

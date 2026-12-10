@@ -89,8 +89,9 @@ Pressing A on a DS game starts it on its `.sav`. There is no saves manager.
 
 ## Random, screenshots, music, DSi-only
 
-- **Random:** SELECT + A picks from the current folder after filters; SELECT
-  alone does nothing.
+- **Random:** SELECT picks a game from the current folder after filters,
+  scrolls the browser to it, and starts it one second later. The controls
+  are ignored while that second runs.
 - **Screenshots:** press START; writes `shotNNN_bot.bmp` and `shotNNN_top.bmp`
   to `/_pico/custom/screenshots`, except while the theme selector is open.
 - **Per-folder music:** put `bgm.bcstm` directly in a folder; subfolders do not

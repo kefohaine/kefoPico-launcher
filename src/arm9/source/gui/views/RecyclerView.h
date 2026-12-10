@@ -60,6 +60,8 @@ public:
         return _selectedItem ? _selectedItem->itemIdx : -1;
     }
 
+    void SelectItem(int itemIdx) override;
+
     constexpr Mode GetMode() const { return _mode; }
 
     void SetPadding(int x, int y)
