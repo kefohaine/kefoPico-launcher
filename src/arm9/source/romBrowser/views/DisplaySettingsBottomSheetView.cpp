@@ -22,6 +22,7 @@
 #include "unknownIcon.h"
 #include "coverflowIcon.h"
 #include "themeIcon.h"
+#include "cheatSelector.h"
 #include "../IRomBrowserController.h"
 #include "gui/input/InputProvider.h"
 #include "gui/views/SheetLayout.h"
@@ -32,13 +33,13 @@
 #define TITLE_LABEL_X       sheet::TitleX
 #define TITLE_LABEL_Y       sheet::Padding
 
-#define THEME_BUTTON_X      212
-#define THEME_BUTTON_Y      (TITLE_LABEL_Y - 7)
+// The theme selector is the first list row, directly above Layout.
+#define THEME_ROW_Y         sheet::Below(TITLE_LABEL_Y, sheet::TitleHeight)
 
 // Each section is one menu row: the label sits centred in the row and the
 // next section starts one row plus the standard spacing below.
 #define LABEL_DY            8
-#define LAYOUT_ROW_Y        sheet::Below(TITLE_LABEL_Y, sheet::TitleHeight)
+#define LAYOUT_ROW_Y        sheet::Below(THEME_ROW_Y, sheet::MenuRowHeight)
 #define SORTING_ROW_Y       sheet::Below(LAYOUT_ROW_Y, sheet::MenuRowHeight)
 #define BRIGHTNESS_ROW_Y    sheet::Below(SORTING_ROW_Y, sheet::MenuRowHeight)
 
@@ -76,11 +77,6 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     , _backlightLevelCount(viewModel->GetBacklightLevelCount())
     , _titleLabel(Label2DView::CreateShared(sheet::TitleWidth, sheet::TitleHeight, 25,
         fontRepository->GetFont(FontType::Medium11)))
-    , _themeButton(IconButton2DView::CreateShared(
-        IconButtonView::Type::Standard,
-        IconButtonView::State::NoToggle,
-        md::sys::color::inverseOnSurface,
-        materialColorScheme))
     , _layoutLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
     , _sortingLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
     , _brightnessLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
@@ -89,11 +85,9 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     _titleLabel->SetText(u"Preferences");
     AddChildTail(_titleLabel.GetPointer());
 
-    _themeButton->SetAction([] (IconButtonView*, void* arg)
-    {
-        ((DisplaySettingsBottomSheetView*)arg)->_viewModel->GotoSettingsScreen();
-    }, this);
-    AddChildTail(_themeButton.GetPointer());
+    _themeItem = MenuItemView::CreateShared(this, 0, sheet::ContentWidth, "Theme", nullptr,
+        materialColorScheme->primary, materialColorScheme, fontRepository);
+    AddChildTail(_themeItem.GetPointer());
 
     _layoutLabel->SetText(u"Layout");
     AddChildTail(_layoutLabel.GetPointer());
@@ -203,7 +197,9 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
     const auto objVramManager = vramContext.GetObjVramManager();
     if (objVramManager)
     {
-        _themeButton->SetIconVramOffset(LoadIcon(*objVramManager, themeIconTiles, themeIconTilesLen));
+        _themeItem->SetIconVramOffset(LoadIcon(*objVramManager, themeIconTiles, themeIconTilesLen));
+        _themeItem->SetSelectorVramOffset(
+            LoadIcon(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen));
 
         // layout options
         _layoutOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, hGridIconTiles, hGridIconTilesLen));
@@ -228,6 +224,7 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
 void DisplaySettingsBottomSheetView::UpdateLabels()
 {
     _titleLabel->SetPosition(TITLE_LABEL_X, _position.y + TITLE_LABEL_Y);
+    _themeItem->SetPosition(sheet::Border, _position.y + THEME_ROW_Y);
     _layoutLabel->SetPosition(LAYOUT_LABEL_X, _position.y + LAYOUT_LABEL_Y);
     _sortingLabel->SetPosition(SORTING_LABEL_X, _position.y + SORTING_LABEL_Y);
     _brightnessLabel->SetPosition(BRIGHTNESS_LABEL_X, _position.y + BRIGHTNESS_LABEL_Y);
@@ -236,7 +233,6 @@ void DisplaySettingsBottomSheetView::UpdateLabels()
 void DisplaySettingsBottomSheetView::Update()
 {
     BottomSheetView::Update();
-    _themeButton->SetPosition(THEME_BUTTON_X, _position.y + THEME_BUTTON_Y);
     UpdateLabels();
     auto selectedDisplayMode = _viewModel->GetRomBrowserDisplayMode();
     int x = 70;
@@ -309,7 +305,7 @@ bool DisplaySettingsBottomSheetView::HandleInput(
 SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
     FocusMoveDirection direction, View* source)
 {
-    if (currentFocus.GetPointer() == _themeButton.GetPointer())
+    if (currentFocus.GetPointer() == _themeItem.GetPointer())
     {
         if (direction == FocusMoveDirection::Down)
         {
@@ -340,7 +336,7 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
             }
             else if (direction == FocusMoveDirection::Up)
             {
-                return _themeButton;
+                return _themeItem;
             }
             else //if (direction == FocusMoveDirection::Down)
             {
@@ -415,7 +411,6 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
 void DisplaySettingsBottomSheetView::SetGraphics(
     const IconButton2DView::VramToken& iconButtonVramToken)
 {
-    _themeButton->SetGraphics(iconButtonVramToken);
     for (auto& layoutOption : _layoutOptions)
     {
         layoutOption->SetGraphics(iconButtonVramToken);
@@ -437,6 +432,11 @@ void DisplaySettingsBottomSheetView::Focus(FocusManager& focusManager)
     while (idx > 0 && sRomBrowserDisplayModes[idx] != _viewModel->GetRomBrowserDisplayMode())
         idx--;
     focusManager.Focus(_layoutOptions[idx]);
+}
+
+void DisplaySettingsBottomSheetView::Activate(int index)
+{
+    _viewModel->GotoSettingsScreen();
 }
 
 void DisplaySettingsBottomSheetView::Close()

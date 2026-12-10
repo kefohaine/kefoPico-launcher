@@ -3,13 +3,14 @@
 #include "BottomSheetView.h"
 #include "gui/views/Label2DView.h"
 #include "IconButton2DView.h"
+#include "MenuItemView.h"
 #include "../viewModels/DisplaySettingsViewModel.h"
 
 class IRomBrowserController;
 class MaterialColorScheme;
 class IFontRepository;
 
-class DisplaySettingsBottomSheetView : public BottomSheetView
+class DisplaySettingsBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(DisplaySettingsBottomSheetView)
 
@@ -25,6 +26,8 @@ public:
 
     void Focus(FocusManager& focusManager) override;
 
+    void Activate(int index) override;
+
 protected:
     void Close() override;
 
@@ -37,7 +40,7 @@ private:
     int _backlightLevelCount;
 
     SharedPtr<Label2DView> _titleLabel;
-    SharedPtr<IconButton2DView> _themeButton;
+    SharedPtr<MenuItemView> _themeItem;
     SharedPtr<Label2DView> _layoutLabel;
     SharedPtr<Label2DView> _sortingLabel;
     SharedPtr<Label2DView> _brightnessLabel;
