@@ -7,6 +7,7 @@
 #include <libtwl/gfx/gfxBackground.h>
 #include <libtwl/gfx/gfxOam.h>
 #include <libtwl/gfx/gfxPalette.h>
+#include <libtwl/gfx/gfxWindow.h>
 #include <libtwl/mem/memVram.h>
 #include <nds/arm9/cache.h>
 #include "core/math/ColorConverter.h"
@@ -60,6 +61,30 @@ void ScreenshotsProcess::Run()
     InitVramMapping();
     gx_init();
     sys_setMainEngineToBottomScreen();
+
+    // The App may have left the Library/Preferences sheet's BG1/BG2 and its
+    // scrim configured. This process has no sheet, so disable those layers;
+    // otherwise a blank panel covers the list.
+    REG_DISPCNT = 0x211F1B & ~0x0E00;
+    REG_BG0HOFS = 0;
+    REG_BG0VOFS = 0;
+    REG_BG0CNT = 3;
+    REG_BG1CNT = 0;
+    REG_BG2CNT = 0;
+    REG_BG3CNT = 0;
+    REG_BG1HOFS = 0;
+    REG_BG1VOFS = 0;
+    REG_BG2HOFS = 0;
+    REG_BG2VOFS = 0;
+    REG_BG3HOFS = 0;
+    REG_BG3VOFS = 0;
+    REG_WININ = 0;
+    REG_WINOUT = 0;
+    REG_BLDCNT = 0;
+    REG_BLDALPHA = 0;
+    REG_MASTER_BRIGHT = 0;
+    REG_MASTER_BRIGHT_SUB = 0;
+    REG_DISPCNT_SUB = 0x40211015;
 
     _buttonVram = IconButton2DView::UploadGraphics(_mainObjVram);
 

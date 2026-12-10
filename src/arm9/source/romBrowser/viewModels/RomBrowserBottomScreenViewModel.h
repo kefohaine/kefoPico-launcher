@@ -27,7 +27,6 @@ public:
             || state == RomBrowserState::Filters
             || state == RomBrowserState::About
             || state == RomBrowserState::Keybinds
-            || state == RomBrowserState::SavePicker
             || state == RomBrowserState::Launching;
     }
 

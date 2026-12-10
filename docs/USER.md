@@ -14,13 +14,12 @@ root.
 |---|---|
 | A | Open the selected item or game. |
 | B | Close the open sheet; in the browser, go up a folder (not at the drive root). |
-| Y | Manage the selected ROM: name, marks, statistics and saves. |
+| X | Toggle the selected game's favorite mark. |
+| Y | Coming soon. |
 | Arrows | Navigate the menu. |
 | L / R | Leap by alphabetic initial in name-sorted folders. |
 | START | Save a screenshot of both screens. |
 | SELECT | Launch a random game from the current folder. |
-
-X and Y are reserved for upcoming shortcuts.
 
 ## Filter
 
@@ -41,9 +40,6 @@ most played game and one action:
 - **Screenshots** opens a raw viewer process: a plain list of the file names
   under `/_pico/custom/screenshots`, the selected image on the top screen, and
   a back button. No sorting, pairing or favorites.
-
-**Y** opens the ROM Manager for the highlighted game: its title and maker
-(publisher) code, Last played and Combo stats, and Favorite/Complete buttons.
 
 ## About
 
@@ -80,8 +76,8 @@ gold star marks the most-launched game. Launches record a count and date unless
 ## Saves
 
 Saves live in `/_pico/custom/saves`, mirroring the game folder:
-`/Games/nds/Some Game.nds` → `/_pico/custom/saves/Games/nds/Some Game.sav`, with
-`.sav1` to `.sav7` for extra slots.
+`/Games/nds/Some Game.nds` → `/_pico/custom/saves/Games/nds/Some Game.sav`.
+There is one save per game.
 
 A save that already sits next to its ROM is imported into the manager the first
 time its folder is listed, or before launch if the folder was never opened, so
@@ -92,9 +88,7 @@ mirrors the manager save next to the ROM; if a save is missing from
 `/_pico/custom/saves`, its local copy is deleted at the next sync. Games start from the
 manager file, so the manager is authoritative.
 
-Pressing A on a DS game starts it on its active `.sav`. The saves manager is not
-exposed in the launcher; the active save is the one named `<name>.sav`, and the
-other slots stay as `.savN` beside it.
+Pressing A on a DS game starts it on its `.sav`. There is no saves manager.
 
 ## Random, screenshots, music, DSi-only
 
@@ -125,5 +119,5 @@ their defaults; `tags.json` is kept.
 ## Data
 
 kefoPico-only files live under `/_pico/custom/`: favorites, completed marks,
-launch records and save-slot metadata in `tags.json`, plus `screenshots/`.
+launch records in `tags.json`, plus `screenshots/`.
 The save manager is `/_pico/custom/saves/`. See the [technical reference](TECH.md#game-data).

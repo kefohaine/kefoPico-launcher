@@ -63,8 +63,8 @@ navigates to the game's folder and launches it. Badges come from each entry in
 ## Save files
 
 DS saves live in `/_pico/custom/saves/`, mirroring the game folder:
-`/Games/nds/Some Game.nds` uses `/_pico/custom/saves/Games/nds/Some Game.sav`, with
-`.sav1` to `.sav7` for extra slots. Pico Loader gets that manager path in `savePath`.
+`/Games/nds/Some Game.nds` uses `/_pico/custom/saves/Games/nds/Some Game.sav`.
+Pico Loader gets that manager path in `savePath`.
 
 `/_pico/custom/saves/.mirror` records the mirrored paths. At startup each manager
 save is copied next to its ROM; before a launch the selected save is synced too. A
@@ -75,9 +75,8 @@ A next-to-ROM save that has no manager copy yet is imported when its folder is
 listed, or by the launch check if it was never listed. This is how saves from
 another launcher are adopted on first use.
 
-Each game has at most eight saves: slot 0 (`<name>.sav`) and slots 1 to 7
-(`<name>.sav1` to `<name>.sav7`). The launch path is always slot 0; the saves
-management UI is not part of the launcher.
+Each game has one save, `<name>.sav`. The save-slot manager and extra slots are
+not part of the launcher.
 
 ## Game data
 

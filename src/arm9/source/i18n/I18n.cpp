@@ -82,13 +82,11 @@ namespace
 
         { Str::LastPlayed, { "Last played", "Dernière partie", "Zuletzt gespielt", "Ultima partita", "Última partida" } },
         { Str::TimesPlayed, { "Times played", "Parties jouées", "Anzahl Starts", "Volte giocate", "Veces jugado" } },
-        { Str::ManageRom, { "Manage selected ROM", "Gérer la ROM sélectionnée", "Gewählte ROM verwalten", "Gestisci la ROM selezionata", "Gestionar la ROM seleccionada" } },
         { Str::Active, { "Active", "Active", "Aktiv", "Attiva", "Activa" } },
         { Str::Empty, { "Empty", "Vide", "Leer", "Vuoto", "Vacía" } },
         { Str::Combo, { "combo", "combo", "Combo", "combo", "combo" } },
         { Str::Complete, { "Complete", "Terminer", "Abschließen", "Completa", "Completar" } },
         { Str::Never, { "Never", "Jamais", "Nie", "Mai", "Nunca" } },
-        { Str::Maker, { "Maker", "Éditeur", "Publisher", "Editore", "Editor" } },
 
         { Str::ByLnh, { "by the LNH Team", "par la LNH Team", "vom LNH Team", "dal team LNH", "por el equipo LNH" } },
         { Str::ByKefo, { "by kefohaine", "par kefohaine", "von kefohaine", "da kefohaine", "por kefohaine" } },

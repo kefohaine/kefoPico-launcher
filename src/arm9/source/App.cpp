@@ -34,8 +34,6 @@
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/about/KeybindsBottomSheetView.h"
-#include "romBrowser/views/RomManagerBottomSheetView.h"
-#include "romBrowser/views/savepicker/SavePickerBottomSheetView.h"
 #include "romBrowser/views/PreferencesBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "settings/SettingsProcess.h"
@@ -377,7 +375,7 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             // refused one comes back to the browser, and the sheet must not
             // stay up over it
             auto previousState = _romBrowserController.GetStateMachine().GetPreviousState();
-            if (previousState == RomBrowserState::SavePicker || previousState == RomBrowserState::Filters)
+            if (previousState == RomBrowserState::Filters)
                 _dialogPresenter.CloseDialog();
             break;
         }
@@ -471,26 +469,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         case RomBrowserStateTrigger::HideKeybinds:
         {
             HandleHideKeybindsTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::ShowRomManager:
-        {
-            HandleShowRomManagerTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideRomManager:
-        {
-            HandleHideRomManagerTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::ShowSavePicker:
-        {
-            HandleShowSavePickerTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideSavePicker:
-        {
-            HandleHideSavePickerTrigger();
             break;
         }
         case RomBrowserStateTrigger::Navigate:
@@ -634,34 +612,7 @@ void App::HandleHideKeybindsTrigger()
     _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-void App::HandleShowRomManagerTrigger()
-{
-    auto dialog = RomManagerBottomSheetView::CreateShared(&_romBrowserController,
-        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(dialog));
-}
-
-void App::HandleHideRomManagerTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
 void App::HandleHideFiltersTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
-void App::HandleShowSavePickerTrigger()
-{
-    auto savePickerViewModel = SharedPtr<SavePickerViewModel>::MakeShared(&_romBrowserController);
-    auto savePickerDialog = SavePickerBottomSheetView::CreateShared(
-        std::move(savePickerViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(savePickerDialog));
-}
-
-void App::HandleHideSavePickerTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);
@@ -1014,12 +965,6 @@ void App::HandleInput()
     }
 
     if (!_dialogPresenter.IsBottomSheetVisible() &&
-        _inputRepeater.Triggered(InputKey::Y))
-    {
-        // Y manages the highlighted ROM.
-        _romBrowserController.ShowRomManager();
-    }
-    else if (!_dialogPresenter.IsBottomSheetVisible() &&
         _inputRepeater.Triggered(InputKey::Select))
     {
         // SELECT launches a random game, as the Keybinds sheet says. Claim the

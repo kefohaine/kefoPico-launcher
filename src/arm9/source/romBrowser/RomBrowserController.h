@@ -32,11 +32,6 @@ public:
     void LaunchFile(const FileInfo& fileInfo, const char* gameCode) override;
     void LaunchRandomGame() override;
     void LaunchGameFromLibrary(const char* fullPath) override;
-    void LaunchSaveSlot(u32 saveSlot) override;
-    void HideSavePicker() override;
-    bool SelectedHasSaveSlots() const override;
-    u32 FindNewSaveSlotOfSelected() const override;
-    void LaunchSelectedOnSaveSlot(u32 saveSlot) override;
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
     void SetFilters(bool favoritesFilter, bool completedFilter, bool unplayedFilter) override;
@@ -60,8 +55,6 @@ public:
     void HideAbout() override;
     void ShowKeybinds() override;
     void HideKeybinds() override;
-    void ShowRomManager() override;
-    void HideRomManager() override;
 
     void Update() override;
 
@@ -160,9 +153,6 @@ private:
     /// @return What f_getcwd returned. When it isn't FR_OK the buffer holds "/" + name.
     FRESULT BuildCurrentFolderFilePath(const char* fileName,
         TCHAR* buffer, u32 bufferLength) const;
-    /// @brief Which saves of the rom in the current folder are on the card, bit N for
-    ///        "<name>.savN", looking each one up. Slot 0 is not looked for.
-    u16 FindSaveSlotsOnCard(const char* romFileName) const;
 
     std::unique_ptr<SdFolder> _sdFolder;
     SharedPtr<RomBrowserViewModel> _romBrowserViewModel;

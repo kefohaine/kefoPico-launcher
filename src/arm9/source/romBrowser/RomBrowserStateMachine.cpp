@@ -25,13 +25,6 @@ bool RomBrowserStateMachine::FireDirect(RomBrowserStateTrigger trigger)
             .Trigger(RomBrowserStateTrigger::ShowScreenshots).GoesTo(RomBrowserState::Screenshots)
             .Trigger(RomBrowserStateTrigger::ShowFilters).GoesTo(RomBrowserState::Filters)
             .Trigger(RomBrowserStateTrigger::ShowAbout).GoesTo(RomBrowserState::About)
-            .Trigger(RomBrowserStateTrigger::ShowSavePicker).GoesTo(RomBrowserState::SavePicker)
-            .Trigger(RomBrowserStateTrigger::ShowRomManager).GoesTo(RomBrowserState::RomManager)
-        .In(RomBrowserState::SavePicker)
-            .Trigger(RomBrowserStateTrigger::HideSavePicker).GoesTo(RomBrowserState::Browser)
-            .Trigger(RomBrowserStateTrigger::Launch).GoesTo(RomBrowserState::Launching)
-        .In(RomBrowserState::RomManager)
-            .Trigger(RomBrowserStateTrigger::HideRomManager).GoesTo(RomBrowserState::Browser)
         // A filter toggle applies straight away: the browser behind the sheet
         // is rebuilt and the sheet stays up, so the next toggle lands on it.
         .In(RomBrowserState::Filters)

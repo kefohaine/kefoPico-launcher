@@ -15,6 +15,4 @@ enum class RomBrowserState
     Filters,
     About,
     Keybinds,
-    SavePicker,
-    RomManager
 };

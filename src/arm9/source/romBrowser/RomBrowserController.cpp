@@ -380,55 +380,9 @@ void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* game
     _triggerFileInfo = FileInfo(fileInfo);
     StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
         sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
-    // The saves manager keeps exactly one active save as <base>.sav; extra
-    // slots are .off until the player activates one.
-    LaunchSaveSlot(0);
-}
-
-void RomBrowserController::LaunchSaveSlot(u32 saveSlot)
-{
-    _launchSaveSlot = saveSlot;
+    // One save per game, always the plain <base>.sav.
+    _launchSaveSlot = 0;
     _stateMachine.Fire(RomBrowserStateTrigger::Launch);
-}
-
-void RomBrowserController::HideSavePicker()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideSavePicker);
-}
-
-bool RomBrowserController::SelectedHasSaveSlots() const
-{
-    const FileInfo* game = GetSelectedGame();
-    return game && game->GetFileType()->UsesLoaderSave();
-}
-
-u32 RomBrowserController::FindNewSaveSlotOfSelected() const
-{
-    if (!SelectedHasSaveSlots())
-        return 0;
-    const FileInfo* game = GetSelectedGame();
-    u16 saveSlots = game->GetSaveSlots();
-    // the free one must really be free, as with the save picker's "+ New save"
-    if (game->AreSaveSlotsIncomplete())
-        saveSlots |= FindSaveSlotsOnCard(game->GetFileName());
-    for (u32 slot = 1; slot <= IGameDataService::kMaxSaveSlot; slot++)
-    {
-        if (!(saveSlots & (1 << slot)))
-            return slot;
-    }
-    return 0;
-}
-
-void RomBrowserController::LaunchSelectedOnSaveSlot(u32 saveSlot)
-{
-    const FileInfo* game = GetSelectedGame();
-    if (!game)
-        return;
-    _triggerFileInfo = FileInfo(*game);
-    const char* gameCode = FindGameCode(_romBrowserViewModel->GetSelectedItem());
-    StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
-        sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
-    LaunchSaveSlot(saveSlot);
 }
 
 const FileInfo* RomBrowserController::GetSelectedGame() const
@@ -518,37 +472,6 @@ FRESULT RomBrowserController::BuildCurrentFolderFilePath(const char* fileName,
     }
     strlcat(buffer, fileName, bufferLength);
     return folderResult;
-}
-
-u16 RomBrowserController::FindSaveSlotsOnCard(const char* romFileName) const
-{
-    TCHAR savesFolder[256];
-    bool haveSavesFolder = BuildSavesFolderPath(savesFolder, sizeof(savesFolder)) == FR_OK;
-    FILINFO fileInfo;
-    // Only a plain "not there" counts as missing: after a read error the save may well be
-    // there, and the save picker would then offer it as a new one.
-    auto isOnCard = [&fileInfo] (const TCHAR* path)
-    {
-        FRESULT result = f_stat(path, &fileInfo);
-        return result != FR_NO_FILE && result != FR_NO_PATH;
-    };
-    TCHAR slotPath[256];
-    u16 saveSlots = 0;
-    u32 savesFolderLength = haveSavesFolder ? strlen(savesFolder) : 0;
-    for (u32 slot = 1; slot <= IGameDataService::kMaxSaveSlot; slot++)
-    {
-        char saveFileName[256];
-        if (haveSavesFolder && BuildSaveFileName(romFileName, slot, saveFileName, sizeof(saveFileName)) &&
-            savesFolderLength + 1 + strlen(saveFileName) + 1 <= sizeof(slotPath))
-        {
-            strcpy(slotPath, savesFolder);
-            strcat(slotPath, "/");
-            strcat(slotPath, saveFileName);
-            if (isOnCard(slotPath))
-                saveSlots |= 1 << slot;
-        }
-    }
-    return saveSlots;
 }
 
 void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* gameCode)
@@ -668,23 +591,6 @@ void RomBrowserController::ShowKeybinds()
 void RomBrowserController::HideKeybinds()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::HideKeybinds);
-}
-
-void RomBrowserController::ShowRomManager()
-{
-    const FileInfo* game = GetSelectedGame();
-    if (!game)
-        return;
-    _triggerFileInfo = FileInfo(*game);
-    const char* gameCode = FindGameCode(_romBrowserViewModel->GetSelectedItem());
-    StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
-        sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowRomManager);
-}
-
-void RomBrowserController::HideRomManager()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideRomManager);
 }
 
 void RomBrowserController::HideDisplaySettings()
@@ -1163,19 +1069,14 @@ void RomBrowserController::BeginLaunch()
         // Only a game with more than one save shows the picker, where the dates and names
         // go. One that already has them keeps its main save's date current too, for when
         // it has extra saves again.
-        u16 saveSlots = _triggerFileInfo.GetSaveSlots();
-        if (_launchSaveSlot != 0 || (saveSlots & ~1u) ||
-            _gameDataService->GetSaveInfo(_triggerFileInfo.GetFileName(), 0))
+        // One save per game: slot 0 is always the plain <base>.sav.
+        gameDataChanged = _gameDataService->RecordSaveLaunch(
+            _triggerFileInfo.GetFileName(), 0, false,
+            launchTracking ? lastPlayed : nullptr, gameCode);
+        if (lastSaveSlot != 0)
         {
-            // the picker and New save offer a free slot as the new save
-            bool newSave = _launchSaveSlot != 0 && !(saveSlots & (1 << _launchSaveSlot));
-            gameDataChanged = _gameDataService->RecordSaveLaunch(_triggerFileInfo.GetFileName(),
-                _launchSaveSlot, newSave, launchTracking ? lastPlayed : nullptr, gameCode);
-        }
-        if (lastSaveSlot != _launchSaveSlot)
-        {
-            gameDataChanged |= _gameDataService->SetSaveSlot(_triggerFileInfo.GetFileName(),
-                _launchSaveSlot, gameCode);
+            gameDataChanged |= _gameDataService->SetSaveSlot(
+                _triggerFileInfo.GetFileName(), 0, gameCode);
         }
     }
     if (launchTracking)

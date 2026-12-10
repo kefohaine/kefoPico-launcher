@@ -75,13 +75,11 @@ enum class Str : u16
 
     LastPlayed,
     TimesPlayed,
-    ManageRom,
     Active,
     Empty,
     Combo,
     Complete,
     Never,
-    Maker,
 
     ByLnh,
     ByKefo,

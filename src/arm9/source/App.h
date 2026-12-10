@@ -166,10 +166,6 @@ private:
     void HandleHideAboutTrigger();
     void HandleShowKeybindsTrigger();
     void HandleHideKeybindsTrigger();
-    void HandleShowRomManagerTrigger();
-    void HandleHideRomManagerTrigger();
-    void HandleShowSavePickerTrigger();
-    void HandleHideSavePickerTrigger();
     void CloseSheetIfLeavingFilters();
     void HandleNavigateTrigger();
     void HandleFolderLoadDoneTrigger();
