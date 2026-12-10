@@ -27,7 +27,7 @@ enum class Str : u16
     About,
     Keybinds,
     Language,
-    Interactions,
+    AudioFeedback,
 
     Favorites,
     Completed,

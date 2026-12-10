@@ -29,17 +29,17 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
     static const Icon kIcons[ITEM_COUNT] =
     {
         { languageIconTiles, languageIconTilesLen },
-        { controllerIconTiles, controllerIconTilesLen },
+        { musicIconTiles, musicIconTilesLen },
         { coverflowIconTiles, coverflowIconTilesLen },
         { themeIconTiles, themeIconTilesLen },
-        { musicIconTiles, musicIconTilesLen }
+        { controllerIconTiles, controllerIconTilesLen }
     };
 
     AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::Menu, &kIcons[ITEM_LANGUAGE]);
-    AddItem(I18n::Get(Str::Keybinds), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_KEYBINDS]);
+    AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::Menu, &kIcons[ITEM_AUDIO_FEEDBACK]);
     AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
     AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
-    AddItem(I18n::Get(Str::Interactions), "", MenuItemView::Layout::Menu, &kIcons[ITEM_SOUND]);
+    AddItem(I18n::Get(Str::Keybinds), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_KEYBINDS]);
 }
 
 int SettingsBottomSheetView::CurrentLanguageIndex() const
@@ -66,7 +66,7 @@ void SettingsBottomSheetView::Update()
 {
     MenuSheetView::Update();
     GetItem(ITEM_LANGUAGE)->SetStateText(SelectedLanguageLabel());
-    GetItem(ITEM_SOUND)->SetStateText(SoundProfileName(_uiSounds->GetProfile()));
+    GetItem(ITEM_AUDIO_FEEDBACK)->SetStateText(SoundProfileName(_uiSounds->GetProfile()));
 
     if (_pendingRestart)
     {
@@ -95,7 +95,7 @@ void SettingsBottomSheetView::Activate(int index)
         _viewModel->ShowDisplay();
     else if (index == ITEM_APPEARANCE)
         _viewModel->ShowAppearance();
-    else if (index == ITEM_SOUND)
+    else if (index == ITEM_AUDIO_FEEDBACK)
     {
         SoundProfile next = _uiSounds->GetProfile() == SoundProfile::On
             ? SoundProfile::Off : SoundProfile::On;

@@ -27,10 +27,10 @@ private:
     enum Item
     {
         ITEM_LANGUAGE = 0,
-        ITEM_KEYBINDS,
+        ITEM_AUDIO_FEEDBACK,
         ITEM_DISPLAY,
         ITEM_APPEARANCE,
-        ITEM_SOUND,
+        ITEM_KEYBINDS,
         ITEM_COUNT
     };
 
