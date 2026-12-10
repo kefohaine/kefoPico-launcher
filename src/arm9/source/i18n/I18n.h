@@ -78,6 +78,9 @@ enum class Str : u16
     ManageRom,
     Active,
     Empty,
+    Combo,
+    Complete,
+    Never,
 
     ByLnh,
     ByKefo,

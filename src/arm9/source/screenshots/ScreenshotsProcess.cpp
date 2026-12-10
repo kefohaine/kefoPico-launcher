@@ -28,7 +28,9 @@
 
 namespace
 {
-    u16 sPreview[256 * 192] alignas(32);
+    // Mode 5's 256x256 bitmap. The 256x192 capture is anchored at the top and
+    // the spare 64 rows stay black instead of showing stale vram.
+    u16 sPreview[256 * 256] alignas(32);
 }
 
 ScreenshotsProcess::ScreenshotsProcess(IAppSettingsService& appSettingsService)
@@ -279,7 +281,7 @@ void ScreenshotsProcess::LoadPreview()
             sPreview[outY * width + x] = ColorConverter::ToXBGR555(Rgb<5, 5, 5>(Rgb8(r, g, b)));
         }
     }
-    DC_FlushRange(sPreview, sizeof(sPreview));
+    DC_FlushRange(sPreview, 256 * 192 * 2);
     _previewDirty = true;
 }
 

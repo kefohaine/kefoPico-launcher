@@ -32,20 +32,19 @@ Filters apply per folder and take effect immediately.
 
 ## Library
 
-**Library** shows totals — total, played, favorites and completed — over the
-most played game and two actions:
+**Library** shows totals — total, combo, favorites and completed — over the
+most played game and one action:
 
-- The **most played game** button shows the game title and `played Nx`, with a
+- The **most played game** button shows the game title and `Combo Nx`, with a
   gold frame and star. A or a tap launches it, exactly as its row would in the
   browser.
-- **Saves** opens the highlighted game's slot manager: pick the slot that
-  should be active. It becomes `<name>.sav`; the other saves get `.off`.
 - **Screenshots** opens a raw viewer process: a plain list of the file names
   under `/_pico/custom/screenshots`, the selected image on the top screen, and
   a back button. No sorting, pairing or favorites.
 
-**Y** opens the ROM Manager for the highlighted game: its title and file name,
-Favorite and Completed toggles, last played date, play count, and its saves.
+**Y** opens the ROM Manager for the highlighted game: its title and maker
+(publisher) code, Last played and Combo stats, Favorite and Complete split
+buttons, and its saves.
 
 ## About
 
@@ -94,7 +93,7 @@ mirrors the manager save next to the ROM; if a save is missing from
 manager file, so the manager is authoritative.
 
 Pressing A on a DS game starts it on its active `.sav`. In the saves manager
-(ROM Manager → Saves, or Library → Saves for the highlighted game), choose a
+(ROM Manager → Saves), choose a
 slot to make it the active `.sav`; the game's other saves get `.off`. Choosing
 an empty slot turns them all off so the next launch starts a fresh save.
 

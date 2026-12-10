@@ -562,8 +562,7 @@ void App::HandleShowCheatsTrigger()
 void App::HandleHideGameInfoTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowDisplaySettingsTrigger()
@@ -577,8 +576,7 @@ void App::HandleShowDisplaySettingsTrigger()
 void App::HandleHideDisplaySettingsTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowDisplayTrigger()
@@ -593,8 +591,7 @@ void App::HandleShowDisplayTrigger()
 void App::HandleHideDisplayTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowAppearanceTrigger()
@@ -614,8 +611,7 @@ void App::HandleShowLanguageTrigger()
 void App::HandleHideLanguageTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowLibraryTrigger()
@@ -629,8 +625,7 @@ void App::HandleShowLibraryTrigger()
 void App::HandleHideLibraryTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowSavesTrigger()
@@ -643,8 +638,7 @@ void App::HandleShowSavesTrigger()
 void App::HandleHideSavesTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowScreenshotsTrigger()
@@ -671,8 +665,7 @@ void App::HandleShowAboutTrigger()
 void App::HandleHideAboutTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowKeybindsTrigger()
@@ -685,8 +678,7 @@ void App::HandleShowKeybindsTrigger()
 void App::HandleHideKeybindsTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowRomManagerTrigger()
@@ -699,15 +691,13 @@ void App::HandleShowRomManagerTrigger()
 void App::HandleHideRomManagerTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleHideFiltersTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowSavePickerTrigger()
@@ -721,8 +711,7 @@ void App::HandleShowSavePickerTrigger()
 void App::HandleHideSavePickerTrigger()
 {
     _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
+    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 // An entry picked from the filters sheet takes the sheet with it. Closing it and
@@ -1053,6 +1042,12 @@ void App::HandleInput()
     // frame; put it back before the input goes anywhere.
     if (_dialogPresenter.IsBottomSheetVisible())
         _dialogPresenter.EnsureFocus();
+    else if (!_focusManager.GetCurrentFocus())
+    {
+        // A sheet that was opened over a rebuilt browser can leave nothing
+        // focused; put the browser back before the next frame's input.
+        _romBrowserBottomScreenView->Focus(_focusManager);
+    }
 
     // START takes a screenshot on press. The armed flag waits for START to be
     // seen released once after boot, so a key held from the home menu cannot

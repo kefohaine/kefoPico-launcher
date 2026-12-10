@@ -19,6 +19,7 @@
 #define NAME_WIDTH      140
 
 #define COUNT_X         152
+#define COUNT_Y         8
 #define COUNT_WIDTH     48
 
 #define STAR_X          204
@@ -58,7 +59,7 @@ void MostPlayedButtonView::SetGame(const LibraryGame* game)
 void MostPlayedButtonView::Update()
 {
     _nameLabel->SetPosition(_position.x + NAME_X, _position.y + NAME_Y);
-    _countLabel->SetPosition(_position.x + COUNT_X, _position.y + NAME_Y);
+    _countLabel->SetPosition(_position.x + COUNT_X, _position.y + COUNT_Y);
     _nameLabel->SetEllipsisStyle(IsFocused()
         ? LabelView::EllipsisStyle::Marquee
         : LabelView::EllipsisStyle::Ellipsis);
@@ -81,7 +82,9 @@ void MostPlayedButtonView::Draw(GraphicsContext& graphicsContext)
     _nameLabel->SetBackgroundColor(backColor);
     _nameLabel->SetForegroundColor(hasGame ? _materialColorScheme->onSurface : _materialColorScheme->outline);
     _countLabel->SetBackgroundColor(backColor);
-    _countLabel->SetForegroundColor(hasGame ? kStarFillColor : _materialColorScheme->outline);
+    _countLabel->SetForegroundColor(hasGame
+        ? _materialColorScheme->onSurfaceVariant
+        : _materialColorScheme->outline);
 
     if (!hasGame)
     {
@@ -115,30 +118,87 @@ void MostPlayedButtonView::Draw(GraphicsContext& graphicsContext)
 
     if (_vramOffsets.outlineHVramOffset != 0)
     {
-        u32 framePaletteRow = graphicsContext.GetPaletteManager().AllocRow(
+        // One pixel of black, then one pixel of gold, both inside the button:
+        // drawing the gold line at its bounds and the black line around it.
+        u32 blackRow = graphicsContext.GetPaletteManager().AllocRow(
+            GradientPalette(Rgb<8, 8, 8>(0, 0, 0), Rgb<8, 8, 8>(0, 0, 0)),
+            _position.y, _position.y + 24);
+        u32 goldRow = graphicsContext.GetPaletteManager().AllocRow(
             GradientPalette(kStarFillColor, kStarFillColor),
             _position.y, _position.y + 24);
-        auto frameOams = graphicsContext.GetOamManager().AllocOams(6);
-        static const int kHorizontalX[4] = { 0, 64, 128, 160 };
+        auto frameOams = graphicsContext.GetOamManager().AllocOams(20);
+        static const int kBlackX[4] = { 0, 64, 128, 160 };
+        static const int kGoldX[4] = { 1, 65, 129, 191 };
+        int oamIndex = 0;
         for (int i = 0; i < 4; i++)
         {
-            OamBuilder::OamWithSize<64, 32>(_position.x + kHorizontalX[i], _position.y,
+            OamBuilder::OamWithSize<64, 32>(_position.x + kBlackX[i], _position.y,
                     _vramOffsets.outlineHVramOffset >> 7)
-                .WithPalette16(framePaletteRow)
+                .WithPalette16(blackRow)
                 .WithPriority(graphicsContext.GetPriority())
-                .Build(frameOams[i]);
+                .Build(frameOams[oamIndex++]);
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            OamBuilder::OamWithSize<64, 32>(_position.x + kBlackX[i], _position.y - 8,
+                    _vramOffsets.outlineHVramOffset >> 7)
+                .WithPalette16(blackRow).WithPriority(graphicsContext.GetPriority())
+                .WithVFlip().Build(frameOams[oamIndex++]);
         }
         OamBuilder::OamWithSize<8, 32>(_position.x, _position.y,
                 _vramOffsets.outlineVVramOffset >> 7)
-            .WithPalette16(framePaletteRow)
-            .WithPriority(graphicsContext.GetPriority())
-            .Build(frameOams[4]);
-        OamBuilder::OamWithSize<8, 32>(_position.x + 224 - 8, _position.y,
+            .WithPalette16(blackRow).WithPriority(graphicsContext.GetPriority())
+            .Build(frameOams[oamIndex++]);
+        OamBuilder::OamWithSize<8, 32>(_position.x + 216, _position.y,
                 _vramOffsets.outlineVVramOffset >> 7)
-            .WithPalette16(framePaletteRow)
-            .WithPriority(graphicsContext.GetPriority())
-            .WithHFlip()
-            .Build(frameOams[5]);
+            .WithPalette16(blackRow).WithPriority(graphicsContext.GetPriority())
+            .WithHFlip().Build(frameOams[oamIndex++]);
+
+        // Gold top at +1, gold bottom at +22 (the line is the asset's top row).
+        for (int i = 0; i < 4; i++)
+        {
+            int width = i == 3 ? 32 : 64;
+            if (width == 32)
+            {
+                OamBuilder::OamWithSize<32, 32>(_position.x + kGoldX[i], _position.y + 1,
+                        _vramOffsets.outlineHVramOffset >> 7)
+                    .WithPalette16(goldRow).WithPriority(graphicsContext.GetPriority())
+                    .Build(frameOams[oamIndex++]);
+            }
+            else
+            {
+                OamBuilder::OamWithSize<64, 32>(_position.x + kGoldX[i], _position.y + 1,
+                        _vramOffsets.outlineHVramOffset >> 7)
+                    .WithPalette16(goldRow).WithPriority(graphicsContext.GetPriority())
+                    .Build(frameOams[oamIndex++]);
+            }
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            int width = i == 3 ? 32 : 64;
+            if (width == 32)
+            {
+                OamBuilder::OamWithSize<32, 32>(_position.x + kGoldX[i], _position.y - 9,
+                        _vramOffsets.outlineHVramOffset >> 7)
+                    .WithPalette16(goldRow).WithPriority(graphicsContext.GetPriority())
+                    .WithVFlip().Build(frameOams[oamIndex++]);
+            }
+            else
+            {
+                OamBuilder::OamWithSize<64, 32>(_position.x + kGoldX[i], _position.y - 9,
+                        _vramOffsets.outlineHVramOffset >> 7)
+                    .WithPalette16(goldRow).WithPriority(graphicsContext.GetPriority())
+                    .WithVFlip().Build(frameOams[oamIndex++]);
+            }
+        }
+        OamBuilder::OamWithSize<8, 32>(_position.x + 1, _position.y,
+                _vramOffsets.outlineVVramOffset >> 7)
+            .WithPalette16(goldRow).WithPriority(graphicsContext.GetPriority())
+            .Build(frameOams[oamIndex++]);
+        OamBuilder::OamWithSize<8, 32>(_position.x + 215, _position.y,
+                _vramOffsets.outlineVVramOffset >> 7)
+            .WithPalette16(goldRow).WithPriority(graphicsContext.GetPriority())
+            .WithHFlip().Build(frameOams[oamIndex++]);
     }
 
     ViewContainer::Draw(graphicsContext);

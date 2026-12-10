@@ -77,7 +77,7 @@ LibraryBottomSheetView::LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewM
     AddChildTail(_mostPlayedButton.GetPointer());
 
     static const char* const kItemNames[ITEM_COUNT] =
-        { I18n::Get(Str::Saves), I18n::Get(Str::Screenshots) };
+        { I18n::Get(Str::Screenshots) };
     for (int i = 0; i < ITEM_COUNT; i++)
     {
         _items[i] = MenuItemView::CreateShared(this, i, ITEM_WIDTH, kItemNames[i], nullptr,
@@ -102,9 +102,9 @@ void LibraryBottomSheetView::InitVram(const VramContext& vramContext)
         _tileIconVramOffsets[i] = sheet::LoadSprite(*objVramManager, kTiles[i], kTilesLength[i]);
 
     static const unsigned int* const kItemTiles[ITEM_COUNT] =
-        { folderIconTiles, picturesIconTiles };
+        { picturesIconTiles };
     static const u32 kItemTilesLength[ITEM_COUNT] =
-        { folderIconTilesLen, picturesIconTilesLen };
+        { picturesIconTilesLen };
     u32 selectorVramOffset = sheet::LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
@@ -247,15 +247,8 @@ void LibraryBottomSheetView::Focus(FocusManager& focusManager)
 
 void LibraryBottomSheetView::Activate(int index)
 {
-    switch (index)
-    {
-        case ITEM_SAVES:
-            _viewModel->ShowSaves();
-            break;
-        case ITEM_SCREENSHOTS:
-            _viewModel->ShowScreenshots();
-            break;
-    }
+    if (index == ITEM_SCREENSHOTS)
+        _viewModel->ShowScreenshots();
 }
 
 void LibraryBottomSheetView::Close()

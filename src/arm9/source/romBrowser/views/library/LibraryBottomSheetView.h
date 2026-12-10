@@ -12,9 +12,8 @@ class MaterialColorScheme;
 class IFontRepository;
 class IVramManager;
 
-/// @brief The library sheet: four figures (total, played, favorites,
-///        completed) over the most played game and the Saves and Screenshots
-///        actions.
+/// @brief The library sheet: four figures (total, combo, favorites,
+///        completed) over the most played game and the Screenshots action.
 class LibraryBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(LibraryBottomSheetView)
@@ -35,12 +34,11 @@ protected:
 
 private:
     static constexpr u32 TILE_COUNT = 4;
-    static constexpr int ITEM_COUNT = 2;
+    static constexpr int ITEM_COUNT = 1;
 
     enum Item
     {
-        ITEM_SAVES = 0,
-        ITEM_SCREENSHOTS,
+        ITEM_SCREENSHOTS = 0,
     };
 
     SharedPtr<LibraryViewModel> _viewModel;
