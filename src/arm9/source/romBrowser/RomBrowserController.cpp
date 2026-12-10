@@ -48,7 +48,6 @@ namespace
 {
     constexpr const char* kSavesFolder = "/_pico/custom/saves";
     constexpr u32 kSavesFolderLength = 19; // strlen("/_pico/custom/saves")
-    constexpr const char* kLegacySavesFolder = "/_pico/saves";
 
     // The save path for the current folder: the saves folder plus the current folder's path
     // below the card root, so games with the same file name in different folders
@@ -329,25 +328,8 @@ namespace
         return result;
     }
 
-    // Saves used to live in /_pico/saves. Move that tree once, in place, so
-    // existing saves keep working after the folder moved under custom/.
-    void MigrateLegacySavesFolder()
-    {
-        FILINFO info;
-        if (f_stat(kSavesFolder, &info) == FR_OK)
-            return;
-        if (f_stat(kLegacySavesFolder, &info) != FR_OK || !(info.fattrib & AM_DIR))
-            return;
-        EnsureDirectory("/_pico/custom");
-        FRESULT result = f_rename(kLegacySavesFolder, kSavesFolder);
-        if (result != FR_OK)
-            LOG_ERROR("Couldn't move %s to %s (%d)\n", kLegacySavesFolder, kSavesFolder, result);
-    }
-
     void SyncSaves()
     {
-        MigrateLegacySavesFolder();
-
         Directory savesDirectory;
         if (savesDirectory.Open(kSavesFolder) != FR_OK)
         {

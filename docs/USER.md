@@ -77,8 +77,7 @@ gold star marks the most-launched game. Launches record a count and date unless
 
 Saves live in `/_pico/custom/saves`, mirroring the game folder:
 `/Games/nds/Some Game.nds` → `/_pico/custom/saves/Games/nds/Some Game.sav`, with
-`.sav1` to `.sav7` for extra slots. A `/_pico/saves` tree from an older build is
-moved there once at startup.
+`.sav1` to `.sav7` for extra slots.
 
 The next-to-ROM copies are backups. At startup and before a launch the launcher
 mirrors the manager save next to the ROM; if a save is missing from

@@ -64,8 +64,7 @@ navigates to the game's folder and launches it. Badges come from each entry in
 
 DS saves live in `/_pico/custom/saves/`, mirroring the game folder:
 `/Games/nds/Some Game.nds` uses `/_pico/custom/saves/Games/nds/Some Game.sav`, with
-`.sav1` to `.sav7` for extra slots. A `/_pico/saves` tree from an older build is
-moved there once at startup. Pico Loader gets that manager path in `savePath`.
+`.sav1` to `.sav7` for extra slots. Pico Loader gets that manager path in `savePath`.
 
 `/_pico/custom/saves/.mirror` records the mirrored paths. At startup each manager
 save is copied next to its ROM; before a launch the selected save is synced too. A
