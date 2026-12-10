@@ -22,14 +22,14 @@ are listed.
 - Live brightness: five levels on DSi, four on DS Lite.
 - A generated Appearance preview when a theme has no `topbg.bin`.
 - Interface language follows the console's firmware setting by default, with a
-  Language row in Preferences (English, French, German, Italian, Spanish).
+  Language row in Settings (English, French, German, Italian, Spanish).
 
 ## Changed
 
-- App bar is Back, Filter, Library and About; Preferences and Keybinds open
-  from About as sheets. Recently played is a sort mode. Library is a hub with
-  totals and the most played game button. Filter has On/Off toggles for
-  Favorites, Completed and Unplayed, showing the union when several are on.
+- App bar is Back, Filter and About; Settings and Cheats open from About as
+  sheets, with Keybinds inside Settings. Recently played is a sort mode. Filter
+  has On/Off toggles for Favorites, Completed and Unplayed, showing the union
+  when several are on.
 - Games start from one next-to-ROM save; `/_pico/custom/saves` mirrors it and wins
   ties. `settings.json` no longer reads or writes `saveLocation`.
 - `gamedata.json` is now `tags.json`.

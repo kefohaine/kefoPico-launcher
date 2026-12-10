@@ -6,9 +6,8 @@ Only what it adds or changes is listed here; everything else works as in the
 
 ## App bar and controls
 
-The app bar is **Back · Filter · Library · About**. Preferences and Keybinds are
-opened from About, each in its own sheet. The Back arrow is hidden at the drive
-root.
+The app bar is **Back · Filter · About**. About opens **Settings** and
+**Cheats**, each in its own sheet. The Back arrow is hidden at the drive root.
 
 | Input | Action |
 |---|---|
@@ -29,31 +28,22 @@ everything else); Off ignores it. With several On, a game is shown when it
 matches any one of them. Unplayed means the game has never been launched.
 Filters apply per folder and take effect immediately.
 
-## Library
-
-**Library** shows totals — total, combo, favorites and completed — over the
-most played game and one action:
-
-- The **most played game** button shows the game title and `Combo Nx`, with a
-  gold frame and star. A or a tap launches it, exactly as its row would in the
-  browser.
-
 ## About
 
-**About** shows credits and the build, then opens **Preferences** and
-**Keybinds** in separate sheets. Keybinds is the controls table, scrolled with
-up/down; its title row says how many items are showing.
+**About** shows credits and the build, then opens **Settings** and **Cheats**
+in separate sheets. Cheats is the codes sheet for the game selected in the
+browser.
 
-## Preferences
+## Settings
 
-**Preferences** has **Language**, **Appearance**, **Display** and **Cheats**
+**Settings** has **Language**, **Appearance**, **Display** and **Keybinds**
 rows. Language follows the console by default; A cycles it through **System**,
 English, Français, Deutsch, Italiano and Español. The choice is applied when you
 leave the sheet, and the launcher restarts only if it differs from the current
 one. Appearance opens the theme selector, previewing the selected theme on
 the top screen; choosing one restarts the launcher. Display holds Layout,
-Sorting and Light; Cheats opens the cheats sheet for the game selected in the
-browser.
+Sorting and Light; Keybinds is the controls table, scrolled with up/down, and
+its title row says how many items are showing.
 
 A Japanese, Chinese or Korean console falls back to English, since the bundled
 fonts cannot draw those interfaces.

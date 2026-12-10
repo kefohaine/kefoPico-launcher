@@ -9,7 +9,7 @@
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief The About sheet: credits/build on top, then Preferences and Keybinds.
+/// @brief The About sheet: credits/build on top, then Settings and Cheats.
 ///        Keybinds opens its own sheet.
 class AboutBottomSheetView : public MenuSheetView
 {

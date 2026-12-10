@@ -11,7 +11,7 @@
 #include "lnhChipLogo.h"
 #include "kefoPicoIcon.h"
 #include "settingsIcon.h"
-#include "controllerIcon.h"
+#include "checkboxChecked.h"
 #include "Version.h"
 #include "i18n/I18n.h"
 #include "romBrowser/views/SheetUtils.h"
@@ -64,17 +64,30 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
         BUILD_WIDTH, 80, text, Alignment::Start);
 
     if (kLauncherBuild[0] != 0)
-        mini_snprintf(_commitText, sizeof(_commitText), "(%s)", kLauncherBuild);
+    {
+        // The build marks a dirty tree with a trailing '+'; the sheet only
+        // names the commit, so drop it.
+        char build[sizeof(_commitText) - 2];
+        u32 length = 0;
+        while (kLauncherBuild[length] != 0 && kLauncherBuild[length] != '+'
+            && length + 1 < sizeof(build))
+        {
+            build[length] = kLauncherBuild[length];
+            length++;
+        }
+        build[length] = 0;
+        mini_snprintf(_commitText, sizeof(_commitText), "(%s)", build);
+    }
     _commitLabel = sheet::AddLabel(*this, fontRepository, FontType::Medium7_5,
         COMMIT_WIDTH, 16, _commitText, Alignment::End);
 
     static const Icon kIcons[ITEM_COUNT] =
     {
         { settingsIconTiles, settingsIconTilesLen },
-        { controllerIconTiles, controllerIconTilesLen }
+        { checkboxCheckedTiles, checkboxCheckedTilesLen }
     };
-    AddItem(I18n::Get(Str::Preferences), nullptr, MenuItemView::Layout::Menu, &kIcons[0]);
-    AddItem(I18n::Get(Str::Keybinds), nullptr, MenuItemView::Layout::Menu, &kIcons[1]);
+    AddItem(I18n::Get(Str::Settings), nullptr, MenuItemView::Layout::Menu, &kIcons[0]);
+    AddItem(I18n::Get(Str::Cheats), nullptr, MenuItemView::Layout::Menu, &kIcons[1]);
 }
 
 void AboutBottomSheetView::InitVram(const VramContext& vramContext)
@@ -155,9 +168,9 @@ void AboutBottomSheetView::Draw(GraphicsContext& graphicsContext)
 void AboutBottomSheetView::Activate(int index)
 {
     if (index == 0)
-        _viewModel->ShowPreferences();
+        _viewModel->ShowSettings();
     else if (index == 1)
-        _viewModel->ShowKeybinds();
+        _viewModel->ShowCheats();
 }
 
 void AboutBottomSheetView::Close()

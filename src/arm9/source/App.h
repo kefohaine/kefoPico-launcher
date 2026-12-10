@@ -159,8 +159,6 @@ private:
     void HandleShowDisplayTrigger();
     void HandleHideDisplayTrigger();
     void HandleShowAppearanceTrigger();
-    void HandleShowLibraryTrigger();
-    void HandleHideLibraryTrigger();
     void HandleShowFiltersTrigger();
     void HandleHideFiltersTrigger();
     void HandleShowAboutTrigger();

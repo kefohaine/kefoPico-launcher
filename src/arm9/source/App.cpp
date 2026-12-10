@@ -28,12 +28,10 @@
 #include "romBrowser/Theme/Material/MaterialThemeFileIconFactory.h"
 #include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
-#include "romBrowser/views/library/LibraryBottomSheetView.h"
-#include "romBrowser/viewModels/LibraryViewModel.h"
 #include "romBrowser/views/filters/FiltersBottomSheetView.h"
 #include "romBrowser/views/about/AboutBottomSheetView.h"
 #include "romBrowser/views/about/KeybindsBottomSheetView.h"
-#include "romBrowser/views/PreferencesBottomSheetView.h"
+#include "romBrowser/views/SettingsBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/GameActionsBottomSheetView.h"
 #include "settings/SettingsProcess.h"
@@ -235,7 +233,6 @@ void App::Run()
 
     _ioTaskQueue.StartThread(1, _ioTaskThreadStack, sizeof(_ioTaskThreadStack));
     _bgTaskQueue.StartThread(2, _bgTaskThreadStack, sizeof(_bgTaskThreadStack));
-    LibraryViewModel::Prefetch(&_romBrowserController);
 
     StoreVramState(_vramStateBeforeMakeBottomScreenView);
 
@@ -355,8 +352,6 @@ void App::MainLoop()
 
 void App::Exit()
 {
-    // Do not make the next process wait for the whole card to be scanned.
-    LibraryViewModel::CancelPrefetch();
     _fadeAnimator.Goto(16, 16, &md::sys::motion::easing::linear);
     _exit = true;
 }
@@ -434,16 +429,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         case RomBrowserStateTrigger::ShowAppearance:
         {
             HandleShowAppearanceTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::ShowLibrary:
-        {
-            HandleShowLibraryTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideLibrary:
-        {
-            HandleHideLibraryTrigger();
             break;
         }
         case RomBrowserStateTrigger::ShowFilters:
@@ -544,10 +529,10 @@ void App::HandleHideGameActionsTrigger()
 
 void App::HandleShowDisplaySettingsTrigger()
 {
-    auto preferencesDialog = PreferencesBottomSheetView::CreateShared(
+    auto settingsDialog = SettingsBottomSheetView::CreateShared(
         &_displaySettingsBottomSheetViewModel, &_appSettingsService,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(preferencesDialog));
+    _dialogPresenter.ShowDialog(std::move(settingsDialog));
 }
 
 void App::HandleHideDisplaySettingsTrigger()
@@ -575,20 +560,6 @@ void App::HandleShowAppearanceTrigger()
 {
     // The theme selector is its own process, as it was before the sheet.
     gProcessManager.Goto<SettingsProcess>();
-}
-
-void App::HandleShowLibraryTrigger()
-{
-    auto libraryViewModel = SharedPtr<LibraryViewModel>::MakeShared(&_romBrowserController);
-    auto libraryDialog = LibraryBottomSheetView::CreateShared(
-        std::move(libraryViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(libraryDialog));
-}
-
-void App::HandleHideLibraryTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
 void App::HandleShowFiltersTrigger()

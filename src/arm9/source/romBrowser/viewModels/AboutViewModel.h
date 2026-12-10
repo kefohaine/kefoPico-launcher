@@ -8,8 +8,8 @@ public:
         : _romBrowserController(romBrowserController) { }
 
     void Close() { _romBrowserController->HideAbout(); }
-    void ShowPreferences() { _romBrowserController->ShowDisplaySettings(); }
-    void ShowKeybinds() { _romBrowserController->ShowKeybinds(); }
+    void ShowSettings() { _romBrowserController->ShowDisplaySettings(); }
+    void ShowCheats() { _romBrowserController->ShowCheatsForSelectedGame(); }
 
 private:
     IRomBrowserController* _romBrowserController;

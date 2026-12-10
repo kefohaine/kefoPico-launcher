@@ -45,8 +45,7 @@ RomBrowserTopScreenView::RomBrowserTopScreenView(
     // the markers' row is placed by the theme (see TopStripElementLayout), so a
     // custom theme can move or hide it away from its own top art; clamp to the
     // screen so a malformed theme.json can't place the OBJs at coordinates that
-    // wrap in OAM. The game count that used to sit in the top-left corner now
-    // lives in the library sheet instead.
+    // wrap in OAM.
     auto launchInfoLayout = romBrowserViewFactory->GetTopLaunchInfoLayout();
     _launchInfoHidden = launchInfoLayout.hidden;
     _launchInfoCentered = launchInfoLayout.centered;

@@ -3,7 +3,7 @@
 A small, lightweight Nintendo DS game launcher, forked from
 [Pico Launcher](https://github.com/LNH-team/pico-launcher).
 
-- App-bar filter, library and about sheets; Library shows the most played game
+- App-bar filter and about sheets
 - Favorites, completed marks and launch tracking
 - One save per game, mirrored under `/_pico/custom/saves`
 - Random launch, screenshots, per-folder music and DSi/DS Lite brightness

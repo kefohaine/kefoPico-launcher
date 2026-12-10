@@ -9,7 +9,7 @@ class IRomBrowserController;
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief The Display sheet behind Preferences: layout, sorting and light.
+/// @brief The Display sheet behind Settings: layout, sorting and light.
 class DisplaySettingsBottomSheetView : public BottomSheetView
 {
     SHARED_ONLY(DisplaySettingsBottomSheetView)

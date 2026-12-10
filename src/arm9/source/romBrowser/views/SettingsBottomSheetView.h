@@ -8,11 +8,11 @@ class IFontRepository;
 class IAppSettingsService;
 class TaskQueueBase;
 
-/// @brief The Preferences sheet: Language, Appearance, Display and Cheats as
+/// @brief The Settings sheet: Language, Appearance, Display and Keybinds as
 ///        standard menu rows. Language cycles in place.
-class PreferencesBottomSheetView : public MenuSheetView
+class SettingsBottomSheetView : public MenuSheetView
 {
-    SHARED_ONLY(PreferencesBottomSheetView)
+    SHARED_ONLY(SettingsBottomSheetView)
 
 public:
     void Update() override;
@@ -27,7 +27,7 @@ private:
         ITEM_LANGUAGE = 0,
         ITEM_APPEARANCE,
         ITEM_DISPLAY,
-        ITEM_CHEATS,
+        ITEM_KEYBINDS,
         ITEM_COUNT
     };
 
@@ -36,7 +36,7 @@ private:
     int _selectedLanguageIndex = 0;
     bool _pendingRestart = false;
 
-    PreferencesBottomSheetView(DisplaySettingsViewModel* viewModel,
+    SettingsBottomSheetView(DisplaySettingsViewModel* viewModel,
         IAppSettingsService* settings, const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);
 

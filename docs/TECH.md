@@ -47,19 +47,6 @@ pushes the rest of the content down with it. The same header fixes the border
 inset (`Border`, 16 px), content width (224 px), title/row/menu heights and the
 16 px icon and 64x32 selector sizes, so sheets use one set of measurements.
 
-## Library scan
-
-The library scan walks from `/` through every folder on the current drive, on
-the IO thread. A file counts as a game when the browser's own classifier says so
-(NDS/GBA extensions and configured file associations), except `_picoboot.nds`,
-which is the launcher itself. The scan keeps a plain buffer rather than
-`std::vector`/`std::shared_ptr`: those pull in libstdc++'s exception-pool
-initializer, which allocates before `heap_init()` and turns the boot into a
-white screen. The scan runs once at boot; the Library sheet reuses it, showing
-the four counts and the most played game button, and clicking that button
-navigates to the game's folder and launches it. Badges come from each entry in
-`tags.json`.
-
 ## Save files
 
 DS saves live in `/_pico/custom/saves/`, mirroring the game folder:

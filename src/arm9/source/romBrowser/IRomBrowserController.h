@@ -29,9 +29,6 @@ public:
     ///        launch one second from now, so the browser can show it first.
     /// @return The item index picked, or -1 when there is no game to pick.
     virtual int PickRandomGame() = 0;
-    /// @brief Navigates to the game's folder and launches it, as if its row
-    ///        had been picked there. Used by the library's most played button.
-    virtual void LaunchGameFromLibrary(const char* fullPath) = 0;
     /// @brief Launches the game the save picker shows with one of its saves: 0 for
     ///        the main one, 1 to IGameDataService::kMaxSaveSlot for the others.
     /// @brief Whether the highlighted entry is a DS game, the only kind with extra saves.
@@ -55,11 +52,9 @@ public:
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void HideDisplaySettings() = 0;
-    /// @brief The Display sheet behind Preferences' Display row.
+    /// @brief The Display sheet behind Settings' Display row.
     virtual void ShowDisplay() = 0;
     virtual void HideDisplay() = 0;
-    virtual void ShowLibrary() = 0;
-    virtual void HideLibrary() = 0;
     /// @brief Opens the cheats sheet for the game selected in the browser.
     virtual void ShowCheatsForSelectedGame() = 0;
     /// @brief The filters sheet behind the app bar's funnel button.

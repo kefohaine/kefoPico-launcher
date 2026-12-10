@@ -31,9 +31,8 @@ private:
     {
         APP_BAR_BUTTON_BACK = 0,
 
-        // Filter, library and about, in the order they read on the bar.
+        // Filter and about, in the order they read on the bar.
         APP_BAR_BUTTON_FILTERS,
-        APP_BAR_BUTTON_LIBRARY,
         APP_BAR_BUTTON_ABOUT
     };
 

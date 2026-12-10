@@ -87,9 +87,9 @@ public:
         _romBrowserController->ShowDisplay();
     }
 
-    void ShowCheats()
+    void ShowKeybinds()
     {
-        _romBrowserController->ShowCheatsForSelectedGame();
+        _romBrowserController->ShowKeybinds();
     }
 
     void ShowAppearance()

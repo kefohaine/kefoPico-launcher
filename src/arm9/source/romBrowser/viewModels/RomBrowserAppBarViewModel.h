@@ -18,16 +18,6 @@ public:
         _romBrowserController->ShowFilters();
     }
 
-    void ShowLibrary()
-    {
-        _romBrowserController->ShowLibrary();
-    }
-
-    void ShowDisplaySettings()
-    {
-        _romBrowserController->ShowDisplaySettings();
-    }
-
     void ShowAbout()
     {
         _romBrowserController->ShowAbout();

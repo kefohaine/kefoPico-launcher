@@ -16,7 +16,7 @@ enum class Language : u8
 ///        translations, so the same mini_snprintf calls work in each language.
 enum class Str : u16
 {
-    Preferences,
+    Settings,
     Appearance,
     Display,
     Layout,
@@ -24,8 +24,6 @@ enum class Str : u16
     Light,
     Cheats,
     Filter,
-    Library,
-    Saves,
     About,
     Keybinds,
     Language,
@@ -36,12 +34,6 @@ enum class Str : u16
     On,
     Off,
 
-    Total,
-    PlayedCaption,
-    FavoritesCaption,
-    CompletedCaption,
-    NoGamePlayed,
-    PlayedTimes,
 
     Scanning,
     NoSaveFound,
@@ -56,7 +48,6 @@ enum class Str : u16
     SortOldest,
     Top,
     Bottom,
-    ScreenshotHint,
     ScreenshotSaved,
     ScreenshotSaveFailed,
     ScreenshotBusy,
@@ -67,17 +58,6 @@ enum class Str : u16
     SavesUnavailable,
     GameUnreadable,
 
-    MainSave,
-    SaveNumber,
-    NewSave,
-
-    LastPlayed,
-    TimesPlayed,
-    Active,
-    Empty,
-    Combo,
-    Complete,
-    Never,
 
     ByLnh,
     ByKefo,

@@ -33,7 +33,6 @@ public:
     int PickRandomGame() override;
     /// @brief Whether a random pick is waiting out its second before launching.
     bool IsRandomLaunchPending() const { return _randomLaunchFrames > 0; }
-    void LaunchGameFromLibrary(const char* fullPath) override;
     void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
     void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
     void SetFilters(bool favoritesFilter, bool completedFilter, bool unplayedFilter) override;
@@ -48,8 +47,6 @@ public:
     void HideDisplaySettings() override;
     void ShowDisplay() override;
     void HideDisplay() override;
-    void ShowLibrary() override;
-    void HideLibrary() override;
     void ShowCheatsForSelectedGame() override;
     void ShowAppearance() override;
     void ShowFilters() override;
@@ -167,9 +164,6 @@ private:
     ///        _navigatePath. Used when going up a folder: the parent listing
     ///        preselects the folder just left instead of its first entry.
     TCHAR _navigateSelectName[256];
-    /// @brief File to launch once the library's navigation finishes.
-    TCHAR _pendingLaunchName[256] = {};
-    bool _pendingLaunch = false;
     /// @brief Item index of the random pick waiting to launch.
     int _randomLaunchItemIndex = -1;
     /// @brief Frames left before that pick launches; 0 when nothing is waiting.

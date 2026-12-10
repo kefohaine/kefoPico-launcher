@@ -23,7 +23,7 @@ namespace
     // Order of the columns: English, French, German, Italian, Spanish.
     const Row kRows[] =
     {
-        { Str::Preferences, { "Preferences", "Préférences", "Einstellungen", "Preferenze", "Preferencias" } },
+        { Str::Settings, { "Settings", "Paramètres", "Einstellungen", "Impostazioni", "Ajustes" } },
         { Str::Appearance, { "Appearance", "Apparence", "Darstellung", "Aspetto", "Apariencia" } },
         { Str::Display, { "Display", "Affichage", "Anzeige", "Schermo", "Pantalla" } },
         { Str::Layout, { "Layout", "Disposition", "Layout", "Disposizione", "Diseño" } },
@@ -31,8 +31,6 @@ namespace
         { Str::Light, { "Light", "Luminosité", "Helligkeit", "Luminosità", "Brillo" } },
         { Str::Cheats, { "Cheats", "Codes", "Cheats", "Trucchi", "Trucos" } },
         { Str::Filter, { "Filter", "Filtre", "Filter", "Filtro", "Filtro" } },
-        { Str::Library, { "Library", "Bibliothèque", "Bibliothek", "Libreria", "Biblioteca" } },
-        { Str::Saves, { "Saves", "Sauvegardes", "Spielstände", "Salvataggi", "Partidas" } },
         { Str::About, { "About", "À propos", "Info", "Informazioni", "Acerca de" } },
         { Str::Keybinds, { "Keybinds", "Commandes", "Tasten", "Comandi", "Controles" } },
         { Str::Language, { "Language", "Langue", "Sprache", "Lingua", "Idioma" } },
@@ -43,12 +41,6 @@ namespace
         { Str::On, { "On", "Oui", "Ein", "Sì", "Sí" } },
         { Str::Off, { "Off", "Non", "Aus", "No", "No" } },
 
-        { Str::Total, { "total", "total", "gesamt", "totale", "total" } },
-        { Str::PlayedCaption, { "played", "joués", "gespielt", "giocati", "jugados" } },
-        { Str::FavoritesCaption, { "favorites", "favoris", "Favoriten", "preferiti", "favoritos" } },
-        { Str::CompletedCaption, { "completed", "terminés", "fertig", "completati", "completados" } },
-        { Str::NoGamePlayed, { "No game played", "Aucun jeu joué", "Kein Spiel gespielt", "Nessun gioco giocato", "Ningún juego jugado" } },
-        { Str::PlayedTimes, { "Combo %ux", "Combo %ux", "Combo %ux", "Combo %ux", "Combo %ux" } },
 
         { Str::Scanning, { "Scanning the SD card...", "Analyse de la carte SD...", "SD-Karte wird gelesen...", "Lettura della scheda SD...", "Leyendo la tarjeta SD..." } },
         { Str::NoSaveFound, { "No save found.", "Aucune sauvegarde.", "Kein Spielstand gefunden.", "Nessun salvataggio trovato.", "No se encontró ninguna partida." } },
@@ -63,7 +55,6 @@ namespace
         { Str::SortOldest, { "Oldest", "Anciennes", "Älteste", "Vecchie", "Antiguas" } },
         { Str::Top, { "Top", "Haut", "Oben", "Alto", "Arriba" } },
         { Str::Bottom, { "Bottom", "Bas", "Unten", "Basso", "Abajo" } },
-        { Str::ScreenshotHint, { "Y: swap  A: favorite", "Y : échanger  A : favori", "Y: tauschen  A: Favorit", "Y: scambia  A: preferito", "Y: cambiar  A: favorito" } },
         { Str::ScreenshotSaved, { "Screenshot saved", "Capture enregistrée", "Bildschirmfoto gespeichert", "Schermata salvata", "Captura guardada" } },
         { Str::ScreenshotSaveFailed, { "Couldn't save the screenshot", "Échec de l'enregistrement", "Speichern fehlgeschlagen", "Salvataggio non riuscito", "No se pudo guardar" } },
         { Str::ScreenshotBusy, { "Still saving the last one", "Enregistrement en cours", "Speichert noch", "Salvataggio in corso", "Aún guardando" } },
@@ -74,17 +65,7 @@ namespace
         { Str::SavesUnavailable, { "Couldn't use saves", "Sauvegardes inutilisables", "Spielstände nicht nutzbar", "Salvataggi non disponibili", "No se pueden usar las partidas" } },
         { Str::GameUnreadable, { "Couldn't read the game", "Jeu illisible", "Spiel nicht lesbar", "Gioco illeggibile", "No se puede leer el juego" } },
 
-        { Str::MainSave, { "Main save", "Sauvegarde principale", "Hauptspielstand", "Salvataggio principale", "Partida principal" } },
-        { Str::SaveNumber, { "Save %u", "Save %u", "Speicher %u", "Salvataggio %u", "Partida %u" } },
-        { Str::NewSave, { "+ New save", "+ Nouvelle save", "+ Neu", "+ Nuovo", "+ Nueva" } },
 
-        { Str::LastPlayed, { "Last played", "Dernière partie", "Zuletzt gespielt", "Ultima partita", "Última partida" } },
-        { Str::TimesPlayed, { "Times played", "Parties jouées", "Anzahl Starts", "Volte giocate", "Veces jugado" } },
-        { Str::Active, { "Active", "Active", "Aktiv", "Attiva", "Activa" } },
-        { Str::Empty, { "Empty", "Vide", "Leer", "Vuoto", "Vacía" } },
-        { Str::Combo, { "combo", "combo", "Combo", "combo", "combo" } },
-        { Str::Complete, { "Complete", "Terminer", "Abschließen", "Completa", "Completar" } },
-        { Str::Never, { "Never", "Jamais", "Nie", "Mai", "Nunca" } },
 
         { Str::ByLnh, { "by the LNH Team", "par la LNH Team", "vom LNH Team", "dal team LNH", "por el equipo LNH" } },
         { Str::ByKefo, { "by kefohaine", "par kefohaine", "von kefohaine", "da kefohaine", "por kefohaine" } },
@@ -124,7 +105,7 @@ Language I18n::DetectSystemLanguage()
     memcpy(&flags, (const void*)(kPersonalDataAddress + kLanguageFlagsOffset), sizeof(flags));
 
     // Without a valid firmware copy (or on an unsupported language) English is
-    // the safe answer. The Preferences row lets the player override it.
+    // the safe answer. The Settings row lets the player override it.
     if (flags & kSettingsLostBit)
         return Language::English;
 

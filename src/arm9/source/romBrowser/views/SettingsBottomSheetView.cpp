@@ -7,15 +7,15 @@
 #include "App.h"
 #include "themeIcon.h"
 #include "coverflowIcon.h"
-#include "checkboxChecked.h"
+#include "controllerIcon.h"
 #include "languageIcon.h"
 #include "i18n/I18n.h"
-#include "PreferencesBottomSheetView.h"
+#include "SettingsBottomSheetView.h"
 
-PreferencesBottomSheetView::PreferencesBottomSheetView(DisplaySettingsViewModel* viewModel,
+SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewModel,
     IAppSettingsService* settings, const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository)
-    : MenuSheetView(I18n::Get(Str::Preferences), materialColorScheme, fontRepository,
+    : MenuSheetView(I18n::Get(Str::Settings), materialColorScheme, fontRepository,
         DefaultGeometry())
     , _viewModel(viewModel)
     , _settings(settings)
@@ -27,16 +27,16 @@ PreferencesBottomSheetView::PreferencesBottomSheetView(DisplaySettingsViewModel*
         { languageIconTiles, languageIconTilesLen },
         { themeIconTiles, themeIconTilesLen },
         { coverflowIconTiles, coverflowIconTilesLen },
-        { checkboxCheckedTiles, checkboxCheckedTilesLen }
+        { controllerIconTiles, controllerIconTilesLen }
     };
 
     AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::Menu, &kIcons[ITEM_LANGUAGE]);
     AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
     AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
-    AddItem(I18n::Get(Str::Cheats), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_CHEATS]);
+    AddItem(I18n::Get(Str::Keybinds), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_KEYBINDS]);
 }
 
-int PreferencesBottomSheetView::CurrentLanguageIndex() const
+int SettingsBottomSheetView::CurrentLanguageIndex() const
 {
     const char* setting = _settings->GetAppSettings().uiLanguage.GetString();
     if (!setting || setting[0] == 0 || !strcasecmp(setting, "system"))
@@ -49,14 +49,14 @@ int PreferencesBottomSheetView::CurrentLanguageIndex() const
     return 0;
 }
 
-const char* PreferencesBottomSheetView::SelectedLanguageLabel() const
+const char* SettingsBottomSheetView::SelectedLanguageLabel() const
 {
     if (_selectedLanguageIndex == 0)
         return I18n::Get(Str::System);
     return I18n::LanguageName((Language)(_selectedLanguageIndex - 1));
 }
 
-void PreferencesBottomSheetView::Update()
+void SettingsBottomSheetView::Update()
 {
     MenuSheetView::Update();
     GetItem(ITEM_LANGUAGE)->SetStateText(SelectedLanguageLabel());
@@ -68,7 +68,7 @@ void PreferencesBottomSheetView::Update()
     }
 }
 
-void PreferencesBottomSheetView::Activate(int index)
+void SettingsBottomSheetView::Activate(int index)
 {
     if (index == ITEM_LANGUAGE)
     {
@@ -85,17 +85,17 @@ void PreferencesBottomSheetView::Activate(int index)
         _viewModel->ShowAppearance();
     else if (index == ITEM_DISPLAY)
         _viewModel->ShowDisplay();
-    else if (index == ITEM_CHEATS)
-        _viewModel->ShowCheats();
+    else if (index == ITEM_KEYBINDS)
+        _viewModel->ShowKeybinds();
 }
 
-void PreferencesBottomSheetView::CycleLanguage()
+void SettingsBottomSheetView::CycleLanguage()
 {
     int count = 1 + (int)Language::Count;
     _selectedLanguageIndex = (_selectedLanguageIndex + 1) % count;
 }
 
-bool PreferencesBottomSheetView::ApplyLanguageIfChanged()
+bool SettingsBottomSheetView::ApplyLanguageIfChanged()
 {
     if (_selectedLanguageIndex == CurrentLanguageIndex())
         return false;
@@ -114,7 +114,7 @@ bool PreferencesBottomSheetView::ApplyLanguageIfChanged()
     return true;
 }
 
-void PreferencesBottomSheetView::Close()
+void SettingsBottomSheetView::Close()
 {
     if (!ApplyLanguageIfChanged())
         _viewModel->Close();
