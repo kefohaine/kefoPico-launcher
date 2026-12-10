@@ -6,14 +6,15 @@
 #include "gui/views/Label2DView.h"
 #include "romBrowser/viewModels/LibraryViewModel.h"
 #include "romBrowser/views/MenuItemView.h"
+#include "MostPlayedButtonView.h"
 
 class MaterialColorScheme;
 class IFontRepository;
 class IVramManager;
 
 /// @brief The library sheet: four figures (total, played, favorites,
-///        completed) over the Games, Saves and Screenshots actions. The games
-///        list itself lives in the Games sheet.
+///        completed) over the most played game and the Saves and Screenshots
+///        actions.
 class LibraryBottomSheetView : public BottomSheetView, public IMenuItemHost
 {
     SHARED_ONLY(LibraryBottomSheetView)
@@ -34,12 +35,11 @@ protected:
 
 private:
     static constexpr u32 TILE_COUNT = 4;
-    static constexpr int ITEM_COUNT = 3;
+    static constexpr int ITEM_COUNT = 2;
 
     enum Item
     {
-        ITEM_GAMES = 0,
-        ITEM_SAVES,
+        ITEM_SAVES = 0,
         ITEM_SCREENSHOTS,
     };
 
@@ -51,6 +51,7 @@ private:
     SharedPtr<Label2DView> _tileNumbers[TILE_COUNT];
     SharedPtr<Label2DView> _tileCaptions[TILE_COUNT];
     u32 _tileIconVramOffsets[TILE_COUNT] = {};
+    SharedPtr<MostPlayedButtonView> _mostPlayedButton;
     SharedPtr<MenuItemView> _items[ITEM_COUNT];
 
     LibraryBottomSheetView(SharedPtr<LibraryViewModel> viewModel,

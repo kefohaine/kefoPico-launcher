@@ -29,6 +29,7 @@ public:
     void NavigateToPath(const TCHAR* name) override;
     void LaunchFile(const FileInfo& fileInfo, const char* gameCode) override;
     void LaunchRandomGame() override;
+    void LaunchGameFromLibrary(const char* fullPath) override;
     void LaunchSaveSlot(u32 saveSlot) override;
     void HideSavePicker() override;
     bool SelectedHasSaveSlots() const override;
@@ -48,8 +49,6 @@ public:
     void HideDisplay() override;
     void ShowLibrary() override;
     void HideLibrary() override;
-    void ShowManageGames() override;
-    void HideManageGames() override;
     void ShowSaves() override;
     void HideSaves() override;
     void ShowScreenshots() override;
@@ -156,6 +155,9 @@ private:
     ///        _navigatePath. Used when going up a folder: the parent listing
     ///        preselects the folder just left instead of its first entry.
     TCHAR _navigateSelectName[256];
+    /// @brief File to launch once the library's navigation finishes.
+    TCHAR _pendingLaunchName[256] = {};
+    bool _pendingLaunch = false;
     FileInfo _triggerFileInfo;
     QueueTask<void> _navigateTask;
     /// @brief Finds out, on the io thread, whether the game about to launch can start, and

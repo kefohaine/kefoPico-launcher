@@ -26,6 +26,9 @@ public:
     ///        with saves besides its main one opens the save picker instead.
     virtual void LaunchFile(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
     virtual void LaunchRandomGame() = 0;
+    /// @brief Navigates to the game's folder and launches it, as if its row
+    ///        had been picked there. Used by the library's most played button.
+    virtual void LaunchGameFromLibrary(const char* fullPath) = 0;
     /// @brief Launches the game the save picker shows with one of its saves: 0 for
     ///        the main one, 1 to IGameDataService::kMaxSaveSlot for the others.
     virtual void LaunchSaveSlot(u32 saveSlot) = 0;
@@ -56,8 +59,6 @@ public:
     virtual void HideDisplay() = 0;
     virtual void ShowLibrary() = 0;
     virtual void HideLibrary() = 0;
-    virtual void ShowManageGames() = 0;
-    virtual void HideManageGames() = 0;
     virtual void ShowSaves() = 0;
     virtual void HideSaves() = 0;
     virtual void ShowScreenshots() = 0;

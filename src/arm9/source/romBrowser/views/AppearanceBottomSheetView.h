@@ -9,11 +9,11 @@
 #include "gui/views/RecyclerView.h"
 #include "settings/SettingsController.h"
 #include "settings/views/ThemeAdapter.h"
+#include "romBrowser/Theme/Material/MaterialRomBrowserViewFactory.h"
+#include "romBrowser/Theme/Material/MaterialThemeFileIconFactory.h"
 
 class IAppSettingsService;
 class IRomBrowserController;
-class IRomBrowserViewFactory;
-class IThemeFileIconFactory;
 class VBlankTextureLoader;
 class MaterialColorScheme;
 class IFontRepository;
@@ -42,10 +42,10 @@ private:
     TaskQueue<32, sizeof(TaskBase) + 32> _ioTaskQueue;
     u32 _ioTaskThreadStack[4096 / 4];
     std::unique_ptr<SettingsController> _settingsController;
+    std::unique_ptr<MaterialRomBrowserViewFactory> _materialViewFactory;
+    std::unique_ptr<MaterialThemeFileIconFactory> _materialIconFactory;
     IAppSettingsService* _appSettingsService;
     IRomBrowserController* _romBrowserController;
-    const IRomBrowserViewFactory* _viewFactory;
-    const IThemeFileIconFactory* _themeIconFactory;
     VBlankTextureLoader* _vblankTextureLoader;
     ITopPreviewPresenter* _previewPresenter;
     const MaterialColorScheme* _materialColorScheme;
@@ -55,10 +55,10 @@ private:
     SharedPtr<ThemeAdapter> _themeAdapter;
     SharedPtr<ThemeInfoManager::ExtraThemeInfo> _previewInfo;
     int _previewIndex = -1;
+    bool _closing = false;
 
     AppearanceBottomSheetView(IAppSettingsService* appSettingsService,
-        IRomBrowserController* romBrowserController, const IRomBrowserViewFactory* viewFactory,
-        const IThemeFileIconFactory* themeIconFactory, VBlankTextureLoader* vblankTextureLoader,
+        IRomBrowserController* romBrowserController, VBlankTextureLoader* vblankTextureLoader,
         ITopPreviewPresenter* previewPresenter, const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);
 };

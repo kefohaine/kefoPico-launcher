@@ -81,6 +81,9 @@ void FiltersBottomSheetView::Update()
     _items[ITEM_FAVORITES]->SetStateText(_viewModel->IsFavoritesHidden() ? "Hide" : "Show");
     _items[ITEM_COMPLETED]->SetStateText(_viewModel->IsCompletedHidden() ? "Hide" : "Show");
     _items[ITEM_PLAYED]->SetStateText(_viewModel->IsPlayedHidden() ? "Hide" : "Show");
+    _items[ITEM_FAVORITES]->SetIconVisible(!_viewModel->IsFavoritesHidden());
+    _items[ITEM_COMPLETED]->SetIconVisible(!_viewModel->IsCompletedHidden());
+    _items[ITEM_PLAYED]->SetIconVisible(!_viewModel->IsPlayedHidden());
 
     BottomSheetView::Update();
 }

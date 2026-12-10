@@ -27,7 +27,6 @@
 #include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
 #include "romBrowser/views/library/LibraryBottomSheetView.h"
-#include "romBrowser/views/library/ManageGamesBottomSheetView.h"
 #include "romBrowser/views/saves/SavesBottomSheetView.h"
 #include "romBrowser/views/screenshots/ScreenshotsBottomSheetView.h"
 #include "romBrowser/viewModels/ScreenshotsViewModel.h"
@@ -438,16 +437,6 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideLibraryTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowManageGames:
-        {
-            HandleShowManageGamesTrigger();
-            break;
-        }
-        case RomBrowserStateTrigger::HideManageGames:
-        {
-            HandleHideManageGamesTrigger();
-            break;
-        }
         case RomBrowserStateTrigger::ShowSaves:
         {
             HandleShowSavesTrigger();
@@ -510,6 +499,8 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         }
         case RomBrowserStateTrigger::Navigate:
         {
+            if (_dialogPresenter.IsBottomSheetVisible())
+                _dialogPresenter.CloseDialog();
             HandleNavigateTrigger();
             break;
         }
@@ -583,9 +574,8 @@ void App::HandleHideDisplayTrigger()
 void App::HandleShowAppearanceTrigger()
 {
     auto dialog = AppearanceBottomSheetView::CreateShared(
-        &_appSettingsService, &_romBrowserController,
-        _theme->GetRomBrowserViewFactory(), _theme->GetThemeFileIconFactory(),
-        &_vblankTextureLoader, this, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+        &_appSettingsService, &_romBrowserController, &_vblankTextureLoader, this,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(dialog));
 }
 
@@ -606,22 +596,6 @@ void App::HandleShowLibraryTrigger()
 }
 
 void App::HandleHideLibraryTrigger()
-{
-    _dialogPresenter.CloseDialog();
-    if (!_dialogPresenter.GetOldFocus())
-        _romBrowserBottomScreenView->Focus(_focusManager);
-}
-
-void App::HandleShowManageGamesTrigger()
-{
-    auto libraryViewModel = SharedPtr<LibraryViewModel>::MakeShared(&_romBrowserController);
-    auto dialog = ManageGamesBottomSheetView::CreateShared(
-        std::move(libraryViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(),
-        &_focusManager);
-    _dialogPresenter.ShowDialog(std::move(dialog));
-}
-
-void App::HandleHideManageGamesTrigger()
 {
     _dialogPresenter.CloseDialog();
     if (!_dialogPresenter.GetOldFocus())
@@ -700,6 +674,7 @@ void App::EnterTopPreviewMode()
 
 void App::ShowTopPreview(const u16* buffer)
 {
+    _topMessageActive = false;
     if (!buffer)
     {
         HideTopPreview();
@@ -719,12 +694,33 @@ void App::ShowTopPreview(const u16* buffer)
     }
 }
 
+void App::ShowTopMessage(const char* message)
+{
+    if (_topPreviewActive)
+        LeaveTopPreviewMode();
+    _topPreviewBuffer = nullptr;
+    _topPreviewDirty = false;
+
+    if (!_topMessageLabel)
+    {
+        _topMessageLabel = Label2DView::CreateShared(160, 16, 24,
+            _theme->GetFontRepository()->GetFont(FontType::Medium11));
+        _topMessageLabel->SetHorizontalAlignment(Alignment::Center);
+        _topMessageLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+        _topMessageLabel->InitVram(VramContext(nullptr, &_subObjVram, nullptr, nullptr));
+    }
+    _topMessageLabel->SetText(message);
+    _topMessageLabel->VBlank();
+    _topMessageActive = true;
+}
+
 void App::HideTopPreview()
 {
     if (_topPreviewActive)
         LeaveTopPreviewMode();
     _topPreviewBuffer = nullptr;
     _topPreviewDirty = false;
+    _topMessageActive = false;
 }
 
 void App::LeaveTopPreviewMode()
@@ -1016,6 +1012,14 @@ void App::Draw()
         !_topPreviewActive)
     {
         _romBrowserTopScreenView->Draw(subGraphicsContext);
+    }
+    if (_topMessageActive && _topMessageLabel)
+    {
+        const auto& scheme = _theme->GetMaterialColorScheme();
+        _topMessageLabel->SetPosition(48, 88);
+        _topMessageLabel->SetBackgroundColor(scheme.GetColor(md::sys::color::surfaceContainerLow));
+        _topMessageLabel->SetForegroundColor(scheme.onSurface);
+        _topMessageLabel->Draw(subGraphicsContext);
     }
 
     if (_splashBottom)

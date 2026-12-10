@@ -27,16 +27,12 @@ effect when the sheet closes.
 
 ## Library
 
-**Library** shows totals — total, played, favorites and completed — over three
-actions:
+**Library** shows totals — total, played, favorites and completed — over the
+most played game and two actions:
 
-- **Games** opens the scrollable list of every game from the card root,
-  subfolders included. `_picoboot.nds` is excluded. The most played game is
-  pinned first with a gold frame and star badge; the rest follow the current
-  Display sort order. Rows show the game title and colored heart, check and
-  controller badges for the tags they have. X marks the selected game as a
-  favorite; holding X marks it completed; tapping the heart or check badge
-  toggles that mark too.
+- The **most played game** button shows the game title and `played Nx`, with a
+  gold frame and star. A or a tap launches it, exactly as its row would in the
+  browser.
 - **Saves** lists the save files under `/_pico/saves`. A turns one off or on
   by adding or removing its `.off` suffix (experimental).
 - **Screenshots** lists the saved pairs under

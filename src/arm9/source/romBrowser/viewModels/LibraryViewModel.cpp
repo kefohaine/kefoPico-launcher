@@ -7,7 +7,6 @@
 #include "../FileType/Nds/ndsBanner.h"
 #include "core/task/TaskQueue.h"
 #include "services/gamedata/IGameDataService.h"
-#include "services/settings/RomBrowserSortMode.h"
 #include "LibraryViewModel.h"
 
 namespace
@@ -93,7 +92,7 @@ namespace
     }
 
     void AddGame(const char* fileName, const char* path,
-        const GameDataEntry* entry, u16 fdate, u16 ftime)
+        const GameDataEntry* entry)
     {
         if (sCount == sCapacity)
         {
@@ -126,60 +125,6 @@ namespace
         game.completed = entry && entry->completed;
         game.played = entry && entry->launchCount > 0;
         game.launchCount = entry ? entry->launchCount : 0;
-        game.lastPlayed[0] = 0;
-        if (entry && entry->lastPlayed.GetString()[0] != 0)
-        {
-            strncpy(game.lastPlayed, entry->lastPlayed.GetString(), sizeof(game.lastPlayed) - 1);
-            game.lastPlayed[sizeof(game.lastPlayed) - 1] = 0;
-        }
-        game.fdate = fdate;
-        game.ftime = ftime;
-    }
-
-    RomBrowserSortMode sSortMode;
-
-    int CompareGamesForMode(const void* a, const void* b)
-    {
-        const auto& ga = *(const LibraryGame*)a;
-        const auto& gb = *(const LibraryGame*)b;
-        switch (sSortMode)
-        {
-            case RomBrowserSortMode::NameDescending:
-            {
-                int order = strcasecmp(ga.fileName, gb.fileName);
-                if (order == 0)
-                    order = strcmp(ga.path, gb.path);
-                return -order;
-            }
-            case RomBrowserSortMode::LastModified:
-            {
-                u32 ta = ((u32)ga.fdate << 16) | ga.ftime;
-                u32 tb = ((u32)gb.fdate << 16) | gb.ftime;
-                if (ta != tb)
-                    return ta > tb ? -1 : 1;
-                return strcasecmp(ga.fileName, gb.fileName);
-            }
-            case RomBrowserSortMode::RecentlyPlayed:
-            {
-                bool hasA = ga.lastPlayed[0] != 0;
-                bool hasB = gb.lastPlayed[0] != 0;
-                if (hasA != hasB)
-                    return hasA ? -1 : 1;
-                if (hasA)
-                {
-                    int order = strcmp(ga.lastPlayed, gb.lastPlayed);
-                    if (order != 0)
-                        return -order;
-                }
-                return strcasecmp(ga.fileName, gb.fileName);
-            }
-            case RomBrowserSortMode::NameAscending:
-            default:
-            {
-                int order = strcasecmp(ga.fileName, gb.fileName);
-                return order != 0 ? order : strcmp(ga.path, gb.path);
-            }
-        }
     }
 
     void Scan(IRomBrowserController* controller)
@@ -228,8 +173,7 @@ namespace
                     controller->IsGameFile(fileInfo.fname))
                 {
                     AddGame(fileInfo.fname, path,
-                        controller->GetGameDataService()->GetEntry(fileInfo.fname),
-                        fileInfo.fdate, fileInfo.ftime);
+                        controller->GetGameDataService()->GetEntry(fileInfo.fname));
                 }
             }
         }
@@ -268,12 +212,8 @@ bool LibraryViewModel::Poll()
     asm volatile("" ::: "memory");
     _done = true;
 
-    sSortMode = _romBrowserController->GetRomBrowserDisplaySettings().sortMode;
-    qsort(sGames, sCount, sizeof(LibraryGame), CompareGamesForMode);
-
-    // The most launched game is always the first row, leaving the rest in the
-    // browser's current sort order.
     _hasMostPlayed = false;
+    _mostPlayedIndex = 0;
     if (sCount > 0)
     {
         u32 best = 0;
@@ -290,12 +230,7 @@ bool LibraryViewModel::Poll()
         if (sGames[best].launchCount > 0)
         {
             _hasMostPlayed = true;
-            if (best != 0)
-            {
-                LibraryGame pinned = sGames[best];
-                memmove(&sGames[1], &sGames[0], best * sizeof(LibraryGame));
-                sGames[0] = pinned;
-            }
+            _mostPlayedIndex = best;
         }
     }
 
@@ -322,29 +257,13 @@ u32 LibraryViewModel::GetGameCount() const
     return _gameCount;
 }
 
-const LibraryGame& LibraryViewModel::GetGame(u32 index) const
+const LibraryGame* LibraryViewModel::GetMostPlayed() const
 {
-    return sGames[index];
+    return _hasMostPlayed ? &sGames[_mostPlayedIndex] : nullptr;
 }
 
-void LibraryViewModel::ToggleFavorite(u32 index)
+void LibraryViewModel::LaunchMostPlayed()
 {
-    if (index >= sCount)
-        return;
-    LibraryGame& game = sGames[index];
-    game.favorite = !game.favorite;
-    auto gameDataService = _romBrowserController->GetGameDataService();
-    gameDataService->ToggleFavorite(game.fileName, nullptr, game.path);
-    gameDataService->SaveAsync(_romBrowserController->GetIoTaskQueue());
-}
-
-void LibraryViewModel::ToggleCompleted(u32 index)
-{
-    if (index >= sCount)
-        return;
-    LibraryGame& game = sGames[index];
-    game.completed = !game.completed;
-    auto gameDataService = _romBrowserController->GetGameDataService();
-    gameDataService->ToggleCompleted(game.fileName, nullptr, game.path);
-    gameDataService->SaveAsync(_romBrowserController->GetIoTaskQueue());
+    if (_hasMostPlayed)
+        _romBrowserController->LaunchGameFromLibrary(sGames[_mostPlayedIndex].path);
 }

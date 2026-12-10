@@ -19,14 +19,11 @@
 #define LIST_WIDTH          sheet::ContentWidth
 
 AppearanceBottomSheetView::AppearanceBottomSheetView(IAppSettingsService* appSettingsService,
-    IRomBrowserController* romBrowserController, const IRomBrowserViewFactory* viewFactory,
-    const IThemeFileIconFactory* themeIconFactory, VBlankTextureLoader* vblankTextureLoader,
+    IRomBrowserController* romBrowserController, VBlankTextureLoader* vblankTextureLoader,
     ITopPreviewPresenter* previewPresenter, const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository)
     : _appSettingsService(appSettingsService)
     , _romBrowserController(romBrowserController)
-    , _viewFactory(viewFactory)
-    , _themeIconFactory(themeIconFactory)
     , _vblankTextureLoader(vblankTextureLoader)
     , _previewPresenter(previewPresenter)
     , _materialColorScheme(materialColorScheme)
@@ -36,6 +33,14 @@ AppearanceBottomSheetView::AppearanceBottomSheetView(IAppSettingsService* appSet
     _ioTaskQueue.StartThread(1, _ioTaskThreadStack, sizeof(_ioTaskThreadStack));
     _settingsController = std::make_unique<SettingsController>(appSettingsService, &_ioTaskQueue);
     _settingsController->Initialize();
+
+    // The sheet is always Material: a custom theme's own banner-list art can
+    // make the theme picker unreadable, and its cells are not loaded for a
+    // dialog.
+    _materialViewFactory = std::make_unique<MaterialRomBrowserViewFactory>(
+        materialColorScheme, fontRepository);
+    _materialIconFactory = std::make_unique<MaterialThemeFileIconFactory>(
+        materialColorScheme, fontRepository);
 
     _titleLabel = Label2DView::CreateShared(TITLE_WIDTH, sheet::TitleHeight, 25,
         fontRepository->GetFont(FontType::Medium11));
@@ -47,7 +52,8 @@ AppearanceBottomSheetView::AppearanceBottomSheetView(IAppSettingsService* appSet
     AddChildTail(_recycler.GetPointer());
 
     _themeAdapter = SharedPtr<ThemeAdapter>::MakeShared(
-        _settingsController.get(), viewFactory, themeIconFactory, vblankTextureLoader);
+        _settingsController.get(), _materialViewFactory.get(), _materialIconFactory.get(),
+        vblankTextureLoader);
 }
 
 AppearanceBottomSheetView::~AppearanceBottomSheetView()
@@ -75,12 +81,15 @@ void AppearanceBottomSheetView::Update()
     BottomSheetView::Update();
 
     int selected = _recycler->GetSelectedItem();
-    if (selected >= 0 && selected != _previewIndex)
+    if (!_closing && selected >= 0 && selected != _previewIndex)
     {
         auto info = _settingsController->GetThemeInfoManager().GetExtraThemeInfo(selected);
         if (info)
         {
-            _previewPresenter->ShowTopPreview(info->previewImage);
+            if (info->hasPreview)
+                _previewPresenter->ShowTopPreview(info->previewImage);
+            else
+                _previewPresenter->ShowTopMessage("No preview found.");
             _previewInfo = info;
             _previewIndex = selected;
         }
@@ -118,6 +127,9 @@ void AppearanceBottomSheetView::Focus(FocusManager& focusManager)
 
 void AppearanceBottomSheetView::Close()
 {
+    if (_closing)
+        return;
+    _closing = true;
     _previewPresenter->HideTopPreview();
     _previewInfo.Reset();
     _previewIndex = -1;

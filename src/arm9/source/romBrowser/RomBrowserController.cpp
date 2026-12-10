@@ -449,6 +449,33 @@ const char* RomBrowserController::FindGameCode(int index) const
     return info ? info->GetGameCode() : nullptr;
 }
 
+void RomBrowserController::LaunchGameFromLibrary(const char* fullPath)
+{
+    const char* slash = strrchr(fullPath, '/');
+    if (!slash || slash[1] == 0)
+        return;
+
+    u32 folderLength = slash - fullPath;
+    if (folderLength >= sizeof(_navigatePath) / sizeof(_navigatePath[0]))
+        return;
+
+    StringUtil::Copy(_pendingLaunchName, slash + 1, sizeof(_pendingLaunchName));
+    char folder[256];
+    if (folderLength == 0)
+    {
+        strcpy(folder, "/");
+    }
+    else
+    {
+        if (folderLength >= sizeof(folder))
+            return;
+        memcpy(folder, fullPath, folderLength);
+        folder[folderLength] = 0;
+    }
+    _pendingLaunch = true;
+    NavigateToPath(folder);
+}
+
 void RomBrowserController::LaunchRandomGame()
 {
     if (!_romBrowserViewModel.IsValid())
@@ -590,16 +617,6 @@ void RomBrowserController::ShowScreenshots()
 void RomBrowserController::HideScreenshots()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::HideScreenshots);
-}
-
-void RomBrowserController::ShowManageGames()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowManageGames);
-}
-
-void RomBrowserController::HideManageGames()
-{
-    _stateMachine.Fire(RomBrowserStateTrigger::HideManageGames);
 }
 
 void RomBrowserController::ShowSaves()
@@ -884,6 +901,8 @@ void RomBrowserController::HandleNavigateTrigger()
 
         u64 startTick = gTickCounter.GetValue();
         _navigateFileName = nullptr;
+        if (_pendingLaunch)
+            _navigateFileName = _pendingLaunchName;
         // Going up: land on the folder just left instead of the first entry, so
         // stepping out of a folder does not lose the user's place. The current
         // directory is read here, on the IO thread, because that is the thread
@@ -1016,6 +1035,14 @@ void RomBrowserController::HandleFolderLoadDoneTrigger()
     _sdFolder = std::move(_newSdFolder);
     _romBrowserViewModel = SharedPtr<RomBrowserViewModel>::MakeShared(this, _navigateFileName);
     BackfillFavoritePaths();
+
+    if (_pendingLaunch)
+    {
+        _pendingLaunch = false;
+        const FileInfo* game = GetSelectedGame();
+        if (game)
+            LaunchFile(*game, FindGameCode(_romBrowserViewModel->GetSelectedItem()));
+    }
 }
 
 // Favorites/completed marks made before path recording existed have no

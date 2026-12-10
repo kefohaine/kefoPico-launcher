@@ -123,7 +123,7 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
     }
     ViewContainer::Draw(graphicsContext);
 
-    if (!_hasIcon)
+    if (!_hasIcon || !_showIcon)
         return;
     int iconY = _position.y + ICON_DY;
     int iconX = _iconOnRight ? _position.x + _width - 4 - ICON_SIZE : _position.x + ICON_DX;

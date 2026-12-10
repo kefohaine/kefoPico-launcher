@@ -61,6 +61,7 @@ public:
         _iconVramOffset = vramOffset;
         _hasIcon = true;
     }
+    void SetIconVisible(bool visible) { _showIcon = visible; }
     void SetSelectorVramOffset(u32 vramOffset) { _selectorVramOffset = vramOffset; }
 
     /// @brief A filter that is on draws its name and icon in its color.
@@ -88,6 +89,7 @@ private:
     u32 _iconVramOffset = 0;
     u32 _selectorVramOffset = 0;
     bool _hasIcon = false;
+    bool _showIcon = true;
     bool _active = false;
     bool _enabled = true;
     bool _visible = true;
