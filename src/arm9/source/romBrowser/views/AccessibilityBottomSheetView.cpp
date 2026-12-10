@@ -39,7 +39,7 @@ AccessibilityBottomSheetView::AccessibilityBottomSheetView(DisplaySettingsViewMo
 {
     static const Icon kKeybindsIcon = { controllerIconTiles, controllerIconTilesLen };
     AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRightWide, nullptr);
-    AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::MenuStateIcon, nullptr);
+    AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Keybinds), "", MenuItemView::Layout::MenuIconRight, &kKeybindsIcon);
 }
 
