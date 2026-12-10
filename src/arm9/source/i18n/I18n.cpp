@@ -34,6 +34,8 @@ namespace
         { Str::About, { "About", "À propos", "Info", "Informazioni", "Acerca de" } },
         { Str::Keybinds, { "Keybinds", "Commandes", "Tasten", "Comandi", "Controles" } },
         { Str::Language, { "Language", "Langue", "Sprache", "Lingua", "Idioma" } },
+        { Str::Sound, { "Sound", "Son", "Ton", "Audio", "Sonido" } },
+        { Str::SystemSounds, { "System sounds", "Sons du système", "Systemtöne", "Suoni di sistema", "Sonidos del sistema" } },
 
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },
         { Str::Completed, { "Completed", "Terminés", "Abgeschlossen", "Completati", "Completados" } },
@@ -60,6 +62,7 @@ namespace
         { Str::ScreenshotSaved, { "Screenshot saved", "Capture enregistrée", "Bildschirmfoto gespeichert", "Schermata salvata", "Captura guardada" } },
         { Str::ScreenshotSaveFailed, { "Couldn't save the screenshot", "Échec de l'enregistrement", "Speichern fehlgeschlagen", "Salvataggio non riuscito", "No se pudo guardar" } },
         { Str::ScreenshotBusy, { "Still saving the last one", "Enregistrement en cours", "Speichert noch", "Salvataggio in corso", "Aún guardando" } },
+        { Str::Unavailable, { "Unavailable", "Indisponible", "Nicht verfügbar", "Non disponibile", "No disponible" } },
 
         { Str::NeedsDsiOr3ds, { "Needs a DSi or 3DS", "Nécessite une DSi ou 3DS", "Braucht DSi oder 3DS", "Richiede DSi o 3DS", "Requiere DSi o 3DS" } },
         { Str::SaveNameTooLong, { "Name too long for Save %d", "Nom trop long pour la save %d", "Name zu lang für Speicher %d", "Nome troppo lungo per il salvataggio %d", "Nombre demasiado largo para la partida %d" } },

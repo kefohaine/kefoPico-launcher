@@ -97,6 +97,11 @@ public:
         _romBrowserController->ShowAppearance();
     }
 
+    void ShowSound()
+    {
+        _romBrowserController->ShowSound();
+    }
+
     TaskQueueBase* GetIoTaskQueue() const
     {
         return _romBrowserController->GetIoTaskQueue();

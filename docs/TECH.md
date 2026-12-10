@@ -217,6 +217,14 @@ All themes support DSP-ADPCM `.bcstm` files in a `bgm` folder inside the theme
 folder. Looping is supported; with several files one is chosen at random each
 boot.
 
+### Menu cues
+
+Menu sounds are generated at runtime (no sampled console audio) and played on
+sound channels 2 and 5, so they mix with the background music streaming on
+channels 0 and 1. The Sound sheet picks Off, DS, DS Lite, DSi or DSi XL; the
+profile changes the waveform, pitch and envelope of the move, confirm and back
+cues.
+
 ### Appearance icon and preview
 
 - `icon.bmp` — 32×32, 4 bpp (16 colors), uncompressed BMP; the first palette

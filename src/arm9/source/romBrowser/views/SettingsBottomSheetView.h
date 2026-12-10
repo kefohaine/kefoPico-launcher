@@ -28,6 +28,7 @@ private:
         ITEM_KEYBINDS,
         ITEM_DISPLAY,
         ITEM_APPEARANCE,
+        ITEM_SOUND,
         ITEM_COUNT
     };
 

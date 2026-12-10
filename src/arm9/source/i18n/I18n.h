@@ -27,6 +27,8 @@ enum class Str : u16
     About,
     Keybinds,
     Language,
+    Sound,
+    SystemSounds,
 
     Favorites,
     Completed,
@@ -53,6 +55,7 @@ enum class Str : u16
     ScreenshotSaved,
     ScreenshotSaveFailed,
     ScreenshotBusy,
+    Unavailable,
 
     NeedsDsiOr3ds,
     SaveNameTooLong,

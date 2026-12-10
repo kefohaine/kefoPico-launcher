@@ -6,7 +6,7 @@ A small, lightweight Nintendo DS game launcher, forked from
 - App-bar filter and about sheets
 - Favorites, completed marks and launch tracking
 - One save per game, mirrored under `/_pico/custom/saves`
-- Random launch, screenshots, per-folder music and DSi/DS Lite brightness
+- Random launch, screenshots, generated menu sounds, per-folder music and DSi/DS Lite brightness
 - Themes, covers, cheats and file associations from Pico Launcher
 
 ## Build

@@ -47,6 +47,8 @@ public:
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;
+    void ShowSound() override;
+    void HideSound() override;
     void ShowDisplay() override;
     void HideDisplay() override;
     void ShowCheatsForSelectedGame() override;

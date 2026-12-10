@@ -21,6 +21,7 @@ public:
             || state == RomBrowserState::GameInfo
             || state == RomBrowserState::GameActions
             || state == RomBrowserState::DisplaySettings
+            || state == RomBrowserState::Sound
             || state == RomBrowserState::Display
             || state == RomBrowserState::Appearance
             || state == RomBrowserState::Filters

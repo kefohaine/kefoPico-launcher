@@ -8,6 +8,7 @@
 #include "themeIcon.h"
 #include "coverflowIcon.h"
 #include "controllerIcon.h"
+#include "musicIcon.h"
 #include "languageIcon.h"
 #include "i18n/I18n.h"
 #include "SettingsBottomSheetView.h"
@@ -27,13 +28,15 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
         { languageIconTiles, languageIconTilesLen },
         { controllerIconTiles, controllerIconTilesLen },
         { coverflowIconTiles, coverflowIconTilesLen },
-        { themeIconTiles, themeIconTilesLen }
+        { themeIconTiles, themeIconTilesLen },
+        { musicIconTiles, musicIconTilesLen }
     };
 
     AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::Menu, &kIcons[ITEM_LANGUAGE]);
     AddItem(I18n::Get(Str::Keybinds), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_KEYBINDS]);
     AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
     AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
+    AddItem(I18n::Get(Str::Sound), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_SOUND]);
 }
 
 int SettingsBottomSheetView::CurrentLanguageIndex() const
@@ -87,6 +90,8 @@ void SettingsBottomSheetView::Activate(int index)
         _viewModel->ShowDisplay();
     else if (index == ITEM_APPEARANCE)
         _viewModel->ShowAppearance();
+    else if (index == ITEM_SOUND)
+        _viewModel->ShowSound();
 }
 
 void SettingsBottomSheetView::CycleLanguage()

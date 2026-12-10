@@ -21,8 +21,9 @@ MenuSheetView::MenuSheetView(const char* title, const MaterialColorScheme* mater
 
     if (title)
     {
-        _titleLabel = Label2DView::CreateShared(sheet::TitleWidth, sheet::TitleHeight, 25,
+        _titleLabel = Label2DView::CreateShared(sheet::ContentWidth, sheet::TitleHeight, 64,
             fontRepository->GetFont(FontType::Medium11));
+        _titleLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
         _titleLabel->SetText(title);
         AddChildTail(_titleLabel.GetPointer());
     }

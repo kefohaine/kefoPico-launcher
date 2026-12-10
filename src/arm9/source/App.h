@@ -30,6 +30,7 @@
 #include "themes/ITheme.h"
 #include "animation/Animator.h"
 #include "Screenshot.h"
+#include "audio/UiSoundService.h"
 #include "gui/views/ToastView.h"
 #include "gui/views/Label2DView.h"
 
@@ -87,6 +88,7 @@ private:
     /// started cannot count as a screenshot request.
     bool _screenshotArmed = false;
     SharedPtr<ToastView> _toast;
+    UiSoundService _uiSounds;
 
     u16 _savedSubDispCnt = 0;
 
@@ -154,6 +156,8 @@ private:
     void HandleShowCheatsTrigger();
     void HandleShowDisplaySettingsTrigger();
     void HandleHideDisplaySettingsTrigger();
+    void HandleShowSoundTrigger();
+    void HandleHideSoundTrigger();
     void HandleShowDisplayTrigger();
     void HandleHideDisplayTrigger();
     void HandleShowAppearanceTrigger();

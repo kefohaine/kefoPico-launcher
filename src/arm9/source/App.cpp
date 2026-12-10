@@ -33,6 +33,8 @@
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/GameActionsBottomSheetView.h"
 #include "romBrowser/views/BadgeUtils.h"
+#include "romBrowser/views/SoundBottomSheetView.h"
+#include "services/settings/RomBrowserSortMode.h"
 #include "settings/SettingsProcess.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
@@ -200,6 +202,8 @@ void App::VBlankIrq()
 
 void App::Run()
 {
+    _uiSounds.SetProfile(ParseSoundProfile(_appSettingsService.GetAppSettings().uiSounds.GetString()));
+
     // The hardware OAM still holds whatever the firmware or the previous
     // process left in it, and the splash turns the screens on before the
     // first VBlank copy of our (all-disabled) shadow tables. Without this,
@@ -414,6 +418,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideDisplaySettingsTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowSound:
+        {
+            HandleShowSoundTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideSound:
+        {
+            HandleHideSoundTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowDisplay:
         {
             HandleShowDisplayTrigger();
@@ -506,10 +520,89 @@ void App::HandleHideGameInfoTrigger()
     _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
+static bool IsNdsExtension(const char* extension)
+{
+    return extension &&
+        extension[0] == '.' &&
+        (extension[1] == 'n' || extension[1] == 'N') &&
+        (extension[2] == 'd' || extension[2] == 'D') &&
+        (extension[3] == 's' || extension[3] == 'S') &&
+        extension[4] == 0;
+}
+
+/// @brief The game's name for the actions sheet: extension dropped, the
+///        parenthesised region tags removed, and the gaps they leave tidied.
+static void BuildGameActionsTitle(const char* fileName, char* out, u32 size)
+{
+    if (!fileName || size == 0)
+    {
+        if (size > 0)
+            out[0] = 0;
+        return;
+    }
+    u32 length = 0;
+    while (fileName[length] && length + 1 < size)
+    {
+        out[length] = fileName[length];
+        length++;
+    }
+    out[length] = 0;
+
+    char* extension = strrchr(out, '.');
+    if (IsNdsExtension(extension))
+        *extension = 0;
+
+    char* read = out;
+    char* write = out;
+    while (*read)
+    {
+        if (*read == '(')
+        {
+            while (*read && *read != ')')
+                read++;
+            if (*read == ')')
+                read++;
+            continue;
+        }
+        *write++ = *read++;
+    }
+    *write = 0;
+
+    char* start = out;
+    while (*start == ' ')
+        start++;
+    char* src = start;
+    char* dst = start;
+    bool lastWasSpace = false;
+    while (*src)
+    {
+        if (*src == ' ')
+        {
+            if (!lastWasSpace)
+                *dst++ = ' ';
+            lastWasSpace = true;
+        }
+        else
+        {
+            *dst++ = *src;
+            lastWasSpace = false;
+        }
+        src++;
+    }
+    if (dst > start && dst[-1] == ' ')
+        dst--;
+    *dst = 0;
+    if (start != out)
+        memmove(out, start, strlen(start) + 1);
+}
+
 void App::HandleShowGameActionsTrigger()
 {
+    char title[128];
+    BuildGameActionsTitle(_romBrowserController.GetTriggerFileInfo().GetFileName(),
+        title, sizeof(title));
     auto gameActionsDialog = GameActionsBottomSheetView::CreateShared(
-        &_romBrowserController, _romBrowserController.GetTriggerFileInfo().GetFileName(),
+        &_romBrowserController, title,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(gameActionsDialog));
 }
@@ -529,6 +622,21 @@ void App::HandleShowDisplaySettingsTrigger()
 }
 
 void App::HandleHideDisplaySettingsTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowSoundTrigger()
+{
+    auto soundDialog = SoundBottomSheetView::CreateShared(
+        &_romBrowserController, &_appSettingsService,
+        _displaySettingsBottomSheetViewModel.GetIoTaskQueue(), &_uiSounds,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(soundDialog));
+}
+
+void App::HandleHideSoundTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);
@@ -930,7 +1038,19 @@ void App::HandleInput()
         _screenshot.RequestBothScreens();
     }
 
-    if (!_dialogPresenter.IsBottomSheetVisible() &&
+    // Leaping by initial only makes sense in name order. Under most recent
+    // sorting the triggers do nothing but say so.
+    const bool leapBlocked =
+        _romBrowserController.GetRomBrowserDisplaySettings().sortMode == RomBrowserSortMode::RecentlyPlayed
+        && !_dialogPresenter.IsBottomSheetVisible()
+        && (_inputRepeater.Triggered(InputKey::L) || _inputRepeater.Triggered(InputKey::R));
+
+    if (leapBlocked)
+    {
+        if (_toast)
+            _toast->Show(I18n::Get(Str::Unavailable));
+    }
+    else if (!_dialogPresenter.IsBottomSheetVisible() &&
         _inputRepeater.Triggered(InputKey::Select))
     {
         // SELECT picks a random game, as the Keybinds sheet says. Show it in
@@ -987,5 +1107,25 @@ void App::HandleInput()
             _romBrowserBottomScreenView->HandlePenMove(touchPoint, _focusManager);
         }
         _lastTouchPoint = touchPoint;
+    }
+
+    // Short menu cues. A confirms, B backs out, and anything that moves the
+    // selection or opens something gets the lighter move sound.
+    if (_inputRepeater.Triggered(InputKey::A) || _inputRepeater.Triggered(InputKey::Start))
+        _uiSounds.Play(UiSound::Confirm);
+    else if (_inputRepeater.Triggered(InputKey::B))
+        _uiSounds.Play(UiSound::Cancel);
+    else if (_inputRepeater.Triggered(InputKey::DpadUp) ||
+        _inputRepeater.Triggered(InputKey::DpadDown) ||
+        _inputRepeater.Triggered(InputKey::DpadLeft) ||
+        _inputRepeater.Triggered(InputKey::DpadRight) ||
+        _inputRepeater.Triggered(InputKey::L) ||
+        _inputRepeater.Triggered(InputKey::R) ||
+        _inputRepeater.Triggered(InputKey::X) ||
+        _inputRepeater.Triggered(InputKey::Y) ||
+        _inputRepeater.Triggered(InputKey::Select) ||
+        _inputRepeater.Triggered(InputKey::Touch))
+    {
+        _uiSounds.Play(UiSound::Move);
     }
 }
