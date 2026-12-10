@@ -5,11 +5,6 @@
 #include "backIcon.h"
 #include "filtersIcon.h"
 #include "aboutIcon.h"
-#include "hGridIcon.h"
-#include "vGridIcon.h"
-#include "bannerListIcon.h"
-#include "coverflowIcon.h"
-#include "listIcon.h"
 #include "gui/IVramManager.h"
 #include "../DisplayMode/RomBrowserDisplayMode.h"
 #include "RomBrowserAppBarView.h"
@@ -54,41 +49,6 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         u32 aboutIconVramOffset = objVramManager->Alloc(aboutIconTilesLen);
         dma_ntrCopy32(3, aboutIconTiles, objVramManager->GetVramAddress(aboutIconVramOffset), aboutIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_ABOUT, aboutIconVramOffset);
-        // switch (_viewModel->GetRomBrowserLayout())
-        // {
-        //     case RomBrowserLayout::HorizontalIconGrid:
-        //     default:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(hGridIconTilesLen);
-        //         dma_ntrCopy32(3, hGridIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), hGridIconTilesLen);
-        //         break;
-        //     }
-        //     case RomBrowserLayout::VerticalIconGrid:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(vGridIconTilesLen);
-        //         dma_ntrCopy32(3, vGridIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), vGridIconTilesLen);
-        //         break;
-        //     }
-        //     case RomBrowserLayout::BannerList:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(bannerListIconTilesLen);
-        //         dma_ntrCopy32(3, bannerListIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), bannerListIconTilesLen);
-        //         break;
-        //     }
-        //     case RomBrowserLayout::FileList:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(listIconTilesLen);
-        //         dma_ntrCopy32(3, listIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), listIconTilesLen);
-        //         break;
-        //     }
-        //     case RomBrowserLayout::CoverFlow:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(coverflowIconTilesLen);
-        //         dma_ntrCopy32(3, coverflowIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), coverflowIconTilesLen);
-        //         break;
-        //     }
-        // }
-        // _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, displaySettingsIconVramOffset);
     }
 }
 

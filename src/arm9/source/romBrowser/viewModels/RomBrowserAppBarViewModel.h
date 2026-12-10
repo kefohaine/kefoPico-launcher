@@ -23,11 +23,6 @@ public:
         _romBrowserController->ShowAbout();
     }
 
-    constexpr RomBrowserLayout GetRomBrowserLayout() const
-    {
-        return _romBrowserController->GetRomBrowserDisplaySettings().layout;
-    }
-
     bool IsAtRoot() const { return _romBrowserController->IsAtRoot(); }
 
 private:

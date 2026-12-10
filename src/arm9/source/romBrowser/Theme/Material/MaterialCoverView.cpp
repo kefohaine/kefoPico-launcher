@@ -5,6 +5,7 @@
 #include "gui/materialDesign.h"
 #include "gui/GraphicsContext.h"
 #include "gui/input/InputProvider.h"
+#include "romBrowser/views/BadgeUtils.h"
 #include "MaterialCoverView.h"
 
 void MaterialCoverView::InitVram(const VramContext& vramContext)
@@ -16,6 +17,9 @@ void MaterialCoverView::InitVram(const VramContext& vramContext)
         _texVramOffset = texVramManager->Alloc(128 * 96);
         _plttVramOffset = texPlttVramManager->Alloc(256 * 2);
     }
+    const auto objVramManager = vramContext.GetObjVramManager();
+    if (objVramManager)
+        badges::Upload(*objVramManager, _badgeVram);
 }
 
 void MaterialCoverView::Update()
@@ -48,6 +52,10 @@ void MaterialCoverView::Draw(GraphicsContext& graphicsContext)
         REG_GX_VTX_XY = GX_VTX_PACK((_position.x + COVER_WIDTH) << 6, _position.y << 3);
         Gx::End();
     }
+
+    badges::Draw(graphicsContext, _badgeVram, _viewModel->IsFavorite(),
+        _viewModel->IsCompleted(), _viewModel->IsMostPlayed(),
+        _position.x + COVER_WIDTH, _position.y);
 }
 
 bool MaterialCoverView::HandleInput(const InputProvider& inputProvider, FocusManager& focusManager)

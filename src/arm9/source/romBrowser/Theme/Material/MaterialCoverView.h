@@ -57,6 +57,7 @@ private:
     VBlankTextureLoadRequest _textureLoadRequest;
     u32 _texVramOffset = 0;
     u32 _plttVramOffset = 0;
+    u32 _badgeVram[3] = {};
     RomBrowserItemInputHandler _inputHandler;
 
     MaterialCoverView(std::unique_ptr<IRomBrowserItemViewModel> viewModel, VBlankTextureLoader* vblankTextureLoader)
