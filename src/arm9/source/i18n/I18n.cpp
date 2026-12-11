@@ -44,6 +44,7 @@ namespace
         { Str::SaveSlot, { "Save Slot", "Emplacement de sauvegarde", "Speicherplatz", "Slot di salvataggio", "Ranura de guardado" } },
         { Str::MainSlot, { "Main", "Principale", "Haupt", "Principale", "Principal" } },
         { Str::TemporarySlot, { "Temporary", "Temporaire", "Temporär", "Temporaneo", "Temporal" } },
+        { Str::Selected, { "Selected", "Sélectionné", "Ausgewählt", "Selezionato", "Seleccionado" } },
         { Str::MainSlotDescription, { "Default slot with persistent storage. Useful for personal progression.", "Emplacement par défaut avec stockage persistant. Utile pour la progression personnelle.", "Standard-Speicherplatz mit dauerhafter Speicherung. Für den persönlichen Fortschritt.", "Slot predefinito con archiviazione permanente. Utile per la progressione personale.", "Ranura predeterminada con almacenamiento permanente. Útil para el progreso personal." } },
         { Str::TemporarySlotDescription, { "Alternative slot that will be deleted at next boot. Useful for speedrunning, testing and debugging.", "Emplacement alternatif supprimé au prochain démarrage. Utile pour le speedrun, les tests et le débogage.", "Alternativer Speicherplatz, der beim nächsten Start gelöscht wird. Für Speedruns, Tests und Debugging.", "Slot alternativo eliminato al prossimo avvio. Utile per speedrun, test e debug.", "Ranura alternativa que se borra al próximo inicio. Útil para speedrun, pruebas y depuración." } },
         { Str::ErrorPrefix, { "Error: ", "Erreur : ", "Fehler: ", "Errore: ", "Error: " } },

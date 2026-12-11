@@ -3,6 +3,7 @@
 #include "themes/IFontRepository.h"
 #include "checkboxChecked.h"
 #include "checkboxUnchecked.h"
+#include "gui/materialDesign.h"
 #include "gui/FocusManager.h"
 #include "gui/VramContext.h"
 #include "gui/IVramManager.h"
@@ -14,22 +15,29 @@
 SaveSlotBottomSheetView::SaveSlotBottomSheetView(
     IRomBrowserController* romBrowserController,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
-    : MenuSheetView(I18n::Get(Str::SaveSlot), materialColorScheme, fontRepository, []
-        {
-            auto geometry = MenuSheetView::DefaultGeometry();
-            geometry.itemWidth = 256 - sheet::Border;
-            return geometry;
-        }())
+    : MenuSheetView(I18n::Get(Str::SaveSlot), materialColorScheme, fontRepository,
+        DefaultGeometry())
     , _romBrowserController(romBrowserController)
     , _temporary(romBrowserController->IsTemporarySaveSelected(
         romBrowserController->GetTriggerFileInfo()))
 {
     AddItem("", nullptr, MenuItemView::Layout::MenuIconRight);
     GetItem(ITEM_DESCRIPTION)->SetEnabled(false);
-    AddItem(I18n::Get(Str::MainSlot), nullptr, MenuItemView::Layout::MenuIconRight);
-    AddItem(I18n::Get(Str::TemporarySlot), nullptr, MenuItemView::Layout::MenuIconRight);
+    AddItem(I18n::Get(Str::MainSlot), "", MenuItemView::Layout::MenuIconRightWide);
+    AddItem(I18n::Get(Str::TemporarySlot), "", MenuItemView::Layout::MenuIconRightWide);
     GetItem(ITEM_MAIN)->SetPlaysNavigationCue(true);
     GetItem(ITEM_TEMPORARY)->SetPlaysNavigationCue(true);
+
+    // A plain label under the rows, to check that long text glides.
+    _glideTestLabel = Label2DView::CreateShared(sheet::ContentWidth, sheet::RowHeight, 128,
+        fontRepository->GetFont(FontType::Regular10));
+    _glideTestLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
+    _glideTestLabel->SetText(
+        "This is a long plain text field used to verify that overflowing text glides from right to left.");
+    _glideTestLabel->SetBackgroundColor(materialColorScheme->GetColor(
+        md::sys::color::surfaceContainerLow));
+    _glideTestLabel->SetForegroundColor(materialColorScheme->onSurfaceVariant);
+    AddChildTail(_glideTestLabel.GetPointer());
 }
 
 void SaveSlotBottomSheetView::InitVram(const VramContext& vramContext)
@@ -65,6 +73,11 @@ void SaveSlotBottomSheetView::Update()
         _temporary ? _uncheckedIconVram : _checkedIconVram);
     GetItem(ITEM_TEMPORARY)->SetIconVramOffset(
         _temporary ? _checkedIconVram : _uncheckedIconVram);
+    GetItem(ITEM_MAIN)->SetStateText(_temporary ? "" : I18n::Get(Str::Selected));
+    GetItem(ITEM_TEMPORARY)->SetStateText(_temporary ? I18n::Get(Str::Selected) : "");
+    _glideTestLabel->SetPosition(sheet::TitleX,
+        _position.y + MenuSheetView::DefaultGeometry().itemsY +
+            ITEM_COUNT * sheet::MenuRowHeight);
 }
 
 void SaveSlotBottomSheetView::Activate(int index)

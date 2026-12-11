@@ -35,6 +35,7 @@ private:
     IRomBrowserController* _romBrowserController;
     bool _temporary;
     const char* _lastDescription = nullptr;
+    SharedPtr<Label2DView> _glideTestLabel;
     u32 _checkedIconVram = 0;
     u32 _uncheckedIconVram = 0;
 

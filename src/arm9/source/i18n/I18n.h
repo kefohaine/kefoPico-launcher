@@ -37,6 +37,7 @@ enum class Str : u16
     SaveSlot,
     MainSlot,
     TemporarySlot,
+    Selected,
     MainSlotDescription,
     TemporarySlotDescription,
     ErrorPrefix,

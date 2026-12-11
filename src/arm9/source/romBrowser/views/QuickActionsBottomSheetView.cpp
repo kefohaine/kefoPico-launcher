@@ -10,13 +10,8 @@ QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     IRomBrowserController* romBrowserController,
     const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository)
-    : MenuSheetView(I18n::Get(Str::QuickActions), materialColorScheme, fontRepository, []
-        {
-            // The Save Slot row reads to the far right of the sheet.
-            auto geometry = MenuSheetView::DefaultGeometry();
-            geometry.itemWidth = 256 - sheet::Border;
-            return geometry;
-        }())
+    : MenuSheetView(I18n::Get(Str::QuickActions), materialColorScheme, fontRepository,
+        DefaultGeometry())
     , _romBrowserController(romBrowserController)
 {
     static const Icon kAttributesIcon = { starMarkerTiles, starMarkerTilesLen };
