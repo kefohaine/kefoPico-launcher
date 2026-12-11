@@ -230,10 +230,10 @@ void RomBrowserController::NavigateUp()
     if (_pickingCheat)
     {
         TCHAR cwd[256];
-        bool atPickerRoot = f_getcwd(cwd, sizeof(cwd)) != FR_OK ||
-            !strcmp(cwd, "/_pico") || !strcmp(cwd, "_pico") ||
-            !strcmp(cwd, "sd:/_pico") || !strcmp(cwd, "fat:/_pico") ||
-            !strcmp(cwd, "/");
+        bool haveCwd = f_getcwd(cwd, sizeof(cwd)) == FR_OK;
+        const char* colon = haveCwd ? strchr(cwd, ':') : nullptr;
+        const char* slash = colon ? colon + 1 : cwd;
+        bool atPickerRoot = !haveCwd || !strcmp(slash, "/");
         if (atPickerRoot)
         {
             _pickingCheat = false;
