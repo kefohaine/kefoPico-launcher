@@ -95,9 +95,9 @@ missing mark leaves its slot empty): a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
 heart for the most-launched game.
 
-**A** on a game opens the **Quick Actions** sheet. **Favorite** and **Complete**
-each show a checkbox and **Yes** or **No**; picking one toggles that mark on the
-selected game immediately, and it is saved with the rest of the game's data.
+**A** on a game opens the **Quick Actions** sheet. **Favorite** and
+**Completed** each show **Yes** or **No** with a checkbox at the right; picking
+one flips its state, and the change is applied when the sheet closes.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

@@ -25,16 +25,17 @@ private:
     enum Item
     {
         ITEM_FAVORITE = 0,
-        ITEM_COMPLETE,
+        ITEM_COMPLETED,
         ITEM_COUNT
     };
 
     IRomBrowserController* _romBrowserController;
     u32 _uncheckedIconVram = 0;
     u32 _checkedIconVram = 0;
-    u32 _dataVersion = 0xFFFFFFFF;
     bool _favorite = false;
     bool _completed = false;
+    bool _initialFavorite = false;
+    bool _initialCompleted = false;
 
     QuickActionsBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,

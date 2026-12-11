@@ -122,16 +122,20 @@ FRESULT RomBrowserController::BuildCurrentFolderFilePath(const char* fileName,
     return folderResult;
 }
 
-void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* gameCode)
+void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* gameCode,
+    bool playCue)
 {
     // store the path on the entry, as launch tracking does, for tools that read
     // the game data file
     TCHAR fullPath[256];
     BuildCurrentFolderFilePath(fileInfo.GetFileName(), fullPath,
         sizeof(fullPath) / sizeof(fullPath[0]));
+    const auto* entry = _gameDataService->GetEntry(fileInfo.GetFileName());
+    bool wasFavorite = entry && entry->favorite;
     _gameDataService->ToggleFavorite(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    PlayUiSound(UiSound::Action);
+    if (playCue && !wasFavorite)
+        PlayUiSound(UiSound::Action);
     if (_favoritesFilter)
     {
         // showing only favorites: toggling the mark adds or removes the game
@@ -139,14 +143,18 @@ void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo, const char* 
     }
 }
 
-void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char* gameCode)
+void RomBrowserController::ToggleCompleted(const FileInfo& fileInfo, const char* gameCode,
+    bool playCue)
 {
     TCHAR fullPath[256];
     BuildCurrentFolderFilePath(fileInfo.GetFileName(), fullPath,
         sizeof(fullPath) / sizeof(fullPath[0]));
+    const auto* entry = _gameDataService->GetEntry(fileInfo.GetFileName());
+    bool wasCompleted = entry && entry->completed;
     _gameDataService->ToggleCompleted(fileInfo.GetFileName(), gameCode, fullPath);
     _gameDataService->SaveAsync(_ioTaskQueue);
-    PlayUiSound(UiSound::Action);
+    if (playCue && !wasCompleted)
+        PlayUiSound(UiSound::Action);
     if (_completedFilter)
     {
         // showing only completed: toggling the mark adds or removes the game

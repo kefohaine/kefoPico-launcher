@@ -38,8 +38,10 @@ public:
     ///        entry is not a DS game or all of them are taken. Looks on the card when the
     ///        saves folder wasn't read to its end.
     /// @brief Launches the highlighted game with that save, as the save picker would.
-    virtual void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
-    virtual void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
+    virtual void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode = nullptr,
+        bool playCue = true) = 0;
+    virtual void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode = nullptr,
+        bool playCue = true) = 0;
     /// @brief Sets the On filters and rebuilds the browser's list, which from the
     ///        filters sheet closes it too. A game is kept when it matches at
     ///        least one On filter.
