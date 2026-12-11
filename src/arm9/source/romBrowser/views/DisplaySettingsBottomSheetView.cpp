@@ -98,18 +98,21 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     for (auto& layoutOption : _layoutOptions)
     {
         layoutOption = CreateLayoutOptionIconButton();
+        layoutOption->SetMutesNavigationCue(true);
         AddChildTail(layoutOption.GetPointer());
     }
 
     for (auto& sortOption : _sortOptions)
     {
         sortOption = CreateSortOptionIconButton();
+        sortOption->SetMutesNavigationCue(true);
         AddChildTail(sortOption.GetPointer());
     }
 
     for (u32 i = 0; i < _brightnessOptions.size(); i++)
     {
         _brightnessOptions[i] = CreateBrightnessOptionIconButton();
+        _brightnessOptions[i]->SetMutesNavigationCue(true);
         if (i < (u32)_backlightLevelCount)
             AddChildTail(_brightnessOptions[i].GetPointer());
     }

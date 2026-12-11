@@ -46,7 +46,8 @@ public:
         _longAction = longAction;
     }
 
-    bool IsToggleButton() const override { return _state != State::NoToggle; }
+    bool MutesNavigationCue() const override { return _mutesNavigation; }
+    void SetMutesNavigationCue(bool mute) { _mutesNavigation = mute; }
 
     void SetState(State state)
     {
@@ -115,6 +116,7 @@ protected:
     Rgb<8, 8, 8> _iconColorOverride;
     bool _hasIconColorOverride = false;
     bool _enabled = true;
+    bool _mutesNavigation = false;
     bool _visible = true;
 
     /// @brief Icon tint: the override when set, the scheme role otherwise.

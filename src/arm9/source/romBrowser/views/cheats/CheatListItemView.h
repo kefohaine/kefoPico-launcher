@@ -28,7 +28,7 @@ public:
     void HandlePenMove(const Point& touchPoint, FocusManager& focusManager) override;
     void HandlePenUp(const Point& lastTouchPoint, FocusManager& focusManager) override;
 
-    bool IsToggleButton() const override
+    bool MutesNavigationCue() const override
     {
         return _cheatEntry && !_cheatEntry->IsCheatCategory();
     }

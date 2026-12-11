@@ -35,7 +35,8 @@ AccessibilityBottomSheetView::AccessibilityBottomSheetView(DisplaySettingsViewMo
     AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRightWide, nullptr);
     AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Keybinds), "", MenuItemView::Layout::MenuIconRight, &kKeybindsIcon);
-    GetItem(ITEM_AUDIO_FEEDBACK)->SetToggleButton(true);
+    GetItem(ITEM_LANGUAGE)->SetMutesNavigationCue(true);
+    GetItem(ITEM_AUDIO_FEEDBACK)->SetMutesNavigationCue(true);
 }
 
 int AccessibilityBottomSheetView::CurrentLanguageIndex() const

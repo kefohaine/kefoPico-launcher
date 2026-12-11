@@ -1028,7 +1028,7 @@ void App::HandleInput()
     const bool actionSound = gUiSoundService &&
         gUiSoundService->GetPlayCount() != soundsBefore;
     auto focus = _focusManager.GetCurrentFocus();
-    const bool toggleFocused = focus && focus->IsToggleButton();
-    if (!toggleFocused && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
+    const bool muteNavigation = focus && focus->MutesNavigationCue();
+    if (!muteNavigation && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
         PlayUiSound(UiSound::Action);
 }

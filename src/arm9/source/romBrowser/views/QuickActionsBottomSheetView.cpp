@@ -25,8 +25,8 @@ QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     SetTitleEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddItem(I18n::Get(Str::FavoriteChip), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight, nullptr);
-    GetItem(ITEM_FAVORITE)->SetToggleButton(true);
-    GetItem(ITEM_COMPLETED)->SetToggleButton(true);
+    GetItem(ITEM_FAVORITE)->SetMutesNavigationCue(true);
+    GetItem(ITEM_COMPLETED)->SetMutesNavigationCue(true);
     static const Icon kSpeedrunIcon = { hourglassIconTiles, hourglassIconTilesLen };
     AddItem(I18n::Get(Str::Speedrun), nullptr, MenuItemView::Layout::Menu, &kSpeedrunIcon);
 
