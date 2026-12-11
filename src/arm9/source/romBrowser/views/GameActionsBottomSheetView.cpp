@@ -9,6 +9,7 @@
 #include "gui/IVramManager.h"
 #include "romBrowser/views/SheetUtils.h"
 #include "services/gamedata/IGameDataService.h"
+#include "romBrowser/FileInfo.h"
 #include "GameActionsBottomSheetView.h"
 
 GameActionsBottomSheetView::GameActionsBottomSheetView(
