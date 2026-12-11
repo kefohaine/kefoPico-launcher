@@ -60,8 +60,14 @@ void LabelView::SetTextBuffer(const char* text)
 {
     // Re-setting the same text must not restart the marquee, or a caller that
     // refreshes state text every frame would pin the label to its start.
-    if (text && strcmp(_textBuffer.get(), text) == 0)
-        return;
+    if (text)
+    {
+        u32 i = 0;
+        while (text[i] && _textBuffer[i] == (char16_t)(u8)text[i])
+            i++;
+        if (text[i] == 0 && _textBuffer[i] == 0)
+            return;
+    }
     StringUtil::Copy(_textBuffer.get(), text, _maxStringLength + 1);
     RestartMarquee();
 }
