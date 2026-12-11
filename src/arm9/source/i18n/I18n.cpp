@@ -81,7 +81,7 @@ namespace
         { Str::BindingTriggers, { "Triggers", "Gâchettes", "Schulter", "Grilletti", "Gatillos" } },
         { Str::ShowingRange, { "showing %d-%d of %d items", "éléments %d-%d sur %d", "Einträge %d-%d von %d", "elementi %d-%d di %d", "elementos %d-%d de %d" } },
 
-        { Str::System, { "System", "Système", "System", "Sistema", "Sistema" } },
+        { Str::System, { "Automatic", "Automatique", "Automatisch", "Automatico", "Automático" } },
     };
 
     const char* const kLanguageNames[kLanguageCount] =

@@ -48,9 +48,9 @@ brightness buttons and Audio Feedback, which apply immediately.
 
 The **Accessibility** sheet has three rows:
 
-- **Language** follows the console by default; A cycles through **System** and
+- **Language** follows the console by default; A cycles through **Automatic** and
   the five languages. The flag of the chosen language (or of the console's own
-  language for System) sits at the far right; System also keeps its text. The
+  language for Automatic) sits at the far right; Automatic also keeps its text. The
   choice is applied when you leave the sheet, and the launcher restarts only if
   it differs from the current one.
 - **Audio Feedback** shows a speaker icon and **Yes** or **No**; it toggles in
