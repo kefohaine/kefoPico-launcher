@@ -104,21 +104,23 @@ off keeps existing records.
 
 ## Saves
 
-A game's save lives next to its ROM:
-`/Games/nds/Some Game.nds` uses `/Games/nds/Some Game.sav`. There is one save
-per game.
+A game's save lives flat in `/_pico/custom/saves`: `Some Game.nds` uses
+`/_pico/custom/saves/Some Game.sav`. There is one save per game, and the
+launcher starts the game from this file, so `saves/` is authoritative.
 
-The launcher also keeps a raw, flat mirror of every save in
-`/_pico/custom/saves`, named like the local save (`Some Game.sav`) with no
-subfolders. The next-to-ROM save is the live one; before a launch and whenever
-a folder is listed, the newer copy is written over the older one so the mirror
-and the local save match. A save from another launcher is therefore adopted on
-first use, and either side can be refreshed from the other.
+`/_pico/custom/saves/.sync` records which next-to-ROM path each save is paired
+with. A next-to-ROM save that has no record is imported into `saves/` and
+recorded. A recorded save is copied next to its ROM at boot and before launch.
+If the save is deleted from `saves/`, its next-to-ROM copy and record are
+deleted at the next sync; if the next-to-ROM copy is missing, it is restored
+from `saves/`.
 
-Two games with the same file name in different folders still have separate
-next-to-ROM saves but share one mirror file in `/_pico/custom/saves`.
+A `.sav` copied into `saves/` from a computer is used when its game is launched
+(or when the folder is listed together with that game's next-to-ROM save); it
+is linked at that point. Two games with the same file name share one save in
+`saves/`. There is no saves manager.
 
-Pressing A on a DS game starts it on its `.sav`. There is no saves manager.
+Pressing A on a DS game starts it on its `.sav`.
 
 ## Random, music, DSi-only
 

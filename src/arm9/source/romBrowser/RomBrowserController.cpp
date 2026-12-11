@@ -26,6 +26,11 @@ static constexpr u16 LAUNCH_HOLD_FRAMES = 60; // one second between the cue and 
 #include "SaveSlotIndex.h"
 #include "RomBrowserController.h"
 
+namespace
+{
+    void SyncSaves();
+}
+
 RomBrowserController::RomBrowserController(
     IAppSettingsService* appSettingsService, IGameDataService* gameDataService,
     IBgmService* bgmService, TaskQueueBase* ioTaskQueue, TaskQueueBase* bgTaskQueue)
@@ -35,6 +40,11 @@ RomBrowserController::RomBrowserController(
     , _ioTaskQueue(ioTaskQueue), _bgTaskQueue(bgTaskQueue)
     , _fileTypeProvider(appSettingsService->GetAppSettings())
 {
+    _ioTaskQueue->Enqueue([] (const vu8& cancelRequested)
+    {
+        SyncSaves();
+        return TaskResult<void>::Completed();
+    });
 }
 
 namespace
@@ -90,14 +100,6 @@ namespace
         return result;
     }
 
-    /// @brief Whether the save in \p newer was written after the one in \p older.
-    bool IsNewer(const FILINFO& newer, const FILINFO& older)
-    {
-        if (newer.fdate != older.fdate)
-            return newer.fdate > older.fdate;
-        return newer.ftime > older.ftime;
-    }
-
     FRESULT EnsureDirectory(const TCHAR* path)
     {
         TCHAR temp[256];
@@ -123,6 +125,327 @@ namespace
                 break;
         }
         return FR_OK;
+    }
+
+    constexpr const char* kSyncManifest = "/_pico/custom/saves/.sync";
+    constexpr const char* kSyncManifestTmp = "/_pico/custom/saves/.sync.tmp";
+    constexpr const char* kLegacyMirrorManifest = "/_pico/custom/saves/.mirror";
+    constexpr const char* kLegacyMirrorManifestTmp = "/_pico/custom/saves/.mirror.tmp";
+    constexpr u32 kSyncManifestMax = 64 * 1024;
+
+    bool IsValidSyncRecord(const char* relative)
+    {
+        if (!relative[0] || relative[0] == '/' || strstr(relative, ".."))
+            return false;
+        const char* name = strrchr(relative, '/');
+        name = name ? name + 1 : relative;
+        u32 baseLength;
+        return ParseSaveFileName(name, baseLength) == 0;
+    }
+
+    bool WriteAll(File& file, const char* data, u32 length)
+    {
+        u32 written = 0;
+        return file.Write(data, length, written) == FR_OK && written == length;
+    }
+
+    /// @brief The next-to-ROM save path, relative to the card root, for a save
+    ///        name in the current folder.
+    bool BuildRelativeSavePath(const char* name, char* out, u32 size)
+    {
+        TCHAR cwd[256];
+        if (f_getcwd(cwd, sizeof(cwd)) != FR_OK)
+            return false;
+        u32 length = strlen(cwd);
+        while (length > 1 && cwd[length - 1] == '/')
+            cwd[--length] = 0;
+        const TCHAR* relative = cwd;
+        const TCHAR* colon = strchr(cwd, ':');
+        const TCHAR* firstSlash = strchr(cwd, '/');
+        if (colon && (!firstSlash || colon < firstSlash))
+            relative = colon + 1;
+        while (*relative == '/')
+            relative++;
+        u32 relativeLength = strlen(relative);
+        u32 nameLength = strlen(name);
+        u32 needed = (relativeLength ? relativeLength + 1 : 0) + nameLength + 1;
+        if (needed > size)
+            return false;
+        out[0] = 0;
+        if (relativeLength)
+        {
+            strcpy(out, relative);
+            strcat(out, "/");
+        }
+        strcat(out, name);
+        return true;
+    }
+
+    std::unique_ptr<char[]> LoadSyncManifest(u32& size)
+    {
+        size = 0;
+        File manifest;
+        if (manifest.Open(kSyncManifest, FA_READ | FA_OPEN_EXISTING) != FR_OK)
+            return nullptr;
+        u32 fileSize = manifest.GetSize();
+        if (fileSize == 0 || fileSize > kSyncManifestMax)
+        {
+            manifest.Close();
+            return nullptr;
+        }
+        auto data = std::make_unique<char[]>(fileSize + 1);
+        if (!manifest.ReadExact(data.get(), fileSize))
+        {
+            manifest.Close();
+            return nullptr;
+        }
+        manifest.Close();
+        data[fileSize] = 0;
+        size = fileSize;
+        return data;
+    }
+
+    bool ManifestContains(const char* data, u32 size, const char* relative)
+    {
+        if (!data)
+            return false;
+        u32 wanted = strlen(relative);
+        const char* end = data + size;
+        const char* line = data;
+        while (line < end)
+        {
+            const char* newline = static_cast<const char*>(memchr(line, '\n', end - line));
+            const char* lineEnd = newline ? newline : end;
+            u32 length = lineEnd - line;
+            while (length != 0 && (line[length - 1] == '\r' || line[length - 1] == ' '))
+                length--;
+            if (length == wanted && memcmp(line, relative, wanted) == 0)
+                return true;
+            if (!newline)
+                break;
+            line = newline + 1;
+        }
+        return false;
+    }
+
+    bool AppendSyncRecord(const char* relative)
+    {
+        File manifest;
+        if (manifest.Open(kSyncManifest, FA_WRITE | FA_OPEN_APPEND) != FR_OK)
+            return false;
+        bool ok = WriteAll(manifest, relative, strlen(relative)) &&
+            WriteAll(manifest, "\n", 1);
+        if (ok)
+            ok = manifest.Sync() == FR_OK;
+        FRESULT closeResult = manifest.Close();
+        return ok && closeResult == FR_OK;
+    }
+
+    void RemoveSyncRecord(const char* relative)
+    {
+        u32 size;
+        auto data = LoadSyncManifest(size);
+        if (!data)
+            return;
+        File manifest;
+        if (manifest.Open(kSyncManifestTmp, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
+            return;
+        bool ok = true;
+        u32 wanted = strlen(relative);
+        const char* end = data.get() + size;
+        const char* line = data.get();
+        while (line < end)
+        {
+            const char* newline = static_cast<const char*>(memchr(line, '\n', end - line));
+            const char* lineEnd = newline ? newline : end;
+            u32 length = lineEnd - line;
+            while (length != 0 && (line[length - 1] == '\r' || line[length - 1] == ' '))
+                length--;
+            bool match = length == wanted && memcmp(line, relative, wanted) == 0;
+            if (!match && length != 0)
+            {
+                ok = WriteAll(manifest, line, length) && WriteAll(manifest, "\n", 1) && ok;
+            }
+            if (!newline)
+                break;
+            line = newline + 1;
+        }
+        if (ok)
+            ok = manifest.Sync() == FR_OK;
+        FRESULT closeResult = manifest.Close();
+        if (ok && closeResult == FR_OK)
+        {
+            f_unlink(kSyncManifest);
+            if (f_rename(kSyncManifestTmp, kSyncManifest) != FR_OK)
+                LOG_ERROR("Couldn't replace %s\n", kSyncManifest);
+        }
+        else
+        {
+            f_unlink(kSyncManifestTmp);
+            LOG_ERROR("Couldn't update %s\n", kSyncManifest);
+        }
+    }
+
+    /// @brief Older layouts mirrored the game's folder under the saves folder.
+    ///        Bring those saves to the flat root before reading the manifest.
+    void FlattenSavesDirectory(const TCHAR* directoryPath, u32 depth, u32& budget)
+    {
+        if (depth > 8 || budget == 0)
+            return;
+        Directory directory;
+        if (directory.Open(directoryPath) != FR_OK)
+            return;
+        auto buffers = std::make_unique<TCHAR[]>(256 * 2);
+        TCHAR* childPath = buffers.get();
+        TCHAR* flatPath = childPath + 256;
+        FILINFO info;
+        while (budget-- != 0)
+        {
+            if (directory.Read(&info) != FR_OK || info.fname[0] == 0)
+                break;
+            if (strcmp(info.fname, ".") == 0 || strcmp(info.fname, "..") == 0)
+                continue;
+            if (strlen(directoryPath) + 1 + strlen(info.fname) + 1 > 256)
+                continue;
+            strcpy(childPath, directoryPath);
+            strcat(childPath, "/");
+            strcat(childPath, info.fname);
+            if (info.fattrib & AM_DIR)
+            {
+                FlattenSavesDirectory(childPath, depth + 1, budget);
+                continue;
+            }
+            u32 baseLength;
+            if (depth == 0 || ParseSaveFileName(info.fname, baseLength) < 0)
+                continue;
+            if (kSavesFolderLength + 1 + strlen(info.fname) + 1 > 256)
+                continue;
+            strcpy(flatPath, kSavesFolder);
+            strcat(flatPath, "/");
+            strcat(flatPath, info.fname);
+            FILINFO flatInfo;
+            if (f_stat(flatPath, &flatInfo) == FR_OK)
+            {
+                LOG_WARNING("Keeping flat %s; %s stays nested\n", flatPath, childPath);
+                continue;
+            }
+            if (CopyFile(childPath, flatPath) == FR_OK)
+                f_unlink(childPath);
+            else
+                LOG_ERROR("Couldn't flatten %s\n", childPath);
+        }
+        directory.Close();
+    }
+
+    void MigrateLegacyManifest()
+    {
+        FILINFO info;
+        if (f_stat(kSyncManifest, &info) != FR_OK &&
+            f_stat(kLegacyMirrorManifest, &info) == FR_OK)
+        {
+            if (f_rename(kLegacyMirrorManifest, kSyncManifest) != FR_OK)
+                LOG_ERROR("Couldn't rename %s\n", kLegacyMirrorManifest);
+        }
+        f_unlink(kLegacyMirrorManifestTmp);
+    }
+
+    /// @brief Saves in the saves folder are authoritative. Every recorded pair
+    ///        is mirrored next to its ROM; a record whose save is gone takes the
+    ///        next-to-ROM copy and the record with it.
+    void SyncSaves()
+    {
+        u32 budget = 1024;
+        FlattenSavesDirectory(kSavesFolder, 0, budget);
+        MigrateLegacyManifest();
+
+        u32 size;
+        auto data = LoadSyncManifest(size);
+        if (!data)
+            return;
+
+        File manifest;
+        if (manifest.Open(kSyncManifestTmp, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
+            return;
+
+        bool ok = true;
+        TCHAR savesPath[256];
+        TCHAR ntrPath[256];
+        char record[256];
+        const char* end = data.get() + size;
+        const char* line = data.get();
+        while (line < end)
+        {
+            const char* newline = static_cast<const char*>(memchr(line, '\n', end - line));
+            const char* lineEnd = newline ? newline : end;
+            u32 length = lineEnd - line;
+            while (length != 0 && (line[length - 1] == '\r' || line[length - 1] == ' '))
+                length--;
+            if (length != 0 && length < sizeof(record))
+            {
+                memcpy(record, line, length);
+                record[length] = 0;
+                const char* name = strrchr(record, '/');
+                name = name ? name + 1 : record;
+                bool keep = false;
+                if (IsValidSyncRecord(record) &&
+                    kSavesFolderLength + 1 + strlen(name) + 1 <= sizeof(savesPath) &&
+                    1 + length + 1 <= sizeof(ntrPath))
+                {
+                    strcpy(savesPath, kSavesFolder);
+                    strcat(savesPath, "/");
+                    strcat(savesPath, name);
+                    strcpy(ntrPath, "/");
+                    strcat(ntrPath, record);
+
+                    FILINFO savesInfo;
+                    if (f_stat(savesPath, &savesInfo) == FR_OK &&
+                        !(savesInfo.fattrib & AM_DIR))
+                    {
+                        FRESULT copyResult = CopyFile(savesPath, ntrPath, true);
+                        if (copyResult != FR_OK)
+                            LOG_ERROR("Couldn't mirror %s (%d)\n", ntrPath, copyResult);
+                        keep = true;
+                    }
+                    else
+                    {
+                        FILINFO ntrInfo;
+                        if (f_stat(ntrPath, &ntrInfo) == FR_OK &&
+                            !(ntrInfo.fattrib & AM_DIR))
+                        {
+                            FRESULT unlinkResult = f_unlink(ntrPath);
+                            if (unlinkResult != FR_OK)
+                            {
+                                LOG_ERROR("Couldn't remove %s (%d)\n", ntrPath, unlinkResult);
+                                keep = true;
+                            }
+                        }
+                    }
+                }
+                if (keep)
+                {
+                    ok = WriteAll(manifest, record, length) &&
+                        WriteAll(manifest, "\n", 1) && ok;
+                }
+            }
+            if (!newline)
+                break;
+            line = newline + 1;
+        }
+
+        if (ok)
+            ok = manifest.Sync() == FR_OK;
+        FRESULT closeResult = manifest.Close();
+        if (ok && closeResult == FR_OK)
+        {
+            f_unlink(kSyncManifest);
+            if (f_rename(kSyncManifestTmp, kSyncManifest) != FR_OK)
+                LOG_ERROR("Couldn't replace %s\n", kSyncManifest);
+        }
+        else
+        {
+            f_unlink(kSyncManifestTmp);
+            LOG_ERROR("Couldn't update %s\n", kSyncManifest);
+        }
     }
 }
 
@@ -669,10 +992,12 @@ void RomBrowserController::HandleNavigateTrigger()
             TCHAR savesFolderPath[256];
             if (BuildSavesFolderPath(savesFolderPath, sizeof(savesFolderPath)) == FR_OK)
             {
-                // A save next to its ROM is the player's live save. Keep the
-                // flat mirror in the saves folder matched to it: import it the
-                // first time, and refresh the mirror when the local copy is
-                // newer.
+                // A next-to-ROM save with no .sync record is new to the
+                // launcher: import it into saves/, which then owns it, and
+                // record the pair. A recorded save whose manager copy is gone
+                // has been deleted there, so its local copy goes too.
+                u32 syncSize = 0;
+                auto syncRecords = LoadSyncManifest(syncSize);
                 bool savesFolderReady = false;
                 for (int i = 0; i < _newSdFolder->GetFileCount(); i++)
                 {
@@ -683,33 +1008,41 @@ void RomBrowserController::HandleNavigateTrigger()
                     u32 baseLength;
                     if (ParseSaveFileName(name, baseLength) < 0)
                         continue;
-                    TCHAR managerPath[256];
-                    if (strlen(savesFolderPath) + 1 + strlen(name) + 1 > sizeof(managerPath))
+                    if (strlen(savesFolderPath) + 1 + strlen(name) + 1 > 256)
                         continue;
+                    char relative[256];
+                    if (!BuildRelativeSavePath(name, relative, sizeof(relative)))
+                        continue;
+                    TCHAR managerPath[256];
+                    strcpy(managerPath, savesFolderPath);
+                    strcat(managerPath, "/");
+                    strcat(managerPath, name);
+                    bool linked = ManifestContains(syncRecords.get(), syncSize, relative);
+                    if (linked)
+                    {
+                        FILINFO managerInfo;
+                        if (f_stat(managerPath, &managerInfo) != FR_OK)
+                        {
+                            f_unlink(name);
+                            RemoveSyncRecord(relative);
+                        }
+                        continue;
+                    }
                     if (!savesFolderReady)
                     {
                         if (EnsureDirectory(savesFolderPath) != FR_OK)
                             break;
                         savesFolderReady = true;
                     }
-                    strcpy(managerPath, savesFolderPath);
-                    strcat(managerPath, "/");
-                    strcat(managerPath, name);
-                    FILINFO managerInfo;
-                    if (f_stat(managerPath, &managerInfo) == FR_OK)
-                    {
-                        FILINFO localInfo;
-                        if (f_stat(name, &localInfo) == FR_OK && IsNewer(localInfo, managerInfo))
-                        {
-                            FRESULT mirrorResult = CopyFile(name, managerPath, true);
-                            if (mirrorResult != FR_OK)
-                                LOG_ERROR("Couldn't mirror save %s (%d)\n", managerPath, mirrorResult);
-                        }
-                        continue;
-                    }
-                    FRESULT importResult = CopyFile(name, managerPath);
+                    FRESULT importResult = CopyFile(name, managerPath, true);
                     if (importResult != FR_OK)
+                    {
                         LOG_ERROR("Couldn't import save %s (%d)\n", managerPath, importResult);
+                    }
+                    else if (!AppendSyncRecord(relative))
+                    {
+                        LOG_ERROR("Couldn't record save %s\n", relative);
+                    }
                 }
             }
             FileInfo* const* files = _newSdFolder->GetFiles();
@@ -1041,8 +1374,8 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
     strcat(managerPath, "/");
     strcat(managerPath, saveFileName.get());
 
-    // The save next to the ROM is the live one; the flat saves folder holds its
-    // raw mirror. Keep the two matched before the game starts.
+    // The saves folder owns the save. Keep its flat copy linked to the
+    // next-to-ROM path and hand the manager path to the loader.
     TCHAR romSavePath[256];
     if (folderLength + saveNameLength + 1 > sizeof(romSavePath))
     {
@@ -1051,7 +1384,7 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
     }
     memcpy(romSavePath, gamePath.get(), folderLength);
     memcpy(&romSavePath[folderLength], saveFileName.get(), saveNameLength + 1);
-    if (strlen(romSavePath) >= sizeof(_launchSavePath))
+    if (strlen(managerPath) >= sizeof(_launchSavePath))
     {
         LOG_ERROR("Save path for slot %d too long\n", _launchSaveSlot);
         return LaunchRefusal::SaveNameTooLong;
@@ -1063,6 +1396,14 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
         LOG_ERROR("Couldn't create %s (%d)\n", savesFolder, directoryResult);
         return LaunchRefusal::SaveFolderUnavailable;
     }
+
+    char relative[256];
+    bool haveRelative = BuildRelativeSavePath(saveFileName.get(), relative,
+        sizeof(relative));
+    u32 syncSize = 0;
+    auto syncRecords = LoadSyncManifest(syncSize);
+    bool linked = haveRelative &&
+        ManifestContains(syncRecords.get(), syncSize, relative);
 
     FILINFO managerInfo;
     FRESULT managerResult = f_stat(managerPath, &managerInfo);
@@ -1079,30 +1420,67 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
 
     if (hasManager && hasRom)
     {
-        // Both sides exist: the newer copy wins, so a save copied onto the card
-        // is not thrown away by an older mirror (or the reverse).
-        FRESULT copyResult = IsNewer(romInfo, managerInfo)
-            ? CopyFile(romSavePath, managerPath, true)
-            : CopyFile(managerPath, romSavePath, true);
-        if (copyResult != FR_OK)
-            LOG_ERROR("Couldn't match %s and %s (%d)\n", romSavePath, managerPath, copyResult);
+        if (!linked)
+        {
+            // A local save the launcher has not seen yet: it is the player's
+            // existing save, so bring it into saves/ and link the pair.
+            FRESULT copyResult = CopyFile(romSavePath, managerPath, true);
+            if (copyResult != FR_OK)
+            {
+                LOG_ERROR("Couldn't import %s (%d)\n", romSavePath, copyResult);
+            }
+            else if (haveRelative && !AppendSyncRecord(relative))
+            {
+                LOG_ERROR("Couldn't record save %s\n", relative);
+            }
+        }
+        else
+        {
+            // Recorded: saves/ is authoritative and refreshes the local copy.
+            FRESULT copyResult = CopyFile(managerPath, romSavePath, true);
+            if (copyResult != FR_OK)
+                LOG_ERROR("Couldn't mirror %s (%d)\n", romSavePath, copyResult);
+        }
     }
     else if (hasManager)
     {
+        // The local copy is missing: restore it from saves/ and link it when
+        // this is the first time the pair is seen.
         FRESULT copyResult = CopyFile(managerPath, romSavePath, true);
         if (copyResult != FR_OK)
+        {
             LOG_ERROR("Couldn't restore %s (%d)\n", romSavePath, copyResult);
+        }
+        else if (!linked && haveRelative && !AppendSyncRecord(relative))
+        {
+            LOG_ERROR("Couldn't record save %s\n", relative);
+        }
     }
     else if (hasRom)
     {
-        FRESULT copyResult = CopyFile(romSavePath, managerPath);
-        if (copyResult != FR_OK)
-            LOG_ERROR("Couldn't mirror %s (%d)\n", managerPath, copyResult);
+        if (linked)
+        {
+            // The save was deleted from saves/, so its local copy and record
+            // go too; the game starts on a fresh save.
+            f_unlink(romSavePath);
+            if (haveRelative)
+                RemoveSyncRecord(relative);
+        }
+        else
+        {
+            FRESULT copyResult = CopyFile(romSavePath, managerPath);
+            if (copyResult != FR_OK)
+            {
+                LOG_ERROR("Couldn't import %s (%d)\n", romSavePath, copyResult);
+            }
+            else if (haveRelative && !AppendSyncRecord(relative))
+            {
+                LOG_ERROR("Couldn't record save %s\n", relative);
+            }
+        }
     }
 
-    // The loader writes next to the ROM; the flat copy is refreshed at the next
-    // launch or folder listing.
-    strcpy(_launchSavePath, romSavePath);
+    strcpy(_launchSavePath, managerPath);
     return LaunchRefusal::None;
 }
 
