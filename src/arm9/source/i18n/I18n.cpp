@@ -64,10 +64,6 @@ namespace
         { Str::Unavailable, { "Unavailable", "Indisponible", "Nicht verfügbar", "Non disponibile", "No disponible" } },
 
         { Str::NeedsDsiOr3ds, { "Needs a DSi or 3DS", "Nécessite une DSi ou 3DS", "Braucht DSi oder 3DS", "Richiede DSi o 3DS", "Requiere DSi o 3DS" } },
-        { Str::SaveNameTooLong, { "Save name too long", "Nom de sauvegarde trop long", "Speichername zu lang", "Nome del salvataggio troppo lungo", "Nombre de partida demasiado largo" } },
-        { Str::FolderPathTooLong, { "Folder path too long", "Chemin de dossier trop long", "Ordnerpfad zu lang", "Percorso cartella troppo lungo", "Ruta de carpeta demasiado larga" } },
-        { Str::SavesUnavailable, { "Couldn't use saves", "Sauvegardes inutilisables", "Spielstände nicht nutzbar", "Salvataggi non disponibili", "No se pueden usar las partidas" } },
-        { Str::GameUnreadable, { "Couldn't read the game", "Jeu illisible", "Spiel nicht lesbar", "Gioco illeggibile", "No se puede leer el juego" } },
 
 
 

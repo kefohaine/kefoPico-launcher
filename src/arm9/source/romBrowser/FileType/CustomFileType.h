@@ -45,11 +45,6 @@ public:
             : nullptr;
     }
 
-    bool HasKnownSave() const override
-    {
-        return _baseFileType != nullptr && _baseFileType->HasKnownSave();
-    }
-
     bool TrySetLaunchParameters(pload_params_t* launchParameters, const char* filePath) const override
     {
         StringUtil::Copy(launchParameters->romPath, _fileAssociation->applicationPath, sizeof(launchParameters->romPath));

@@ -44,27 +44,6 @@ public:
     virtual void RecordLaunch(const char* fileName, const char* gameCode,
         const char* fullPath, const char* lastPlayedDateTime) = 0;
 
-    /// @brief Stores the save slot picked for the given rom file, by file name
-    ///        like the marks. Slot 0 is the regular save, so picking it for a
-    ///        game without an entry creates none, and an entry left holding only
-    ///        defaults is pruned on the next write as usual. Slots above
-    ///        kMaxSaveSlot are ignored, and so are file names too long to
-    ///        store. Returns true when it wrote (the caller should then save).
-    virtual bool SetSaveSlot(const char* fileName, u32 saveSlot, const char* gameCode = nullptr) = 0;
-
-    /// @brief The name and last start of one of the game's saves, or nullptr when
-    ///        none of its saves has either. Valid until the next mutation.
-    virtual const GameSaveInfo* GetSaveInfo(const char* fileName, u32 saveSlot) const = 0;
-
-    /// @brief Notes the save a game is starting on. Call it before SetSaveSlot and
-    ///        RecordLaunch: the first time a game's saves get dates, the save of the
-    ///        last launch takes the game's lastPlayed. A new save drops the name and
-    ///        date of the deleted save that had its slot. \p lastPlayedDateTime is
-    ///        nullptr when launches are not tracked, and then no date is written.
-    ///        Returns true when it wrote (the caller should then save).
-    virtual bool RecordSaveLaunch(const char* fileName, u32 saveSlot, bool newSave,
-        const char* lastPlayedDateTime, const char* gameCode = nullptr) = 0;
-
     /// @brief Unordered access to all entries, for building derived lists
     ///        (e.g. recents). Indices are only valid until the next mutation.
     virtual u32 GetEntryCount() const = 0;
@@ -79,11 +58,6 @@ public:
     ///        at boot but could not be loaded, since a full overwrite would
     ///        then destroy data this run never saw.
     virtual void SaveAsync(TaskQueueBase* ioTaskQueue) = 0;
-
-    /// @brief The highest save slot. One digit after .sav, so the save names
-    ///        stay .sav1 to .sav7. Slot 0 is the regular save, so eight saves
-    ///        per game in total.
-    static constexpr u32 kMaxSaveSlot = 7;
 };
 
 inline IGameDataService::~IGameDataService() { }

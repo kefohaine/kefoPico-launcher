@@ -104,27 +104,9 @@ off keeps existing records.
 
 ## Saves
 
-A game's save lives flat in `/_pico/custom/saves`: `Some Game.nds` uses
-`/_pico/custom/saves/Some Game.sav`. There is one save per game, and the
-launcher starts the game from this file, so `saves/` is authoritative.
-
-`/_pico/custom/saves/.sync` records which next-to-ROM path each save is paired
-with. Everything is reconciled once at boot: the recorded pairs are applied,
-then the card is scanned for next-to-ROM saves the record does not know. An
-NTR save is imported only when `saves/<name>.sav` does not exist; an existing
-flat save always wins and is written over the NTR file. Browsing folders does
-no save work.
-
-Before a launch the pair is checked once more, for a save created since boot.
-The same rule applies: import only when the flat save is missing, otherwise
-the flat save wins. If the flat save was deleted, its recorded NTR copy and
-record are deleted. The game always starts from `saves/`.
-
-A `.sav` copied into `saves/` from a computer is used at the next boot if it is
-already recorded, or at the next launch of its game. Two games with the same
-file name share one save in `saves/`. There is no saves manager.
-
-Pressing A on a DS game starts it on its `.sav`.
+Saves stay next to their ROM, exactly as the stock launcher keeps them:
+`/Games/nds/Some Game.nds` uses `/Games/nds/Some Game.sav`. The launcher does
+not manage, copy, mirror or delete save files.
 
 ## Random, music, DSi-only
 
@@ -151,6 +133,5 @@ their defaults; `stats.json` is kept.
 
 ## Data
 
-kefoPico-only files live under `/_pico/custom/`: favorites, completed marks,
-launch records in `stats.json`.
-The save manager is `/_pico/custom/saves/`. See the [technical reference](TECH.md#game-data).
+kefoPico's own file is `/_pico/stats.json`: favorites, completed marks and
+launch records. See the [technical reference](TECH.md#game-data).

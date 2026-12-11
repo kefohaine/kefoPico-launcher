@@ -30,8 +30,9 @@ are listed.
   sheets, with an Accessibility sheet (Language, Audio Feedback, Keybinds)
   inside Settings. Recently played is a sort mode. Filter has On/Off toggles for
   Favorites, Completed and New, showing the union when several are on.
-- Games start from one next-to-ROM save; `/_pico/custom/saves` mirrors it and wins
-  ties. `settings.json` no longer reads or writes `saveLocation`.
+- Save handling is back to the stock Pico Launcher behavior: saves stay next to
+  their ROM and kefoPico does not manage them. `settings.json` no longer reads or
+  writes `saveLocation`.
 - `gamedata.json` is now `stats.json`.
 - `stats.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the
   `session*` keys; `exitCombo` is no longer read from settings.

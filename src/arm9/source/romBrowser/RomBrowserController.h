@@ -98,17 +98,7 @@ private:
     {
         None,
         /// @brief A DSi-only game on a DS or DS Lite.
-        DsiOnly,
-        /// @brief The path of the chosen save doesn't fit, so the loader would open the main save.
-        SaveNameTooLong,
-        /// @brief The rom header or its folder can't be read, so it isn't known where the
-        ///        chosen save goes.
-        RomUnreadable,
-        /// @brief The game's folder path is too long to read back, so no save can be
-        ///        pointed at.
-        FolderPathTooLong,
-        /// @brief /saves or the game's folder under it can't be created or used.
-        SaveFolderUnavailable
+        DsiOnly
     };
 
     IAppSettingsService* _appSettingsService;
@@ -156,11 +146,6 @@ private:
     QueueTask<void> _launchCheckTask;
     /// @brief The answer, written by the task before it completes.
     volatile LaunchRefusal _launchRefusal = LaunchRefusal::None;
-    /// @brief Save slot of the game being launched, set on the main thread before the
-    ///        io task that builds the save path starts.
-    /// @brief Save path for the loader, written by the launch check. Empty when the loader
-    ///        names the save itself.
-    char _launchSavePath[sizeof(pload_params_t::savePath)];
     char _launchRefusedText[64] = "";
     bool _saveSettingsPending = false;
     std::unique_ptr<CoverRepository> _coverRepository;
@@ -186,7 +171,5 @@ private:
     void HandleChangeDisplayModeTrigger();
     void UpdateLastUsedFilepath();
     void SetPicoLoaderParams() const;
-    /// @brief Writes the save path for the game being launched to _launchSavePath.
-    LaunchRefusal ResolveSavePath();
     void LoadCheats() const;
 };

@@ -16,8 +16,7 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `src/arm9/fonts` — bitmap fonts compiled into the launcher.
 - `_pico/` — the stock SD-card folder for themes, settings and loader files;
   kefoPico does not bundle it.
-- `_pico/custom/` — kefoPico-only data: `stats.json`.
-- `_pico/custom/saves/` — the authoritative save manager; next-to-ROM files are backups.
+- `_pico/stats.json` — kefoPico-only per-game data.
 - `tools/` — desktop helper scripts.
 - `builder/` — the Makefiles and newlib license, invoked by `build.sh`.
 - `libs/` — the libtwl submodule.
@@ -49,30 +48,13 @@ inset (`Border`, 16 px), content width (224 px), title/row/menu heights and the
 
 ## Save files
 
-DS saves live flat in `/_pico/custom/saves/<game name>.sav`; Pico Loader gets
-that path in `savePath`, so the saves folder is authoritative.
-
-`/_pico/custom/saves/.sync` lists the next-to-ROM path of each recorded pair,
-relative to the card root, one per line. The flat save is derived from the path's
-file name. On the IO task at startup, every record is applied first: the manager
-save is copied next to its ROM, and a record whose manager save is gone deletes
-the next-to-ROM file and is dropped. A recursive card scan then looks for
-next-to-ROM saves with no record (skipping `_pico`, hidden and system trees,
-budget 20000 entries). If the flat save exists it is copied over the NTR file;
-only when it is missing is the NTR save imported into `saves/`. Either way the
-pair is recorded. Folder listing does no save work.
-
-The launch check repeats the pair match for a save created since boot, with the
-same import rule: flat copy wins when present, NTR is imported only when the flat
-copy is absent, and a recorded NTR is deleted when its flat save is gone. The
-loader always starts from the manager path.
-
-Each game has one save, `<name>.sav`. The save-slot manager and extra slots are
-not part of the launcher.
+Saves are left to Pico Loader's stock behavior: the launcher sets no
+`savePath`, so the game's save stays next to its ROM (`<game name>.sav`).
+kefoPico does not copy, mirror, synchronize or delete save files.
 
 ## Game data
 
-kefoPico stores per-game data in `/_pico/custom/stats.json`. Regular users never need
+kefoPico stores per-game data in `/_pico/stats.json`. Regular users never need
 to edit it; deleting it resets all favorites and library counts.
 
 ### Example
@@ -86,12 +68,7 @@ to edit it; deleting it resets all favorites and library counts.
       "completed": true,
       "launchCount": 12,
       "lastPlayed": "2026-07-16 21:03",
-      "path": "/Games/nds/Some Game.nds",
-      "saveSlot": 2,
-      "saves": {
-        "0": { "lastPlayed": "2026-07-02 18:15" },
-        "2": { "name": "Nuzlocke", "lastPlayed": "2026-07-16 21:03" }
-      }
+      "path": "/Games/nds/Some Game.nds"
     },
     "tetris.gb": {
       "launchCount": 2,
@@ -115,11 +92,9 @@ launcher omits any key holding its default value.
 | `launchCount` | number | > 0 | How many times the game was launched. |
 | `lastPlayed` | string | non-empty | `"YYYY-MM-DD HH:MM"`, 24-hour clock. Lexicographic order equals chronological order. |
 | `path` | string | non-empty | Full path at the last launch. Kept for tools; the library scans the card live instead of using it. |
-| `saveSlot` | number | 1 to 7 | The save the game was started on last time, `<game name>.sav<N>`. Absent means slot 0, the regular save. Values above 7 are read as 0. |
-| `saves` | object | a save has a name or a date | One member per save with either, keyed `"0"` (regular save) to `"7"` (`<game name>.sav7`). `name` is the name PicoDex gave the save. `lastPlayed` is when the game was last started on that save. |
 
-An entry whose `favorite` and `completed` are both false, whose `launchCount` is
-0 and that has no `saveSlot` and no `saves` is pruned on the next write.
+An entry whose `favorite` and `completed` are both false and whose
+`launchCount` is 0 is pruned on the next write.
 
 ### Identity
 
@@ -153,7 +128,7 @@ skipped. Years in `lastPlayed` are written as `20YY`.
   serializes only the keys above. Do not store tool-specific data here.
 - The file is pretty-printed and replaced in full on every save; entry order is
   not meaningful.
-- **Saves are atomic.** The launcher writes `/_pico/custom/tags.tmp` and renames it over
+- **Saves are atomic.** The launcher writes `/_pico/stats.tmp` and renames it over
   `stats.json` once complete. On the next boot a leftover `.tmp` is
   deleted when the live file exists, and promoted to the live file when it does
   not. Do not delete it blindly.

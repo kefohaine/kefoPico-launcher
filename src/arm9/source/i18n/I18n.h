@@ -57,10 +57,6 @@ enum class Str : u16
     Unavailable,
 
     NeedsDsiOr3ds,
-    SaveNameTooLong,
-    FolderPathTooLong,
-    SavesUnavailable,
-    GameUnreadable,
 
 
     ByLnh,
