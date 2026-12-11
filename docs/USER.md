@@ -100,8 +100,14 @@ a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
 heart for the most-launched game.
 
-**Y** on a game opens the **Game Actions** sheet with **Save** and
-**Attributes**; **A** launches it.
+**Y** on a game opens the **Game Actions** sheet with **Save**, **Attributes**
+and **Advanced**; **A** launches it.
+
+**Advanced** holds two per-game rows. **Language** cycles through Automatic and
+the five languages and saves the choice as `customLanguage`. **Custom Cheats**
+opens a browser starting in `/_pico` (all files and folders, no extension
+filter); choosing a file stores its path as `customCheat`, and that file is used
+for the game's cheats instead of the global `usrcheat.dat`.
 
 **Attributes** holds **Favorite** and **Completed** toggles with **Yes** or
 **No** at the right. Picking one flips its state and applies immediately.

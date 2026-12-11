@@ -22,6 +22,8 @@
 #define KEY_LAST_PLAYED       "lastPlayed"
 #define KEY_PATH              "path"
 #define KEY_RELEASE_DATE      "releaseDate"
+#define KEY_CUSTOM_LANGUAGE   "customLanguage"
+#define KEY_CUSTOM_CHEAT      "customCheat"
 
 // ArduinoJson silently drops data when its pool is exhausted, so the pool is
 // sized from the entry count (write) or file size (read) instead of a fixed
@@ -205,6 +207,32 @@ bool JsonGameDataService::SetReleaseDate(const char* fileName, const char* relea
     return true;
 }
 
+bool JsonGameDataService::SetCustomLanguage(const char* fileName, const char* language)
+{
+    auto* entry = GetOrCreateEntry(fileName, nullptr);
+    if (!entry)
+        return false;
+    const char* value = language ? language : "";
+    if (strcmp(entry->customLanguage.GetString(), value) == 0)
+        return false;
+    entry->customLanguage = value;
+    _version++;
+    return true;
+}
+
+bool JsonGameDataService::SetCustomCheat(const char* fileName, const char* path)
+{
+    auto* entry = GetOrCreateEntry(fileName, nullptr);
+    if (!entry)
+        return false;
+    const char* value = path ? path : "";
+    if (strcmp(entry->customCheat.GetString(), value) == 0)
+        return false;
+    entry->customCheat = value;
+    _version++;
+    return true;
+}
+
 void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
 {
     // The file existed but this run could not read it, so memory holds at most
@@ -230,6 +258,8 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
         if (!entry.favorite && !entry.completed &&
             entry.launchCount == 0 && entry.gameCode.GetString()[0] == 0 &&
             entry.releaseDate.GetString()[0] == 0 &&
+            entry.customLanguage.GetString()[0] == 0 &&
+            entry.customCheat.GetString()[0] == 0 &&
             entry.lastPlayed.GetString()[0] == 0 && entry.path.GetString()[0] == 0)
             continue;
         auto game = games[entry.fileName.GetString()].to<JsonObject>();
@@ -247,6 +277,10 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
             game[KEY_PATH] = entry.path.GetString();
         if (entry.releaseDate.GetString()[0] != 0)
             game[KEY_RELEASE_DATE] = entry.releaseDate.GetString();
+        if (entry.customLanguage.GetString()[0] != 0)
+            game[KEY_CUSTOM_LANGUAGE] = entry.customLanguage.GetString();
+        if (entry.customCheat.GetString()[0] != 0)
+            game[KEY_CUSTOM_CHEAT] = entry.customCheat.GetString();
     }
     if (json.overflowed())
     {
@@ -399,5 +433,7 @@ void JsonGameDataService::Load()
         entry->lastPlayed = item.value()[KEY_LAST_PLAYED] | "";
         entry->path = item.value()[KEY_PATH] | "";
         entry->releaseDate = item.value()[KEY_RELEASE_DATE] | "";
+        entry->customLanguage = item.value()[KEY_CUSTOM_LANGUAGE] | "";
+        entry->customCheat = item.value()[KEY_CUSTOM_CHEAT] | "";
     }
 }

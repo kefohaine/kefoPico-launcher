@@ -10,7 +10,7 @@ CheatsViewModel::CheatsViewModel(const FileInfo& romFileInfo, IRomBrowserControl
     _categoryStack.fill({ nullptr, 0 });
     _loadCheatsTask = _romBrowserController->GetIoTaskQueue()->Enqueue([this] (const vu8& cancelRequested)
     {
-        _cheats = _romBrowserController->GetCheatRepository().GetCheatsForGame(_romFileInfo.GetFastFileRef());
+        _cheats = _romBrowserController->GetCheatRepositoryForGame(_romFileInfo.GetFileName()).GetCheatsForGame(_romFileInfo.GetFastFileRef());
         if (_cheats)
         {
             _categoryStack[0] = { _cheats.get(), 0 };
@@ -107,7 +107,7 @@ void CheatsViewModel::Close()
         _romBrowserController->GetIoTaskQueue()->Enqueue(
             [romBrowserController = _romBrowserController, cheats = move(_cheats)] (const vu8& cancelRequested)
             {
-                romBrowserController->GetCheatRepository().UpdateEnabledCheatsForGame(cheats);
+                romBrowserController->GetCheatRepositoryForGame(_romFileInfo.GetFileName()).UpdateEnabledCheatsForGame(cheats);
                 return TaskResult<void>::Completed();
             });
     }

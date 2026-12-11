@@ -43,6 +43,11 @@ public:
     void HideGameActions() override;
     void ShowAttributes(const FileInfo& fileInfo) override;
     void HideAttributes() override;
+    void ShowAdvanced(const FileInfo& fileInfo) override;
+    void HideAdvanced() override;
+    void ShowCustomCheatPicker(const FileInfo& fileInfo) override;
+    bool IsPickingCheat() const override { return _pickingCheat; }
+    void CompleteCheatPick(const FileInfo& fileInfo) override;
     void ShowSave(const FileInfo& fileInfo) override;
     void HideSave() override;
     void SetSaveChoice(const FileInfo& fileInfo, bool temporary) override;
@@ -78,6 +83,7 @@ public:
     const IIconRepository& GetIconRepository() const override { return *_iconRepository; }
     const IBannerRepository& GetBannerRepository() const override { return *_bannerRepository; }
     const ICheatRepository& GetCheatRepository() const override { return *_cheatRepository; }
+    const ICheatRepository& GetCheatRepositoryForGame(const char* fileName) const override;
     IGameDataService* GetGameDataService() override { return _gameDataService; }
     bool IsGameFile(const char* fileName) const override;
 
@@ -157,6 +163,10 @@ private:
     char _launchSavePath[256] = {};
     /// @brief The game whose next launch uses /_pico/temporary.sav.
     char _temporarySaveGame[256] = {};
+    bool _pickingCheat = false;
+    bool _startCheatPickNavigation = false;
+    char _cheatPickGame[256] = {};
+    char _cheatPickReturnPath[256] = {};
     char _launchRefusedText[64] = "";
     bool _saveSettingsPending = false;
     std::unique_ptr<CoverRepository> _coverRepository;
@@ -164,6 +174,8 @@ private:
     std::unique_ptr<BannerRepository> _bannerRepository;
     ExtensionFileTypeProvider _fileTypeProvider;
     std::unique_ptr<ICheatRepository> _cheatRepository;
+    mutable std::unique_ptr<ICheatRepository> _customCheatRepository;
+    mutable char _customCheatPath[256] = {};
 
     void HandleTrigger();
     void HandleNavigateTrigger();

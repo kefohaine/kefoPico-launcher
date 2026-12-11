@@ -158,6 +158,8 @@ private:
     void HandleHideGameActionsTrigger();
     void HandleShowAttributesTrigger();
     void HandleHideAttributesTrigger();
+    void HandleShowAdvancedTrigger();
+    void HandleHideAdvancedTrigger();
     void HandleShowSaveTrigger();
     void HandleHideSaveTrigger();
     void HandleShowCheatsTrigger();

@@ -98,6 +98,8 @@ launcher omits any key holding its default value.
 | `lastPlayed` | string | non-empty | `"YYYY-MM-DD HH:MM"`, 24-hour clock. Lexicographic order equals chronological order. |
 | `path` | string | non-empty | Full path at the last launch. Kept for tools; the browser scans the card live instead of using it. |
 | `releaseDate` | string | non-empty | Date parsed from the file name's trailing numeric segment: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. Incomplete month keeps only the year; incomplete day keeps only year and month. |
+| `customLanguage` | string | non-empty | Per-game language setting; absent uses the console/default language. |
+| `customCheat` | string | non-empty | Full path of the cheat file used for this game instead of the global `usrcheat.dat`. |
 
 Release dates are parsed when a folder is listed. A trailing segment of 4
 digits records the year, 5 keeps only the year, 6 records year and month,

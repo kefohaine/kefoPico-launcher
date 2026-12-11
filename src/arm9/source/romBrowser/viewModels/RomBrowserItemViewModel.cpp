@@ -12,6 +12,14 @@ void RomBrowserItemViewModel::Activate()
     {
         auto& fileInfoManager = _romBrowserController->GetRomBrowserViewModel()->GetFileInfoManager();
         const auto& item = fileInfoManager.GetItem(_index);
+        if (_romBrowserController->IsPickingCheat())
+        {
+            if (item.GetFileType()->GetClassification() == FileTypeClassification::Folder)
+                _romBrowserController->NavigateToPath(item.GetFileName());
+            else
+                _romBrowserController->CompleteCheatPick(item);
+            return;
+        }
         if (item.GetFileType()->GetClassification() == FileTypeClassification::Folder)
         {
             PlayUiSound(UiSound::Action);
@@ -26,6 +34,8 @@ void RomBrowserItemViewModel::Activate()
 
 void RomBrowserItemViewModel::ToggleFavorite()
 {
+    if (_romBrowserController->IsPickingCheat())
+        return;
     if (_index >= 0)
     {
         auto& fileInfoManager = _romBrowserController->GetRomBrowserViewModel()->GetFileInfoManager();
@@ -108,6 +118,8 @@ bool RomBrowserItemViewModel::IsNew() const
 
 void RomBrowserItemViewModel::ShowGameActions()
 {
+    if (_romBrowserController->IsPickingCheat())
+        return;
     if (_index >= 0)
     {
         const auto& item = _romBrowserController->GetRomBrowserViewModel()->GetFileInfoManager().GetItem(_index);

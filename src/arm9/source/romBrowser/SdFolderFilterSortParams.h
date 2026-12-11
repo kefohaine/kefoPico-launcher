@@ -28,6 +28,8 @@ public:
     /// @brief When true (at the drive root), the launcher's own folder and boot
     ///        file are dropped from the listing.
     bool hideSystemEntries = false;
+    /// @brief Keeps files with no registered type; the cheat picker needs them.
+    bool includeUnknownFiles = false;
     const IGameDataService* gameDataService = nullptr;
 
     SdFolderFilterSortParams() { }

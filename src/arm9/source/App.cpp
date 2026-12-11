@@ -34,6 +34,7 @@
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/QuickActionsBottomSheetView.h"
 #include "romBrowser/views/AttributesBottomSheetView.h"
+#include "romBrowser/views/AdvancedBottomSheetView.h"
 #include "romBrowser/views/SaveBottomSheetView.h"
 #include "romBrowser/FileType/FileType.h"
 #include "romBrowser/views/BadgeUtils.h"
@@ -419,6 +420,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideAttributesTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowAdvanced:
+        {
+            HandleShowAdvancedTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideAdvanced:
+        {
+            HandleHideAdvancedTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowSave:
         {
             HandleShowSaveTrigger();
@@ -567,6 +578,18 @@ void App::HandleShowAttributesTrigger()
 }
 
 void App::HandleHideAttributesTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowAdvancedTrigger()
+{
+    ShowSheet<AdvancedBottomSheetView>(&_romBrowserController,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+}
+
+void App::HandleHideAdvancedTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);

@@ -22,6 +22,7 @@ private:
     {
         ITEM_SAVE = 0,
         ITEM_ATTRIBUTES,
+        ITEM_ADVANCED,
         ITEM_COUNT
     };
 
