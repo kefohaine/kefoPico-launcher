@@ -54,7 +54,7 @@ kefoPico does not copy, mirror, synchronize or delete save files.
 
 Speedrun mode is the one exception. Its launch sets `savePath` to
 `/_pico/speedrun.sav`, and `stats.json` stores the owning game's file name in
-the top-level `speedrunGame` key. Claiming the slot fails when another game owns
+the top-level `speedrunSlot` key. Claiming the slot fails when another game owns
 it. Manage Speedrun erases the file and the key; boot clears the key when the
 file is missing.
 
@@ -62,7 +62,7 @@ file is missing.
 
 kefoPico stores per-game data in `/_pico/stats.json`. Regular users never need
 to edit it; deleting it resets all favorites and library counts. The top-level
-`speedrunGame` key names the game that owns `/_pico/speedrun.sav`.
+`speedrunSlot` key names the game that owns `/_pico/speedrun.sav`.
 
 ### Example
 

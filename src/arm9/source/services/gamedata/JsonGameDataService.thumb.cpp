@@ -15,7 +15,7 @@
 // leave the live file truncated (see SaveAsync)
 #define GAME_DATA_TEMP_PATH   GAME_DATA_DIR "/stats.tmp"
 #define KEY_GAMES             "games"
-#define KEY_SPEEDRUN_GAME     "speedrunGame"
+#define KEY_SPEEDRUN_SLOT     "speedrunSlot"
 #define KEY_GAME_CODE         "gameCode"
 #define KEY_FAVORITE          "favorite"
 #define KEY_COMPLETED         "completed"
@@ -220,7 +220,7 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
     // this ran on the IO thread. Only the finished byte buffer crosses threads.
     DynamicJsonDocument json(writePoolSize(_entryCount));
     if (_speedrunGame.GetString()[0] != 0)
-        json[KEY_SPEEDRUN_GAME] = _speedrunGame.GetString();
+        json[KEY_SPEEDRUN_SLOT] = _speedrunGame.GetString();
     auto games = json[KEY_GAMES].to<JsonObject>();
     for (u32 i = 0; i < _entryCount; i++)
     {
@@ -374,7 +374,7 @@ void JsonGameDataService::Load()
         return;
     }
 
-    _speedrunGame = json[KEY_SPEEDRUN_GAME] | "";
+    _speedrunGame = json[KEY_SPEEDRUN_SLOT] | "";
     auto games = json[KEY_GAMES].as<JsonObjectConst>();
     if (games.isNull())
         return;

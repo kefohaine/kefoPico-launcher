@@ -294,9 +294,30 @@ bool DisplaySettingsBottomSheetView::HandleInput(
     return false;
 }
 
+namespace
+{
+    /// @brief The button in the target row closest to the source button's x,
+    ///        so up/down follows the right-anchored columns.
+    int NearestButton(int sourceX, int targetStart, int targetCount)
+    {
+        if (targetCount <= 0)
+            return -1;
+        int index = (sourceX - targetStart + 16) / 32;
+        if (index < 0)
+            index = 0;
+        if (index >= targetCount)
+            index = targetCount - 1;
+        return index;
+    }
+}
+
 SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
     FocusMoveDirection direction, View* source)
 {
+    const int rightEdge = sheet::Border + sheet::ContentWidth - sheet::Spacing;
+    const int layoutStart = rightEdge - (int)_layoutOptions.size() * 32;
+    const int sortStart = rightEdge - (int)_sortOptions.size() * 32;
+    const int brightnessStart = rightEdge - _backlightLevelCount * 32;
     int idx = 0;
     for (auto& layoutOption : _layoutOptions)
     {
@@ -319,14 +340,15 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
                 // Brightness is the first row when the console has levels.
                 if (_backlightLevelCount == 0)
                     return nullptr;
-                int target = idx < _backlightLevelCount ? idx : _backlightLevelCount - 1;
+                int target = NearestButton(layoutStart + idx * 32,
+                    brightnessStart, _backlightLevelCount);
                 return _brightnessOptions[target];
             }
             else //if (direction == FocusMoveDirection::Down)
             {
-                if (idx >= (int)_sortOptions.size())
-                    idx = _sortOptions.size() - 1;
-                return _sortOptions[idx];
+                int target = NearestButton(layoutStart + idx * 32,
+                    sortStart, (int)_sortOptions.size());
+                return _sortOptions[target];
             }
         }
         idx++;
@@ -350,9 +372,9 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
             }
             else if (direction == FocusMoveDirection::Up)
             {
-                if (idx >= (int)_layoutOptions.size())
-                    idx = _layoutOptions.size() - 1;
-                return _layoutOptions[idx];
+                int target = NearestButton(sortStart + idx * 32,
+                    layoutStart, (int)_layoutOptions.size());
+                return _layoutOptions[target];
             }
             else //if (direction == FocusMoveDirection::Down)
             {
@@ -384,7 +406,8 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
             }
             else //if (direction == FocusMoveDirection::Down)
             {
-                int target = i < (int)_layoutOptions.size() ? i : (int)_layoutOptions.size() - 1;
+                int target = NearestButton(brightnessStart + i * 32,
+                    layoutStart, (int)_layoutOptions.size());
                 return _layoutOptions[target];
             }
         }

@@ -1027,8 +1027,9 @@ void App::HandleInput()
     // is deliberately silent.
     const bool actionSound = gUiSoundService &&
         gUiSoundService->GetPlayCount() != soundsBefore;
-    const bool filterSheet = _romBrowserController.GetStateMachine().GetCurrentState()
-        == RomBrowserState::Filters;
-    if (!filterSheet && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
+    RomBrowserState sheetState = _romBrowserController.GetStateMachine().GetCurrentState();
+    const bool silentNavigationSheet = sheetState == RomBrowserState::Filters ||
+        sheetState == RomBrowserState::GameActions;
+    if (!silentNavigationSheet && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
         PlayUiSound(UiSound::Action);
 }

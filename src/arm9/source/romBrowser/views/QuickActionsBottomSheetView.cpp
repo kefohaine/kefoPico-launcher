@@ -3,6 +3,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "checkboxChecked.h"
+#include "hourglassIcon.h"
 #include "checkboxUnchecked.h"
 #include "gui/GraphicsContext.h"
 #include "gui/VramContext.h"
@@ -24,7 +25,8 @@ QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     SetTitleEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddItem(I18n::Get(Str::FavoriteChip), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight, nullptr);
-    AddItem(I18n::Get(Str::Speedrun), nullptr, MenuItemView::Layout::MenuIconRight);
+    static const Icon kSpeedrunIcon = { hourglassIconTiles, hourglassIconTilesLen };
+    AddItem(I18n::Get(Str::Speedrun), nullptr, MenuItemView::Layout::Menu, &kSpeedrunIcon);
 
     const char* speedrunGame = _romBrowserController->GetSpeedrunGame();
     if (speedrunGame[0] != 0 && strcmp(speedrunGame,

@@ -42,7 +42,7 @@ SpeedrunBottomSheetView::SpeedrunBottomSheetView(
     };
     for (int i = 0; i < SpeedrunBottomSheetView::kLineCount; i++)
     {
-        _lines[i] = Label2DView::CreateShared(sheet::ContentWidth, sheet::RowHeight, 64,
+        _lines[i] = Label2DView::CreateShared(128, sheet::RowHeight, 40,
             fontRepository->GetFont(FontType::Regular10));
         _lines[i]->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
         _lines[i]->SetText(I18n::Get(kLineStrings[i]));

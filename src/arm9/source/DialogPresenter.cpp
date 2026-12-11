@@ -27,9 +27,6 @@ void DialogPresenter::ShowDialog(SharedPtr<DialogView> dialog)
     // show the queued sheet once the presenter is idle again.
     if (_currentDialog && _curState == State::BottomSheetVisible)
     {
-        // A sheet replacing another (About -> Settings/Cheats) still closes
-        // the old one, so it gets the close cue too.
-        PlayUiSound(UiSound::Cancel);
         _newState = State::BottomSheetClosing;
     }
 }

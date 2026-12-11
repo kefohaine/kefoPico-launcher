@@ -69,7 +69,7 @@ static const u8 kCornerInset[CORNER_ROWS] = { 1 };
 // Material calls this pattern a snackbar and gives its short form four seconds.
 // Two is enough here: the user caused the thing being confirmed, so they are
 // already looking, and it sits over the list they are using.
-#define HOLD_FRAMES         120
+#define HOLD_FRAMES         480 // 8 seconds at 60 fps
 #define FADE_IN_FRAMES      md::sys::motion::duration::medium2
 #define FADE_OUT_FRAMES     md::sys::motion::duration::short4
 
@@ -105,7 +105,7 @@ ToastView::ToastView(const MaterialColorScheme* materialColorScheme,
     , _progressAnimator(0)
 {
     _label->SetDepth(TEXT_DEPTH);
-    _label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+    _label->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
 }
 
 void ToastView::InitVram(const VramContext& vramContext)
