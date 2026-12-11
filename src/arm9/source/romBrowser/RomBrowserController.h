@@ -28,8 +28,10 @@ public:
     void LaunchFile(const FileInfo& fileInfo, const char* gameCode) override;
     void LaunchSelectedGame() override;
     int PickRandomGame() override;
-    void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode) override;
-    void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode) override;
+    void ToggleFavorite(const FileInfo& fileInfo, const char* gameCode = nullptr,
+        bool playCue = true) override;
+    void ToggleCompleted(const FileInfo& fileInfo, const char* gameCode = nullptr,
+        bool playCue = true) override;
     void SetFilters(bool favoritesFilter, bool completedFilter, bool newFilter) override;
     bool IsFavoritesFilterEnabled() const override { return _favoritesFilter; }
     bool IsCompletedFilterEnabled() const override { return _completedFilter; }
