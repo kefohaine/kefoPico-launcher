@@ -16,19 +16,8 @@ public:
 
     bool IsRomBrowserVisible() const
     {
-        auto state = _romBrowserController->GetStateMachine().GetCurrentState();
-        return state == RomBrowserState::Browser
-            || state == RomBrowserState::GameInfo
-            || state == RomBrowserState::GameActions
-            || state == RomBrowserState::Speedrun
-            || state == RomBrowserState::DisplaySettings
-            || state == RomBrowserState::Accessibility
-            || state == RomBrowserState::Display
-            || state == RomBrowserState::Appearance
-            || state == RomBrowserState::Filters
-            || state == RomBrowserState::About
-            || state == RomBrowserState::Keybinds
-            || state == RomBrowserState::Launching;
+        return IsRomBrowserVisibleState(
+            _romBrowserController->GetStateMachine().GetCurrentState());
     }
 
     const SharedPtr<RomBrowserViewModel>& GetRomBrowserViewModel()

@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include <memory>
+#include <utility>
 #include "services/settings/IAppSettingsService.h"
 #include "bgm/IBgmService.h"
 #include "services/gamedata/IGameDataService.h"
@@ -141,6 +142,15 @@ private:
     void VBlankIrq();
     void HandleInput();
     void HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState);
+    /// @brief Creates and presents a sheet in one step. New sheets only need
+    ///        their constructor arguments here; visibility, transitions and
+    ///        toasts follow the existing sheet rules.
+    template <typename TSheet, typename... Args>
+    void ShowSheet(Args&&... args)
+    {
+        _dialogPresenter.ShowDialog(TSheet::CreateShared(std::forward<Args>(args)...));
+    }
+
     void HandleShowGameInfoTrigger();
     void HandleHideGameInfoTrigger();
     void HandleShowGameActionsTrigger();

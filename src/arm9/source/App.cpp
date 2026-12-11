@@ -516,18 +516,15 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
 void App::HandleShowGameInfoTrigger()
 {
     auto cheatsViewModel = SharedPtr<CheatsViewModel>::MakeShared(_romBrowserController.GetTriggerFileInfo(), &_romBrowserController);
-    auto cheatsDialog = CheatsBottomSheetView::CreateShared(
-        std::move(cheatsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
-    _dialogPresenter.ShowDialog(std::move(cheatsDialog));
+    ShowSheet<CheatsBottomSheetView>(std::move(cheatsViewModel),
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
 }
 
 void App::HandleShowCheatsTrigger()
 {
     auto cheatsViewModel = SharedPtr<CheatsViewModel>::MakeShared(&_romBrowserController);
-    auto cheatsDialog = CheatsBottomSheetView::CreateShared(
-        std::move(cheatsViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(),
-        &_focusManager);
-    _dialogPresenter.ShowDialog(std::move(cheatsDialog));
+    ShowSheet<CheatsBottomSheetView>(std::move(cheatsViewModel),
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository(), &_focusManager);
 }
 
 void App::HandleHideGameInfoTrigger()
@@ -538,10 +535,8 @@ void App::HandleHideGameInfoTrigger()
 
 void App::HandleShowGameActionsTrigger()
 {
-    auto gameActionsDialog = QuickActionsBottomSheetView::CreateShared(
-        &_romBrowserController,
+    ShowSheet<QuickActionsBottomSheetView>(&_romBrowserController,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(gameActionsDialog));
 }
 
 void App::HandleHideGameActionsTrigger()
@@ -552,10 +547,8 @@ void App::HandleHideGameActionsTrigger()
 
 void App::HandleShowSpeedrunTrigger()
 {
-    auto speedrunDialog = SpeedrunBottomSheetView::CreateShared(
-        &_romBrowserController, &_theme->GetMaterialColorScheme(),
-        _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(speedrunDialog));
+    ShowSheet<SpeedrunBottomSheetView>(&_romBrowserController,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
 }
 
 void App::HandleHideSpeedrunTrigger()
@@ -566,10 +559,8 @@ void App::HandleHideSpeedrunTrigger()
 
 void App::HandleShowDisplaySettingsTrigger()
 {
-    auto settingsDialog = SettingsBottomSheetView::CreateShared(
-        &_displaySettingsBottomSheetViewModel,
+    ShowSheet<SettingsBottomSheetView>(&_displaySettingsBottomSheetViewModel,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(settingsDialog));
 }
 
 void App::HandleHideDisplaySettingsTrigger()
@@ -580,10 +571,9 @@ void App::HandleHideDisplaySettingsTrigger()
 
 void App::HandleShowAccessibilityTrigger()
 {
-    auto dialog = AccessibilityBottomSheetView::CreateShared(
-        &_displaySettingsBottomSheetViewModel, &_appSettingsService, &_uiSounds,
-        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(dialog));
+    ShowSheet<AccessibilityBottomSheetView>(&_displaySettingsBottomSheetViewModel,
+        &_appSettingsService, &_uiSounds, &_theme->GetMaterialColorScheme(),
+        _theme->GetFontRepository());
 }
 
 void App::HandleHideAccessibilityTrigger()
@@ -616,17 +606,15 @@ void App::HandleShowAppearanceTrigger()
 void App::HandleShowFiltersTrigger()
 {
     auto filtersViewModel = SharedPtr<FiltersViewModel>::MakeShared(&_romBrowserController);
-    auto filtersDialog = FiltersBottomSheetView::CreateShared(
-        std::move(filtersViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(filtersDialog));
+    ShowSheet<FiltersBottomSheetView>(std::move(filtersViewModel),
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
 }
 
 void App::HandleShowAboutTrigger()
 {
     auto aboutViewModel = SharedPtr<AboutViewModel>::MakeShared(&_romBrowserController);
-    auto aboutDialog = AboutBottomSheetView::CreateShared(
-        std::move(aboutViewModel), &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(aboutDialog));
+    ShowSheet<AboutBottomSheetView>(std::move(aboutViewModel),
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
 }
 
 void App::HandleHideAboutTrigger()
@@ -637,9 +625,8 @@ void App::HandleHideAboutTrigger()
 
 void App::HandleShowKeybindsTrigger()
 {
-    auto dialog = KeybindsBottomSheetView::CreateShared(&_romBrowserController,
+    ShowSheet<KeybindsBottomSheetView>(&_romBrowserController,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
-    _dialogPresenter.ShowDialog(std::move(dialog));
 }
 
 void App::HandleHideKeybindsTrigger()
