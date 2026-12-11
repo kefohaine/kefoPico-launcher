@@ -33,6 +33,7 @@
 #include "romBrowser/views/AccessibilityBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/GameActionsBottomSheetView.h"
+#include "romBrowser/FileType/FileType.h"
 #include "romBrowser/views/BadgeUtils.h"
 #include "services/settings/RomBrowserSortMode.h"
 #include "settings/SettingsProcess.h"
@@ -907,6 +908,22 @@ void App::HandleInput()
     else if (!_dialogPresenter.IsBottomSheetVisible() &&
         _inputRepeater.Triggered(InputKey::Start))
     {
+        // Show the game START is about to launch in the browser before the
+        // launch cue plays, the same way SELECT shows its random pick.
+        auto& viewModel = _romBrowserController.GetRomBrowserViewModel();
+        if (viewModel.IsValid())
+        {
+            int selectedItem = viewModel->GetSelectedItem();
+            if (selectedItem >= 0)
+            {
+                const auto& item = viewModel->GetFileInfoManager().GetItem(selectedItem);
+                if (item.GetFileType()->GetClassification() == FileTypeClassification::Game)
+                {
+                    _romBrowserBottomScreenView->SelectItem(selectedItem);
+                    _romBrowserBottomScreenView->Focus(_focusManager);
+                }
+            }
+        }
         _romBrowserController.LaunchSelectedGame();
     }
     else if (!_dialogPresenter.IsBottomSheetVisible() &&
