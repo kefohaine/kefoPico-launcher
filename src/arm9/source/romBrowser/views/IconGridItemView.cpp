@@ -20,7 +20,6 @@ void IconGridItemView::InitVram(const VramContext& vramContext)
         _iconVramOffset = objVramManager->Alloc(FILE_ICON_VRAM_SIZE);
         _iconVram = objVramManager->GetVramAddress(_iconVramOffset);
         badges::Upload(*objVramManager, _badgeVram);
-        badges::UploadFrame(*objVramManager, _frameVram);
     }
 }
 
@@ -40,16 +39,6 @@ void IconGridItemView::DrawBadges(GraphicsContext& graphicsContext,
     badges::Draw(graphicsContext, _badgeVram,
         _viewModel->IsFavorite(), _viewModel->IsCompleted(),
         _viewModel->IsMostPlayed(), _viewModel->IsNew(), leftX, rightX, y);
-}
-
-void IconGridItemView::DrawFrame(GraphicsContext& graphicsContext,
-    int left, int top, int right, int bottom) const
-{
-    if (_viewModel->IsMostPlayed())
-    {
-        badges::DrawFrame(graphicsContext, _frameVram[0], _frameVram[1],
-            left, top, right, bottom);
-    }
 }
 
 bool IconGridItemView::HandleInput(const InputProvider& inputProvider, FocusManager& focusManager)

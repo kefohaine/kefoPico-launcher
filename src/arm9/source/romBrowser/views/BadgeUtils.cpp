@@ -9,8 +9,6 @@
 #include "checkMarker.h"
 #include "starMarker.h"
 #include "leafIcon.h"
-#include "frameLineH.h"
-#include "frameLineV.h"
 #include "MarkerColors.h"
 #include "BadgeUtils.h"
 
@@ -112,52 +110,5 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
                 .Build(oams[0]);
         }
         x += stride;
-    }
-}
-
-void badges::UploadFrame(IVramManager& vramManager, u32 offsets[2])
-{
-    offsets[0] = vramManager.Alloc(frameLineHTilesLen);
-    dma_ntrCopy32(3, frameLineHTiles, vramManager.GetVramAddress(offsets[0]), frameLineHTilesLen);
-    offsets[1] = vramManager.Alloc(frameLineVTilesLen);
-    dma_ntrCopy32(3, frameLineVTiles, vramManager.GetVramAddress(offsets[1]), frameLineVTilesLen);
-}
-
-void badges::DrawFrame(GraphicsContext& graphicsContext, u32 horizontalVram, u32 verticalVram,
-    int left, int top, int right, int bottom)
-{
-    if (right - left < 2 || bottom - top < 2)
-        return;
-    u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-        GradientPalette(kFavoriteRed, kFavoriteRed), top, bottom);
-    for (int x = left; x < right; x += 16)
-    {
-        int px = x + 16 > right ? right - 16 : x;
-        auto topOam = graphicsContext.GetOamManager().AllocOams(1);
-        OamBuilder::OamWithSize<16, 8>(px, top, horizontalVram >> 7)
-            .WithPalette16(paletteRow)
-            .WithPriority(graphicsContext.GetPriority())
-            .Build(topOam[0]);
-        auto bottomOam = graphicsContext.GetOamManager().AllocOams(1);
-        OamBuilder::OamWithSize<16, 8>(px, bottom - 8, horizontalVram >> 7)
-            .WithPalette16(paletteRow)
-            .WithPriority(graphicsContext.GetPriority())
-            .WithVFlip()
-            .Build(bottomOam[0]);
-    }
-    for (int y = top; y < bottom; y += 16)
-    {
-        int py = y + 16 > bottom ? bottom - 16 : y;
-        auto leftOam = graphicsContext.GetOamManager().AllocOams(1);
-        OamBuilder::OamWithSize<8, 16>(left, py, verticalVram >> 7)
-            .WithPalette16(paletteRow)
-            .WithPriority(graphicsContext.GetPriority())
-            .Build(leftOam[0]);
-        auto rightOam = graphicsContext.GetOamManager().AllocOams(1);
-        OamBuilder::OamWithSize<8, 16>(right - 8, py, verticalVram >> 7)
-            .WithPalette16(paletteRow)
-            .WithPriority(graphicsContext.GetPriority())
-            .WithHFlip()
-            .Build(rightOam[0]);
     }
 }

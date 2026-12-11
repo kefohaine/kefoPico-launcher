@@ -52,8 +52,6 @@ void CustomIconGridItemView::Draw(GraphicsContext& graphicsContext)
         _icon->Draw(graphicsContext, _customThemeInfo->gridIconInfo.GetBlendColor());
     }
 
-    DrawFrame(graphicsContext, _position.x + X_OFFSET, _position.y + Y_OFFSET,
-        _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET + HEIGHT);
     DrawBadges(graphicsContext, _position.x + X_OFFSET,
         _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET);
 }

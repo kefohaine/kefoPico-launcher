@@ -36,7 +36,7 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository, Layout layout)
     : _sheet(sheet), _index(index), _width(width)
     , _nameX(layout == Layout::SavePicker ? SAVE_PICKER_NAME_DX
-        : layout == Layout::MenuIconRight ? 8 : NAME_DX)
+        : (layout == Layout::MenuIconRight || layout == Layout::MenuIconRightWide) ? 8 : NAME_DX)
     , _stateWidth(layout == Layout::SavePicker ? DATE_WIDTH
         : layout == Layout::MenuIconRightWide ? 88
         : (layout == Layout::MenuShortState || layout == Layout::MenuIconRight

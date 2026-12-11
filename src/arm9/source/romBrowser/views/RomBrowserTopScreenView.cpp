@@ -23,7 +23,6 @@
 #include "starMarker.h"
 #include "leafIcon.h"
 #include "stripChipBg.h"
-#include "BadgeUtils.h"
 #include "RomBrowserTopScreenView.h"
 
 // Markers are 16 px sprites with 12 px of shape inside, laid 15 apart so that
@@ -81,7 +80,6 @@ void RomBrowserTopScreenView::InitVram(const VramContext& vramContext)
         _leafVramOffset = objVramManager->Alloc(leafIconTilesLen);
         dma_ntrCopy32(3, leafIconTiles,
             objVramManager->GetVramAddress(_leafVramOffset), leafIconTilesLen);
-        badges::UploadFrame(*objVramManager, _frameVram);
         _chipVramOffset = objVramManager->Alloc(stripChipBgTilesLen);
         dma_ntrCopy32(3, stripChipBgTiles,
             objVramManager->GetVramAddress(_chipVramOffset), stripChipBgTilesLen);
@@ -205,19 +203,6 @@ void RomBrowserTopScreenView::RefreshMostPlayed(u32 gameDataVersion)
 
 void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
 {
-    // A file that is neither a game nor a folder has nothing to preview: hide
-    // the whole top screen instead of leaving the previous item's art there.
-    int selectedItem = _viewModel->GetSelectedItem();
-    if (selectedItem >= 0)
-    {
-        const auto& selectedFile = _viewModel->GetFileInfoManager().GetItem(selectedItem);
-        auto classification = selectedFile.GetFileType()->GetClassification();
-        if (classification != FileTypeClassification::Game &&
-            classification != FileTypeClassification::Folder)
-        {
-            return;
-        }
-    }
     // The markers in the order they are laid out, left to right. Centred over
     // the icon they go star, heart, check, as the card was mocked up; a pill
     // keeps the order it always had, check then heart, and gets the star at
@@ -290,15 +275,6 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
             .WithPalette16(paletteRow)
             .WithPriority(graphicsContext.GetPriority())
             .Build(oams[0]);
-    }
-
-    // The most played game gets a red frame around its cover, matching the
-    // heart badge. The icon and the navigation highlight are left untouched.
-    if (_showCover && _selectedStarred)
-    {
-        badges::DrawFrame(graphicsContext, _frameVram[0], _frameVram[1],
-            _coverPosition.x, _coverPosition.y,
-            _coverPosition.x + 106, _coverPosition.y + 96);
     }
 }
 

@@ -31,10 +31,7 @@ void BannerListItemView::InitVram(const VramContext& vramContext)
     BannerView::InitVram(vramContext);
     const auto objVramManager = vramContext.GetObjVramManager();
     if (objVramManager)
-    {
         badges::Upload(*objVramManager, _badgeVram);
-        badges::UploadFrame(*objVramManager, _frameVram);
-    }
 }
 
 void BannerListItemView::DrawBadges(GraphicsContext& graphicsContext,
@@ -43,16 +40,6 @@ void BannerListItemView::DrawBadges(GraphicsContext& graphicsContext,
     badges::Draw(graphicsContext, _badgeVram,
         _viewModel->IsFavorite(), _viewModel->IsCompleted(),
         _viewModel->IsMostPlayed(), _viewModel->IsNew(), leftX, rightX, y);
-}
-
-void BannerListItemView::DrawFrame(GraphicsContext& graphicsContext,
-    int left, int top, int right, int bottom) const
-{
-    if (_viewModel->IsMostPlayed())
-    {
-        badges::DrawFrame(graphicsContext, _frameVram[0], _frameVram[1],
-            left, top, right, bottom);
-    }
 }
 
 void BannerListItemView::Update()

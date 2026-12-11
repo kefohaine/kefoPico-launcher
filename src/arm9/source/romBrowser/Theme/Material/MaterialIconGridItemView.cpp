@@ -51,8 +51,6 @@ void MaterialIconGridItemView::Draw(GraphicsContext& graphicsContext)
         _icon->Draw(graphicsContext, frontColor);
     }
 
-    DrawFrame(graphicsContext, _position.x - 2, _position.y - 2,
-        _position.x + 46, _position.y + 46);
     DrawBadges(graphicsContext, _position.x - 2, _position.x + 46, _position.y - 2);
 }
 

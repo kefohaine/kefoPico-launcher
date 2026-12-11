@@ -53,7 +53,6 @@ private:
     u32 _checkVramOffset = 0;
     u32 _starVramOffset = 0;
     u32 _chipVramOffset = 0;
-    u32 _frameVram[2] = {};
     bool _selectedFavorite = false;
     bool _selectedCompleted = false;
     bool _selectedStarred = false;
