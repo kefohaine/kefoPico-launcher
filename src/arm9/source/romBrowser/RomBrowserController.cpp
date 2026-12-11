@@ -22,8 +22,6 @@
 static constexpr u16 LAUNCH_HOLD_FRAMES = 60; // one second between the cue and the game
 #include "SaveFileName.h"
 #include "fat/File.h"
-#include "fat/Directory.h"
-#include "SaveSlotIndex.h"
 #include "RomBrowserController.h"
 
 namespace
@@ -129,8 +127,6 @@ namespace
 
     constexpr const char* kSyncManifest = "/_pico/custom/saves/.sync";
     constexpr const char* kSyncManifestTmp = "/_pico/custom/saves/.sync.tmp";
-    constexpr const char* kLegacyMirrorManifest = "/_pico/custom/saves/.mirror";
-    constexpr const char* kLegacyMirrorManifestTmp = "/_pico/custom/saves/.mirror.tmp";
     constexpr u32 kSyncManifestMax = 64 * 1024;
 
     bool IsValidSyncRecord(const char* relative)
@@ -286,78 +282,11 @@ namespace
         }
     }
 
-    /// @brief Older layouts mirrored the game's folder under the saves folder.
-    ///        Bring those saves to the flat root before reading the manifest.
-    void FlattenSavesDirectory(const TCHAR* directoryPath, u32 depth, u32& budget)
-    {
-        if (depth > 8 || budget == 0)
-            return;
-        Directory directory;
-        if (directory.Open(directoryPath) != FR_OK)
-            return;
-        auto buffers = std::make_unique<TCHAR[]>(256 * 2);
-        TCHAR* childPath = buffers.get();
-        TCHAR* flatPath = childPath + 256;
-        FILINFO info;
-        while (budget-- != 0)
-        {
-            if (directory.Read(&info) != FR_OK || info.fname[0] == 0)
-                break;
-            if (strcmp(info.fname, ".") == 0 || strcmp(info.fname, "..") == 0)
-                continue;
-            if (strlen(directoryPath) + 1 + strlen(info.fname) + 1 > 256)
-                continue;
-            strcpy(childPath, directoryPath);
-            strcat(childPath, "/");
-            strcat(childPath, info.fname);
-            if (info.fattrib & AM_DIR)
-            {
-                FlattenSavesDirectory(childPath, depth + 1, budget);
-                continue;
-            }
-            u32 baseLength;
-            if (depth == 0 || ParseSaveFileName(info.fname, baseLength) < 0)
-                continue;
-            if (kSavesFolderLength + 1 + strlen(info.fname) + 1 > 256)
-                continue;
-            strcpy(flatPath, kSavesFolder);
-            strcat(flatPath, "/");
-            strcat(flatPath, info.fname);
-            FILINFO flatInfo;
-            if (f_stat(flatPath, &flatInfo) == FR_OK)
-            {
-                LOG_WARNING("Keeping flat %s; %s stays nested\n", flatPath, childPath);
-                continue;
-            }
-            if (CopyFile(childPath, flatPath) == FR_OK)
-                f_unlink(childPath);
-            else
-                LOG_ERROR("Couldn't flatten %s\n", childPath);
-        }
-        directory.Close();
-    }
-
-    void MigrateLegacyManifest()
-    {
-        FILINFO info;
-        if (f_stat(kSyncManifest, &info) != FR_OK &&
-            f_stat(kLegacyMirrorManifest, &info) == FR_OK)
-        {
-            if (f_rename(kLegacyMirrorManifest, kSyncManifest) != FR_OK)
-                LOG_ERROR("Couldn't rename %s\n", kLegacyMirrorManifest);
-        }
-        f_unlink(kLegacyMirrorManifestTmp);
-    }
-
     /// @brief Saves in the saves folder are authoritative. Every recorded pair
     ///        is mirrored next to its ROM; a record whose save is gone takes the
     ///        next-to-ROM copy and the record with it.
     void SyncSaves()
     {
-        u32 budget = 1024;
-        FlattenSavesDirectory(kSavesFolder, 0, budget);
-        MigrateLegacyManifest();
-
         u32 size;
         auto data = LoadSyncManifest(size);
         if (!data)
@@ -461,7 +390,6 @@ void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* game
     StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
         sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
     // One save per game, always the plain <base>.sav.
-    _launchSaveSlot = 0;
     _launchHoldFrames = LAUNCH_HOLD_FRAMES;
     _launchReady = false;
     PlayUiSound(UiSound::Launch);
@@ -819,8 +747,8 @@ void RomBrowserController::Update()
                     }
                     else if (refusal == LaunchRefusal::SaveNameTooLong)
                     {
-                        mini_snprintf(_launchRefusedText, sizeof(_launchRefusedText),
-                            I18n::Get(Str::SaveNameTooLong), (int)_launchSaveSlot);
+                        StringUtil::Copy(_launchRefusedText, I18n::Get(Str::SaveNameTooLong),
+                            sizeof(_launchRefusedText));
                     }
                     else if (refusal == LaunchRefusal::FolderPathTooLong)
                     {
@@ -986,9 +914,6 @@ void RomBrowserController::HandleNavigateTrigger()
             // (photos, DSi system data, ...) could cost their sum instead of
             // a single bounded worst case for the whole navigation.
             int readBudget = SdFolderFactory::kInitialReadBudget;
-            // Save slots are local files next to the ROM, noted from names this
-            // navigation already reads.
-            SaveSlotIndex saveSlotIndex { *_newSdFolder };
             TCHAR savesFolderPath[256];
             if (BuildSavesFolderPath(savesFolderPath, sizeof(savesFolderPath)) == FR_OK)
             {
@@ -1049,11 +974,7 @@ void RomBrowserController::HandleNavigateTrigger()
             for (int i = 0; i < _newSdFolder->GetFileCount(); i++)
             {
                 FileInfo* file = files[i];
-                if (file->GetFileType()->GetClassification() != FileTypeClassification::Folder)
-                {
-                    saveSlotIndex.AddSaveFile(file->GetFileName());
-                }
-                else
+                if (file->GetFileType()->GetClassification() == FileTypeClassification::Folder)
                 {
                     // Entries the listing always drops are not worth a single
                     // read: FilterAndSort discards dot-named and hidden ones
@@ -1231,20 +1152,10 @@ void RomBrowserController::BeginLaunch()
     bool gameDataChanged = false;
     if (_triggerFileInfo.GetFileType()->UsesLoaderSave())
     {
-        const auto* entry = _gameDataService->GetEntry(_triggerFileInfo.GetFileName());
-        u32 lastSaveSlot = entry ? entry->saveSlot : 0;
-        // Only a game with more than one save shows the picker, where the dates and names
-        // go. One that already has them keeps its main save's date current too, for when
-        // it has extra saves again.
         // One save per game: slot 0 is always the plain <base>.sav.
         gameDataChanged = _gameDataService->RecordSaveLaunch(
             _triggerFileInfo.GetFileName(), 0, false,
             launchTracking ? lastPlayed : nullptr, gameCode);
-        if (lastSaveSlot != 0)
-        {
-            gameDataChanged |= _gameDataService->SetSaveSlot(
-                _triggerFileInfo.GetFileName(), 0, gameCode);
-        }
     }
     if (launchTracking)
     {
@@ -1308,27 +1219,24 @@ void RomBrowserController::SetPicoLoaderParams() const
     }
 }
 
-// Picks the save the loader uses: the local save next to the ROM (slot 0 is the
-// plain .sav, slots 1-9 use .savN). /_pico/custom/saves mirrors the same relative path;
-// the newer copy is copied to the other side, and the manager wins ties. A save
-// path that cannot be built turns the launch away.
+// Picks the save the loader uses: the flat copy in /_pico/custom/saves, matched
+// with the copy next to the ROM through .sync. A save path that cannot be built
+// turns the launch away.
 RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
 {
     _launchSavePath[0] = 0;
 
-    // Homebrew and DSiWare get no card save from the loader, so no folder or slot for them either.
-    bool headerUnreadable = false;
-    if (!NdsRomHeader::UsesCardSave(_triggerFileInfo.GetFastFileRef(), &headerUnreadable))
-    {
-        return headerUnreadable && _launchSaveSlot != 0 ? LaunchRefusal::RomUnreadable : LaunchRefusal::None;
-    }
+    // Homebrew and DSiWare get no card save from the loader, so no save path
+    // for them either.
+    if (!NdsRomHeader::UsesCardSave(_triggerFileInfo.GetFastFileRef()))
+        return LaunchRefusal::None;
 
     // Heap-allocated so they don't live on the io task's stack.
     auto saveFileName = std::make_unique<char[]>(sizeof(_launchSavePath));
-    if (!BuildSaveFileName(_triggerFileInfo.GetFileName(), _launchSaveSlot,
+    if (!BuildSaveFileName(_triggerFileInfo.GetFileName(),
         saveFileName.get(), sizeof(_launchSavePath)))
     {
-        LOG_ERROR("Save name for slot %d too long\n", _launchSaveSlot);
+        LOG_ERROR("Save name too long\n");
         return LaunchRefusal::SaveNameTooLong;
     }
 
@@ -1367,7 +1275,7 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
     TCHAR managerPath[256];
     if (strlen(savesFolder) + 1 + saveNameLength + 1 > sizeof(managerPath))
     {
-        LOG_ERROR("Save path for slot %d too long\n", _launchSaveSlot);
+        LOG_ERROR("Save path too long\n");
         return LaunchRefusal::SaveNameTooLong;
     }
     strcpy(managerPath, savesFolder);
@@ -1379,14 +1287,14 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
     TCHAR romSavePath[256];
     if (folderLength + saveNameLength + 1 > sizeof(romSavePath))
     {
-        LOG_ERROR("Local save path for slot %d too long\n", _launchSaveSlot);
+        LOG_ERROR("Local save path too long\n");
         return LaunchRefusal::SaveNameTooLong;
     }
     memcpy(romSavePath, gamePath.get(), folderLength);
     memcpy(&romSavePath[folderLength], saveFileName.get(), saveNameLength + 1);
     if (strlen(managerPath) >= sizeof(_launchSavePath))
     {
-        LOG_ERROR("Save path for slot %d too long\n", _launchSaveSlot);
+        LOG_ERROR("Save path too long\n");
         return LaunchRefusal::SaveNameTooLong;
     }
 

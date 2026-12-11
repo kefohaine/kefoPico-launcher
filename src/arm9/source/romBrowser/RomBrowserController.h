@@ -158,7 +158,6 @@ private:
     volatile LaunchRefusal _launchRefusal = LaunchRefusal::None;
     /// @brief Save slot of the game being launched, set on the main thread before the
     ///        io task that builds the save path starts.
-    u32 _launchSaveSlot = 0;
     /// @brief Save path for the loader, written by the launch check. Empty when the loader
     ///        names the save itself.
     char _launchSavePath[sizeof(pload_params_t::savePath)];

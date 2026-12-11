@@ -5,14 +5,12 @@
 /// @brief Builds the save file name for a rom file name: the name without its
 ///        extension plus ".sav". There is one save per game.
 /// @param romFileName The rom file name, without a folder.
-/// @param saveSlot Kept for call-site compatibility; always the single save.
 /// @param buffer The buffer to write the save file name to.
 /// @param bufferLength The length of \p buffer.
 /// @return \c false when the name does not fit: a shortened name would be another file,
 ///         and a save must never end up somewhere unexpected.
-inline bool BuildSaveFileName(const char* romFileName, u32 saveSlot, char* buffer, u32 bufferLength)
+inline bool BuildSaveFileName(const char* romFileName, char* buffer, u32 bufferLength)
 {
-    (void)saveSlot;
     const char* extension = strrchr(romFileName, '.');
     u32 baseLength = extension ? extension - romFileName : strlen(romFileName);
     u32 length = baseLength + 4;

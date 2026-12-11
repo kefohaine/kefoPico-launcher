@@ -54,14 +54,13 @@ that path in `savePath`, so the saves folder is authoritative.
 
 `/_pico/custom/saves/.sync` lists the next-to-ROM path of each recorded pair,
 relative to the card root, one per line. The flat save is derived from the path's
-file name. On the IO task at startup: nested saves from the old layout are
-flattened into the root, a legacy `.mirror` is renamed to `.sync`, then every
-record is applied — the manager save is copied next to its ROM, and a record whose
-manager save is gone deletes the next-to-ROM file and is dropped. Listing a folder
-imports an unrecorded next-to-ROM save with overwrite and appends its record; a
-recorded save whose manager file disappeared deletes the local copy and the
-record. The launch check runs the same rules, links a previously unseen pair, and
-always starts the game from the manager path.
+file name. On the IO task at startup every record is applied: the manager save is
+copied next to its ROM, and a record whose manager save is gone deletes the
+next-to-ROM file and is dropped. Listing a folder imports an unrecorded
+next-to-ROM save with overwrite and appends its record; a recorded save whose
+manager file disappeared deletes the local copy and the record. The launch check
+runs the same rules, links a previously unseen pair, and always starts the game
+from the manager path.
 
 Each game has one save, `<name>.sav`. The save-slot manager and extra slots are
 not part of the launcher.
