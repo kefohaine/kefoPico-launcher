@@ -21,6 +21,8 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     {
         ((RomBrowserAppBarViewModel*)arg)->NavigateUp();
     }, _viewModel);
+    _appBarView->SetButtonOpensSheet(APP_BAR_BUTTON_FILTERS, true);
+    _appBarView->SetButtonOpensSheet(APP_BAR_BUTTON_ABOUT, true);
     _appBarView->SetButtonAction(APP_BAR_BUTTON_FILTERS, [] (IconButtonView* sender, void* arg)
     {
         ((RomBrowserAppBarViewModel*)arg)->ShowFilters();

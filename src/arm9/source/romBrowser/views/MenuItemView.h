@@ -82,8 +82,8 @@ public:
     /// @brief Changes the text at the end, for an item made with one.
     void SetStateText(const char* stateText) { _stateLabel->SetText(stateText); }
 
-    void SetMutesNavigationCue(bool mute) { _mutesNavigation = mute; }
-    bool MutesNavigationCue() const override { return _mutesNavigation; }
+    void SetOpensSheet(bool opens) { _opensSheet = opens; }
+    bool OpensSheet() const override { return _opensSheet; }
 
 private:
     IMenuItemHost* _sheet;
@@ -105,7 +105,7 @@ private:
     bool _active = false;
     bool _enabled = true;
     bool _visible = true;
-    bool _mutesNavigation = false;
+    bool _opensSheet = false;
     bool _penDown = false;
 
     /// @param width A cell of the sheet.

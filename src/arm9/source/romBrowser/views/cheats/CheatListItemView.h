@@ -28,11 +28,6 @@ public:
     void HandlePenMove(const Point& touchPoint, FocusManager& focusManager) override;
     void HandlePenUp(const Point& lastTouchPoint, FocusManager& focusManager) override;
 
-    bool MutesNavigationCue() const override
-    {
-        return _cheatEntry && !_cheatEntry->IsCheatCategory();
-    }
-
     Rectangle GetBounds() const override
     {
         return Rectangle(_position.x, _position.y, 224, 24);

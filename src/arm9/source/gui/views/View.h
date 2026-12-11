@@ -34,9 +34,9 @@ public:
     /// @brief Performs vblank processes for the view.
     virtual void VBlank() { }
 
-    /// @brief Whether moving focus onto this view stays silent. True for
-    ///        controls that act in place instead of opening a sheet or page.
-    virtual bool MutesNavigationCue() const { return false; }
+    /// @brief Whether moving focus onto this view plays the navigation cue.
+    ///        Exclusive to controls that open a sheet.
+    virtual bool OpensSheet() const { return false; }
 
     /// @brief Moves the focus from the currentFocus view into the given direction.
     /// @param currentFocus The currently focused view.

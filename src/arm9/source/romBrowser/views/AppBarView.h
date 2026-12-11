@@ -24,6 +24,11 @@ public:
         _buttons[button]->SetAction(action, arg);
     }
 
+    void SetButtonOpensSheet(int button, bool opensSheet)
+    {
+        _buttons[button]->SetOpensSheet(opensSheet);
+    }
+
     void SetButtonLongAction(int button, IconButtonView::button_action_t longAction)
     {
         _buttons[button]->SetLongAction(longAction);

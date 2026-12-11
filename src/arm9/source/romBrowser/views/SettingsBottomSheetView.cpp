@@ -22,6 +22,8 @@ SettingsBottomSheetView::SettingsBottomSheetView(DisplaySettingsViewModel* viewM
     AddItem(I18n::Get(Str::Accessibility), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_ACCESSIBILITY]);
     AddItem(I18n::Get(Str::Display), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_DISPLAY]);
     AddItem(I18n::Get(Str::Appearance), nullptr, MenuItemView::Layout::Menu, &kIcons[ITEM_APPEARANCE]);
+    for (int i = 0; i < ITEM_COUNT; i++)
+        GetItem(i)->SetOpensSheet(true);
 }
 
 void SettingsBottomSheetView::Activate(int index)

@@ -25,16 +25,16 @@ QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     SetTitleEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddItem(I18n::Get(Str::FavoriteChip), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight, nullptr);
-    GetItem(ITEM_FAVORITE)->SetMutesNavigationCue(true);
-    GetItem(ITEM_COMPLETED)->SetMutesNavigationCue(true);
     static const Icon kSpeedrunIcon = { hourglassIconTiles, hourglassIconTilesLen };
     AddItem(I18n::Get(Str::Speedrun), nullptr, MenuItemView::Layout::Menu, &kSpeedrunIcon);
+    GetItem(ITEM_SPEEDRUN)->SetOpensSheet(true);
 
     const char* speedrunGame = _romBrowserController->GetSpeedrunGame();
     if (speedrunGame[0] != 0 && strcmp(speedrunGame,
         _romBrowserController->GetTriggerFileInfo().GetFileName()) == 0)
     {
         AddItem(I18n::Get(Str::ManageSpeedrun), nullptr, MenuItemView::Layout::MenuIconRight);
+        GetItem(ITEM_MANAGE)->SetOpensSheet(true);
         _hasManage = true;
     }
 

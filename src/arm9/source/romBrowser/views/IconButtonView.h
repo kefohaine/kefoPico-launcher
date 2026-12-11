@@ -46,8 +46,8 @@ public:
         _longAction = longAction;
     }
 
-    bool MutesNavigationCue() const override { return _mutesNavigation; }
-    void SetMutesNavigationCue(bool mute) { _mutesNavigation = mute; }
+    bool OpensSheet() const override { return _opensSheet; }
+    void SetOpensSheet(bool opens) { _opensSheet = opens; }
 
     void SetState(State state)
     {
@@ -116,7 +116,7 @@ protected:
     Rgb<8, 8, 8> _iconColorOverride;
     bool _hasIconColorOverride = false;
     bool _enabled = true;
-    bool _mutesNavigation = false;
+    bool _opensSheet = false;
     bool _visible = true;
 
     /// @brief Icon tint: the override when set, the scheme role otherwise.

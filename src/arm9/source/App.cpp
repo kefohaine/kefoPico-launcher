@@ -1028,7 +1028,7 @@ void App::HandleInput()
     const bool actionSound = gUiSoundService &&
         gUiSoundService->GetPlayCount() != soundsBefore;
     auto focus = _focusManager.GetCurrentFocus();
-    const bool muteNavigation = focus && focus->MutesNavigationCue();
-    if (!muteNavigation && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
+    const bool opensSheet = focus && focus->OpensSheet();
+    if (opensSheet && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
         PlayUiSound(UiSound::Action);
 }
