@@ -103,7 +103,9 @@ one flips its state, and the change is applied when the sheet closes.
 **Speedrun** opens a confirmation sheet with an explanation and Yes/No rows.
 **Yes** shows the selected game in the browser, then runs the normal launch
 sequence on `/_pico/speedrun.sav`; **No** closes the sheet. The normal
-next-to-ROM save is left untouched.
+next-to-ROM save is left untouched. The game is marked as the speedrun owner in
+`stats.json`; if `speedrun.sav` is missing at the next boot, that mark is
+cleared automatically, and if no mark exists nothing is written.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

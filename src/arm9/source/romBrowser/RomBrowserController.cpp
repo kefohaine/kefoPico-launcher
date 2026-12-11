@@ -32,6 +32,17 @@ RomBrowserController::RomBrowserController(
     , _ioTaskQueue(ioTaskQueue), _bgTaskQueue(bgTaskQueue)
     , _fileTypeProvider(appSettingsService->GetAppSettings())
 {
+    _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
+    {
+        f_mkdir("/_pico");
+        FILINFO info;
+        if (f_stat("/_pico/speedrun.sav", &info) != FR_OK &&
+            _gameDataService->ClearSpeedrunSlots())
+        {
+            _gameDataService->SaveAsync(_ioTaskQueue);
+        }
+        return TaskResult<void>::Completed();
+    });
 }
 
 void RomBrowserController::NavigateToPath(const TCHAR* name)
@@ -47,6 +58,10 @@ void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* game
 
 void RomBrowserController::LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode)
 {
+    // Record the owner before the game starts, so its progress is attributed
+    // and the next boot can clear the record if the file disappears.
+    if (_gameDataService->SetSpeedrunSlot(fileInfo.GetFileName()))
+        _gameDataService->SaveAsync(_ioTaskQueue);
     LaunchWithSave(fileInfo, gameCode, "/_pico/speedrun.sav");
 }
 
