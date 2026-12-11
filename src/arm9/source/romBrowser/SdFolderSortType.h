@@ -4,5 +4,6 @@ enum class SdFolderSortType
 {
     Name,
     LastModified,
-    LastPlayed
+    LastPlayed,
+    ReleaseDate
 };

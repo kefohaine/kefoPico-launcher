@@ -46,7 +46,7 @@ private:
     int _sortingRowY = 0;
 
     std::array<SharedPtr<IconButton2DView>, 4> _layoutOptions;
-    std::array<SharedPtr<IconButton2DView>, 3> _sortOptions;
+    std::array<SharedPtr<IconButton2DView>, 4> _sortOptions;
     /// @brief Up to five options; only the first _backlightLevelCount are shown.
     std::array<SharedPtr<IconButton2DView>, 5> _brightnessOptions;
 

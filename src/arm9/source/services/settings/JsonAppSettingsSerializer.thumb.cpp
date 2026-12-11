@@ -70,6 +70,8 @@ static const char* serializeRomBrowserSortMode(RomBrowserSortMode romBrowserSort
             return "LastModified";
         case RomBrowserSortMode::RecentlyPlayed:
             return "RecentlyPlayed";
+        case RomBrowserSortMode::ReleaseDate:
+            return "ReleaseDate";
         default:
             return "";
     }
@@ -89,6 +91,8 @@ static bool tryParseRomBrowserSortMode(
         romBrowserSortMode = RomBrowserSortMode::LastModified;
     else if (!strcasecmp(romBrowserDisplayModeString, "RecentlyPlayed"))
         romBrowserSortMode = RomBrowserSortMode::RecentlyPlayed;
+    else if (!strcasecmp(romBrowserDisplayModeString, "ReleaseDate"))
+        romBrowserSortMode = RomBrowserSortMode::ReleaseDate;
     else
         return false;
 

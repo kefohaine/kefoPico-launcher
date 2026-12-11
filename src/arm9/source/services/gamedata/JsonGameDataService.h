@@ -16,6 +16,7 @@ public:
     bool HasUnpathedFlaggedEntry() const override;
     void RecordLaunch(const char* fileName, const char* gameCode,
         const char* fullPath, const char* lastPlayedDateTime) override;
+    bool SetReleaseDate(const char* fileName, const char* releaseDate) override;
     u32 GetEntryCount() const override { return _entryCount; }
     const GameDataEntry& GetEntryByIndex(u32 index) const override { return _entries[index]; }
     u32 GetVersion() const override { return _version; }

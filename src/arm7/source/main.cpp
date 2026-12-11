@@ -221,12 +221,18 @@ static void vcountIrq(u32 irqMask)
 ///        answered from the main thread like the level itself, since the PMIC
 ///        shares the SPI bus with the touch screen.
 static volatile u8 sBacklightAskPending = 0;
+static volatile u8 sBatteryAskPending = 0;
 
 static void backlightIpcHandler(u32 channel, u32 data, void* arg)
 {
     if (data & IPC_PMIC_ASK_LEVELS)
     {
         sBacklightAskPending = 1;
+        return;
+    }
+    if (data & IPC_PMIC_ASK_BATTERY)
+    {
+        sBatteryAskPending = 1;
         return;
     }
     sPendingBacklight = (data & 0x0F) + 1;
@@ -238,6 +244,15 @@ static void applyPendingBacklight()
     {
         // count in the low byte, current level in the next one
         u32 reply = getBacklightLevelCount() | ((u32)getCurrentBacklightLevel() << 8);
+        ipc_sendFifoMessage(IPC_CHANNEL_PMIC, reply);
+    }
+    if (mem_swapByte(0, &sBatteryAskPending) != 0)
+    {
+        u32 reply = IPC_PMIC_BATTERY_REPLY;
+        if (pmic_isBatteryLow())
+            reply |= 1;
+        if (pmic_isExternalPowerConnected())
+            reply |= 2;
         ipc_sendFifoMessage(IPC_CHANNEL_PMIC, reply);
     }
     u8 pending = mem_swapByte(0, &sPendingBacklight);

@@ -32,7 +32,8 @@ effect when you close the sheet.
 
 ## About
 
-**About** shows credits and the build, then opens **Settings** and **Cheats**
+**About** shows credits, the build, and a live line under the GitHub address
+with the date, time and battery state. It then opens **Settings** and **Cheats**
 in separate sheets. Cheats is the codes sheet for the game selected in the
 browser.
 
@@ -59,6 +60,9 @@ The **Accessibility** sheet has three rows:
   it differs from the current one.
 
 **Display** holds Light (when the console has levels), Layout and Sorting;
+Sorting also includes **Release date**, read from a trailing numeric segment in
+the game's file name (`Game.20251211.nds`). It stores only the complete leading
+sections: `2025`, `2025-12`, or `2025-12-11`, sorted newest first.
 **Appearance** opens the theme
 selector, previewing the selected theme on the top screen; choosing one
 restarts the launcher.

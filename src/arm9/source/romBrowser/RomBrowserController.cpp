@@ -24,6 +24,44 @@
 static constexpr u16 LAUNCH_HOLD_FRAMES = 60; // one second between the cue and the game
 #include "RomBrowserController.h"
 
+/// @brief Reads a trailing numeric date from a game file name:
+///        Game.20251211.nds -> 2025-12-11. An incomplete month keeps only the
+///        year; an incomplete day keeps only year and month.
+static void ParseReleaseDate(const char* fileName, char* out, u32 size)
+{
+    out[0] = 0;
+    if (!fileName || size < 5)
+        return;
+    const char* extension = strrchr(fileName, '.');
+    if (!extension)
+        return;
+    const char* segment = extension;
+    while (segment > fileName && segment[-1] != '.')
+        segment--;
+    if (segment == fileName)
+        return;
+    u32 length = extension - segment;
+    if (length < 4 || length > 8)
+        return;
+    for (u32 i = 0; i < length; i++)
+    {
+        if (segment[i] < '0' || segment[i] > '9')
+            return;
+    }
+
+    char year[5];
+    memcpy(year, segment, 4);
+    year[4] = 0;
+    if (length == 4)
+        mini_snprintf(out, size, "%s", year);
+    else if (length == 5)
+        mini_snprintf(out, size, "%s", year);
+    else if (length == 6 || length == 7)
+        mini_snprintf(out, size, "%s-%.2s", year, segment + 4);
+    else
+        mini_snprintf(out, size, "%s-%.2s-%.2s", year, segment + 4, segment + 6);
+}
+
 RomBrowserController::RomBrowserController(
     IAppSettingsService* appSettingsService, IGameDataService* gameDataService,
     IBgmService* bgmService, TaskQueueBase* ioTaskQueue, TaskQueueBase* bgTaskQueue)
@@ -685,6 +723,21 @@ void RomBrowserController::HandleFolderLoadDoneTrigger()
     LOG_DEBUG("RomBrowserStateTrigger::FolderLoadDone\n");
     _romBrowserViewModel.Reset();
     _sdFolder = std::move(_newSdFolder);
+    if (_sdFolder)
+    {
+        bool changed = false;
+        for (int i = 0; i < _sdFolder->GetFileCount(); i++)
+        {
+            const auto* file = _sdFolder->GetFiles()[i];
+            if (file->GetFileType()->GetClassification() != FileTypeClassification::Game)
+                continue;
+            char releaseDate[11];
+            ParseReleaseDate(file->GetFileName(), releaseDate, sizeof(releaseDate));
+            changed |= _gameDataService->SetReleaseDate(file->GetFileName(), releaseDate);
+        }
+        if (changed)
+            _gameDataService->SaveAsync(_ioTaskQueue);
+    }
     _romBrowserViewModel = SharedPtr<RomBrowserViewModel>::MakeShared(this, _navigateFileName);
     BackfillFavoritePaths();
 

@@ -23,3 +23,11 @@ int backlight_getLevel();
 
 /// @brief Whether the console has backlight levels at all.
 bool backlight_hasLevels();
+
+/// @brief Asks the ARM7 for battery state. The reply arrives asynchronously.
+void battery_query();
+
+/// @brief Last reported battery/charging state.
+bool battery_isKnown();
+bool battery_isLow();
+bool battery_isExternalPower();

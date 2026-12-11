@@ -36,11 +36,13 @@ private:
     SharedPtr<Label2DView> _forkBy;
     SharedPtr<Label2DView> _buildLabel;
     SharedPtr<Label2DView> _commitLabel;
+    SharedPtr<Label2DView> _subtitleLabel;
     char _forkNameText[32] = {};
     char _buildText[96] = {};
     char _commitText[16] = {};
     u32 _logoVramOffset = 0;
     u32 _kefoIconVramOffset = 0;
+    u32 _batteryQueryFrames = 0;
 
     AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);

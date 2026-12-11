@@ -14,7 +14,9 @@
 #include "brightness4Icon.h"
 #include "brightness5Icon.h"
 #include "recentIcon.h"
+#include "releaseDateIcon.h"
 #include "recentIcon.h"
+#include "releaseDateIcon.h"
 #include "picturesIcon.h"
 #include "musicIcon.h"
 #include "moviesIcon.h"
@@ -52,11 +54,12 @@ static RomBrowserLayout sRomBrowserDisplayModes[4] =
     [3] = RomBrowserLayout::CoverFlow
 };
 
-static RomBrowserSortMode sRomBrowserSortModes[3] =
+static RomBrowserSortMode sRomBrowserSortModes[4] =
 {
     [0] = RomBrowserSortMode::NameAscending,
     [1] = RomBrowserSortMode::NameDescending,
-    [2] = RomBrowserSortMode::RecentlyPlayed
+    [2] = RomBrowserSortMode::RecentlyPlayed,
+    [3] = RomBrowserSortMode::ReleaseDate
 };
 
 DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
@@ -201,6 +204,7 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
         _sortOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameAscendingIconTiles, sortNameAscendingIconTilesLen));
         _sortOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameDescendingIconTiles, sortNameDescendingIconTilesLen));
         _sortOptions[2]->SetIconVramOffset(LoadIcon(*objVramManager, recentIconTiles, recentIconTilesLen));
+        _sortOptions[3]->SetIconVramOffset(LoadIcon(*objVramManager, releaseDateIconTiles, releaseDateIconTilesLen));
 
         // brightness options (DS Lite and DSi backlight levels)
         _brightnessOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, brightness1IconTiles, brightness1IconTilesLen));

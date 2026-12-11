@@ -12,3 +12,7 @@
 // low byte (0, 4 on a DS Lite, or 5 on a DSi) and the level the console is on
 // right now in the next byte. Nothing is stored between boots.
 #define IPC_PMIC_ASK_LEVELS (1 << 7)
+// Ask the ARM7 for battery state. The reply has this top bit set, with bit 0
+// for "battery low" and bit 1 for "external power connected".
+#define IPC_PMIC_ASK_BATTERY (1 << 6)
+#define IPC_PMIC_BATTERY_REPLY (1u << 31)

@@ -20,6 +20,9 @@ struct GameDataEntry
     bool favorite = false;
     /// @brief Marked as finished by the user (long-press X in the browser).
     bool completed = false;
+    /// @brief Release date parsed from the file name: YYYY, YYYY-MM or
+    ///        YYYY-MM-DD. Empty when the name carries no valid date.
+    String<char, 11> releaseDate;
     /// @brief "YYYY-MM-DD HH:MM", empty when never launched. Lexicographic
     ///        order equals chronological order.
     String<char, 20> lastPlayed;

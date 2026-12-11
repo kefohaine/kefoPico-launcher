@@ -104,6 +104,26 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
                     }
                     return CompareName(a, b);
                 }
+                case SdFolderSortType::ReleaseDate:
+                {
+                    // Most recent first; games without a date last; ties by name.
+                    const auto* gameData = filterSortParams.gameDataService;
+                    const auto* entryA = gameData ? gameData->GetEntry(a->GetFileName()) : nullptr;
+                    const auto* entryB = gameData ? gameData->GetEntry(b->GetFileName()) : nullptr;
+                    const char* dateA = entryA ? entryA->releaseDate.GetString() : "";
+                    const char* dateB = entryB ? entryB->releaseDate.GetString() : "";
+                    bool hasA = dateA[0] != 0;
+                    bool hasB = dateB[0] != 0;
+                    if (hasA != hasB)
+                        return hasA;
+                    if (hasA)
+                    {
+                        int cmp = strcmp(dateA, dateB);
+                        if (cmp != 0)
+                            return cmp > 0;
+                    }
+                    return CompareName(a, b);
+                }
                 case SdFolderSortType::Name:
                 default:
                 {

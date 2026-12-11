@@ -34,6 +34,12 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
                 SdFolderSortType::LastPlayed, SdFolderSortDirection::Descending, false);
             break;
         }
+        case RomBrowserSortMode::ReleaseDate:
+        {
+            filterSortParams = SdFolderFilterSortParams(
+                SdFolderSortType::ReleaseDate, SdFolderSortDirection::Descending, false);
+            break;
+        }
     }
     filterSortParams.favoritesFilter = romBrowserController->IsFavoritesFilterEnabled();
     filterSortParams.completedFilter = romBrowserController->IsCompletedFilterEnabled();
