@@ -39,6 +39,7 @@ namespace
 
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },
         { Str::Completed, { "Completed", "Terminés", "Abgeschlossen", "Completati", "Completados" } },
+        { Str::CompletedAction, { "Completed", "Terminé", "Abgeschlossen", "Completato", "Completado" } },
         { Str::QuickActions, { "Actions", "Actions", "Aktionen", "Azioni", "Acciones" } },
         { Str::Attributes, { "Attributes", "Attributs", "Attribute", "Attributi", "Atributos" } },
         { Str::SaveSlot, { "Save Slot", "Emplacement de sauvegarde", "Speicherplatz", "Slot di salvataggio", "Ranura de guardado" } },

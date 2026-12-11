@@ -20,7 +20,7 @@ AttributesBottomSheetView::AttributesBottomSheetView(
     , _romBrowserController(romBrowserController)
 {
     AddItem(I18n::Get(Str::FavoriteChip), "", MenuItemView::Layout::MenuIconRight, nullptr);
-    AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight, nullptr);
+    AddItem(I18n::Get(Str::CompletedAction), "", MenuItemView::Layout::MenuIconRight, nullptr);
 
     const auto* entry = _romBrowserController->GetGameDataService()->GetEntry(
         _romBrowserController->GetTriggerFileInfo().GetFileName());

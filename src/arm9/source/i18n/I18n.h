@@ -32,6 +32,7 @@ enum class Str : u16
 
     Favorites,
     Completed,
+    CompletedAction,
     QuickActions,
     Attributes,
     SaveSlot,
