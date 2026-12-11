@@ -25,6 +25,8 @@ SpeedrunBottomSheetView::SpeedrunBottomSheetView(
 {
     AddItem(I18n::Get(Str::Yes), nullptr, MenuItemView::Layout::MenuIconRight);
     AddItem(I18n::Get(Str::No), nullptr, MenuItemView::Layout::MenuIconRight);
+    GetItem(ITEM_YES)->SetPlaysNavigationCue(true);
+    GetItem(ITEM_NO)->SetPlaysNavigationCue(true);
 
     static const Str kLineStrings[kLineCount] =
     {

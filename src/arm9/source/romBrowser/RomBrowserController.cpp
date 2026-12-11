@@ -19,6 +19,7 @@
 #include "rtcIpc.h"
 #include "backlightIpc.h"
 #include "services/gamedata/IGameDataService.h"
+#include "fat/File.h"
 
 static constexpr u16 LAUNCH_HOLD_FRAMES = 60; // one second between the cue and the game
 #include "RomBrowserController.h"
@@ -825,6 +826,52 @@ void RomBrowserController::SetPicoLoaderParams() const
         if (_launchSavePath[0] != 0)
         {
             f_mkdir("/_pico");
+            // Make sure the slot exists before the loader opens it; an existing
+            // file is left untouched, so progress is never truncated.
+            FILINFO info;
+            if (f_stat(_launchSavePath, &info) != FR_OK)
+            {
+                // Seed the slot at the game's save size, in the erased state,
+                // so the loader sees a valid new save rather than a zero-byte
+                // file it may replace on every launch. The size comes from the
+                // normal next-to-ROM save when the game has one.
+                TCHAR normalSave[256];
+                StringUtil::Copy(normalSave, _navigatePath, sizeof(normalSave));
+                char* extension = strrchr(normalSave, '.');
+                if (extension && (u32)(extension - normalSave) + 5 <= sizeof(normalSave))
+                    strcpy(extension, ".sav");
+                u32 saveSize = 0;
+                FILINFO normalInfo;
+                if (f_stat(normalSave, &normalInfo) == FR_OK &&
+                    !(normalInfo.fattrib & AM_DIR))
+                {
+                    saveSize = (u32)normalInfo.fsize;
+                }
+
+                File slot;
+                if (slot.Open(_launchSavePath, FA_WRITE | FA_CREATE_NEW) == FR_OK)
+                {
+                    if (saveSize != 0)
+                    {
+                        u8 erased[4096];
+                        memset(erased, 0xFF, sizeof(erased));
+                        u32 remaining = saveSize;
+                        while (remaining != 0)
+                        {
+                            u32 chunk = remaining < sizeof(erased) ? remaining : sizeof(erased);
+                            u32 written = 0;
+                            if (slot.Write(erased, chunk, written) != FR_OK ||
+                                written != chunk)
+                            {
+                                break;
+                            }
+                            remaining -= chunk;
+                        }
+                    }
+                    slot.Sync();
+                    slot.Close();
+                }
+            }
             StringUtil::Copy(loadParams->savePath, _launchSavePath,
                 sizeof(loadParams->savePath));
         }
