@@ -15,7 +15,6 @@
 // leave the live file truncated (see SaveAsync)
 #define GAME_DATA_TEMP_PATH   GAME_DATA_DIR "/stats.tmp"
 #define KEY_GAMES             "games"
-#define KEY_SPEEDRUN_SLOT     "speedrunSlot"
 #define KEY_GAME_CODE         "gameCode"
 #define KEY_FAVORITE          "favorite"
 #define KEY_COMPLETED         "completed"
@@ -192,42 +191,6 @@ void JsonGameDataService::RecordLaunch(const char* fileName, const char* gameCod
     _version++;
 }
 
-bool JsonGameDataService::SetSpeedrunSlot(const char* fileName)
-{
-    auto* entry = GetOrCreateEntry(fileName, nullptr);
-    if (!entry)
-        return false;
-    bool changed = !entry->speedrunSlot;
-    for (u32 i = 0; i < _entryCount; i++)
-    {
-        if (&_entries[i] != entry && _entries[i].speedrunSlot)
-        {
-            _entries[i].speedrunSlot = false;
-            changed = true;
-        }
-    }
-    entry->speedrunSlot = true;
-    if (changed)
-        _version++;
-    return changed;
-}
-
-bool JsonGameDataService::ClearSpeedrunSlots()
-{
-    bool changed = false;
-    for (u32 i = 0; i < _entryCount; i++)
-    {
-        if (_entries[i].speedrunSlot)
-        {
-            _entries[i].speedrunSlot = false;
-            changed = true;
-        }
-    }
-    if (changed)
-        _version++;
-    return changed;
-}
-
 void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
 {
     // The file existed but this run could not read it, so memory holds at most
@@ -249,9 +212,8 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
     {
         const auto& entry = _entries[i];
         // Prune only entries with no data at all. Any recorded field, even a
-        // path without a launch, is kept when another entry updates its
-        // speedrun flag.
-        if (!entry.favorite && !entry.completed && !entry.speedrunSlot &&
+        // path without a launch, is kept.
+        if (!entry.favorite && !entry.completed &&
             entry.launchCount == 0 && entry.gameCode.GetString()[0] == 0 &&
             entry.lastPlayed.GetString()[0] == 0 && entry.path.GetString()[0] == 0)
             continue;
@@ -262,8 +224,6 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
             game[KEY_FAVORITE] = true;
         if (entry.completed)
             game[KEY_COMPLETED] = true;
-        if (entry.speedrunSlot)
-            game[KEY_SPEEDRUN_SLOT] = true;
         if (entry.launchCount > 0)
             game[KEY_LAUNCH_COUNT] = entry.launchCount;
         if (entry.lastPlayed.GetString()[0] != 0)
@@ -418,7 +378,6 @@ void JsonGameDataService::Load()
             continue;
         entry->favorite = item.value()[KEY_FAVORITE] | false;
         entry->completed = item.value()[KEY_COMPLETED] | false;
-        entry->speedrunSlot = item.value()[KEY_SPEEDRUN_SLOT] | false;
         entry->launchCount = item.value()[KEY_LAUNCH_COUNT] | 0u;
         entry->lastPlayed = item.value()[KEY_LAST_PLAYED] | "";
     }

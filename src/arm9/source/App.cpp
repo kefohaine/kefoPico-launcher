@@ -33,7 +33,7 @@
 #include "romBrowser/views/AccessibilityBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/QuickActionsBottomSheetView.h"
-#include "romBrowser/views/SpeedrunBottomSheetView.h"
+#include "romBrowser/views/SaveSlotBottomSheetView.h"
 #include "romBrowser/FileType/FileType.h"
 #include "romBrowser/views/BadgeUtils.h"
 #include "services/settings/RomBrowserSortMode.h"
@@ -373,22 +373,7 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             // stay up over it
             auto previousState = _romBrowserController.GetStateMachine().GetPreviousState();
             if (previousState == RomBrowserState::Filters)
-            {
                 _dialogPresenter.CloseDialog();
-            }
-            else if (previousState == RomBrowserState::Speedrun)
-            {
-                // The launch cue already played; close silently, show the game
-                // the launch is for, and let the Launching state hold input.
-                auto& viewModel = _romBrowserController.GetRomBrowserViewModel();
-                if (viewModel.IsValid())
-                {
-                    int selectedItem = viewModel->GetSelectedItem();
-                    if (selectedItem >= 0)
-                        _romBrowserBottomScreenView->SelectItem(selectedItem);
-                }
-                _dialogPresenter.CloseDialog(false);
-            }
             break;
         }
         case RomBrowserStateTrigger::LaunchRefused:
@@ -418,14 +403,14 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideGameActionsTrigger();
             break;
         }
-        case RomBrowserStateTrigger::ShowSpeedrun:
+        case RomBrowserStateTrigger::ShowSaveSlot:
         {
-            HandleShowSpeedrunTrigger();
+            HandleShowSaveSlotTrigger();
             break;
         }
-        case RomBrowserStateTrigger::HideSpeedrun:
+        case RomBrowserStateTrigger::HideSaveSlot:
         {
-            HandleHideSpeedrunTrigger();
+            HandleHideSaveSlotTrigger();
             break;
         }
         case RomBrowserStateTrigger::ShowCheats:
@@ -559,13 +544,13 @@ void App::HandleHideGameActionsTrigger()
     _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-void App::HandleShowSpeedrunTrigger()
+void App::HandleShowSaveSlotTrigger()
 {
-    ShowSheet<SpeedrunBottomSheetView>(&_romBrowserController,
+    ShowSheet<SaveSlotBottomSheetView>(&_romBrowserController,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
 }
 
-void App::HandleHideSpeedrunTrigger()
+void App::HandleHideSaveSlotTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);

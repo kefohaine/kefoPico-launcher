@@ -42,9 +42,10 @@ public:
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void ShowGameActions(const FileInfo& fileInfo) override;
     void HideGameActions() override;
-    void ShowSpeedrun(const FileInfo& fileInfo) override;
-    void HideSpeedrun() override;
-    void LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode = nullptr) override;
+    void ShowSaveSlot(const FileInfo& fileInfo) override;
+    void HideSaveSlot() override;
+    void SetSaveSlotChoice(const FileInfo& fileInfo, bool temporary) override;
+    bool IsTemporarySaveSelected(const FileInfo& fileInfo) const override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void ShowAccessibility() override;
@@ -153,6 +154,8 @@ private:
     volatile LaunchRefusal _launchRefusal = LaunchRefusal::None;
     /// @brief Empty for a normal launch, otherwise the loader's save path.
     char _launchSavePath[256] = {};
+    /// @brief The game whose next launch uses /_pico/temporary.sav.
+    char _temporarySaveGame[256] = {};
     char _launchRefusedText[64] = "";
     bool _saveSettingsPending = false;
     std::unique_ptr<CoverRepository> _coverRepository;

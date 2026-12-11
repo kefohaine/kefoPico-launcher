@@ -81,6 +81,7 @@ public:
 
     /// @brief Changes the text at the end, for an item made with one.
     void SetStateText(const char* stateText) { _stateLabel->SetText(stateText); }
+    void SetNameText(const char* name) { _nameLabel->SetText(name); }
 
     void SetPlaysNavigationCue(bool opens) { _playsNavigationCue = opens; }
     bool PlaysNavigationCue() const override { return _playsNavigationCue; }

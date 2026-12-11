@@ -100,12 +100,15 @@ heart for the most-launched game.
 **Completed** each show **Yes** or **No** with a checkbox at the right; picking
 one flips its state, and the change is applied when the sheet closes.
 
-**Speedrun** opens a confirmation sheet with an explanation and Yes/No rows.
-**Yes** shows the selected game in the browser, then runs the normal launch
-sequence on `/_pico/speedrun.sav`; **No** closes the sheet. The normal
-next-to-ROM save is left untouched. The game is marked as the speedrun owner in
-`stats.json`; if `speedrun.sav` is missing at the next boot, that mark is
-cleared automatically, and if no mark exists nothing is written.
+**Save Slot** opens a sheet with two mutually exclusive choices:
+
+- **Main** — the default, persistent next-to-ROM save, for personal progression.
+- **Temporary** — `/_pico/temporary.sav`, deleted every time the launcher boots.
+  Useful for speedrunning, testing and debugging.
+
+The first row shows the selected option's description. The choice applies when
+the sheet closes and is kept in memory only; temporary slots are never recorded
+in `stats.json`.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

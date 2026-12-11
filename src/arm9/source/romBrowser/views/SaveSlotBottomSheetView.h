@@ -1,5 +1,4 @@
 #pragma once
-#include <array>
 #include "core/SharedPtr.h"
 #include "MenuSheetView.h"
 #include "romBrowser/IRomBrowserController.h"
@@ -7,13 +6,14 @@
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief The Speedrun confirmation: a short explanation paragraph and Yes/No
-///        rows. Yes starts the selected game on the speedrun save, No closes.
-class SpeedrunBottomSheetView : public MenuSheetView
+/// @brief Chooses the save slot for the next launch: Main (persistent) or
+///        Temporary (/_pico/temporary.sav, deleted at boot).
+class SaveSlotBottomSheetView : public MenuSheetView
 {
-    SHARED_ONLY(SpeedrunBottomSheetView)
+    SHARED_ONLY(SaveSlotBottomSheetView)
 
 public:
+    void InitVram(const VramContext& vramContext) override;
     void Update() override;
     void Activate(int index) override;
     SharedPtr<View> MoveFocus(const SharedPtr<View>& currentFocus,
@@ -26,17 +26,18 @@ protected:
 private:
     enum Item
     {
-        ITEM_YES = 0,
-        ITEM_NO,
+        ITEM_DESCRIPTION = 0,
+        ITEM_MAIN,
+        ITEM_TEMPORARY,
         ITEM_COUNT
     };
 
-    static constexpr int kLineCount = 3;
-
     IRomBrowserController* _romBrowserController;
-    std::array<SharedPtr<Label2DView>, kLineCount> _lines;
+    bool _temporary;
+    u32 _checkedIconVram = 0;
+    u32 _uncheckedIconVram = 0;
 
-    SpeedrunBottomSheetView(IRomBrowserController* romBrowserController,
+    SaveSlotBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);
 };

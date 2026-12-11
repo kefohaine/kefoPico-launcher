@@ -44,12 +44,6 @@ public:
     virtual void RecordLaunch(const char* fileName, const char* gameCode,
         const char* fullPath, const char* lastPlayedDateTime) = 0;
 
-    /// @brief Marks this game as the speedrun owner, clearing any previous
-    ///        owner. Returns true when the data changed.
-    virtual bool SetSpeedrunSlot(const char* fileName) = 0;
-    /// @brief Clears every speedrun owner. Returns true when one was set.
-    virtual bool ClearSpeedrunSlots() = 0;
-
     /// @brief Unordered access to all entries, for building derived lists
     ///        (e.g. recents). Indices are only valid until the next mutation.
     virtual u32 GetEntryCount() const = 0;

@@ -52,10 +52,10 @@ Saves are left to Pico Loader's stock behavior: the launcher sets no
 `savePath`, so the game's save stays next to its ROM (`<game name>.sav`).
 kefoPico does not copy, mirror, synchronize or delete save files.
 
-The Speedrun sheet's Yes sets `savePath` to `/_pico/speedrun.sav` for that
-launch and marks the game with a per-entry `speedrunSlot` boolean, saving
-`stats.json` first. No closes the sheet. At boot, a missing `speedrun.sav`
-clears every `speedrunSlot` mark and writes the file only when a mark existed.
+The Save Slot sheet chooses between the main next-to-ROM save and
+`/_pico/temporary.sav`. Main leaves `savePath` empty; Temporary sets it for the
+next launch of that game. The choice lives in memory only and is never written
+to `stats.json`. At boot, `temporary.sav` is deleted whenever it exists.
 
 ## Game data
 
@@ -94,13 +94,11 @@ launcher omits any key holding its default value.
 | `gameCode` | string | non-empty | Internal game code from the NDS/GBA header. Metadata only: never used to identify an entry. Written when printable ASCII and not the `####` toolchain placeholder. |
 | `favorite` | bool | `true` | Marked as favorite. Absent means not a favorite. |
 | `completed` | bool | `true` | Marked as completed. Absent means not completed. |
-| `speedrunSlot` | bool | `true` | This game owns `/_pico/speedrun.sav`. Absent means it does not. |
 | `launchCount` | number | > 0 | How many times the game was launched. |
 | `lastPlayed` | string | non-empty | `"YYYY-MM-DD HH:MM"`, 24-hour clock. Lexicographic order equals chronological order. |
 | `path` | string | non-empty | Full path at the last launch. Kept for tools; the library scans the card live instead of using it. |
 
-An entry whose `favorite`, `completed` and `speedrunSlot` are all false and
-whose `launchCount` is 0 is pruned on the next write.
+An entry with no recorded data is pruned on the next write.
 
 ### Identity
 

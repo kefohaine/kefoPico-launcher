@@ -37,11 +37,8 @@ RomBrowserController::RomBrowserController(
     {
         f_mkdir("/_pico");
         FILINFO info;
-        if (f_stat("/_pico/speedrun.sav", &info) != FR_OK &&
-            _gameDataService->ClearSpeedrunSlots())
-        {
-            _gameDataService->SaveAsync(_ioTaskQueue);
-        }
+        if (f_stat("/_pico/temporary.sav", &info) == FR_OK)
+            f_unlink("/_pico/temporary.sav");
         return TaskResult<void>::Completed();
     });
 }
@@ -54,16 +51,13 @@ void RomBrowserController::NavigateToPath(const TCHAR* name)
 
 void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* gameCode)
 {
-    LaunchWithSave(fileInfo, gameCode, nullptr);
-}
-
-void RomBrowserController::LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode)
-{
-    // Record the owner before the game starts, so its progress is attributed
-    // and the next boot can clear the record if the file disappears.
-    if (_gameDataService->SetSpeedrunSlot(fileInfo.GetFileName()))
-        _gameDataService->SaveAsync(_ioTaskQueue);
-    LaunchWithSave(fileInfo, gameCode, "/_pico/speedrun.sav");
+    const char* savePath = nullptr;
+    if (_temporarySaveGame[0] != 0 &&
+        strcmp(_temporarySaveGame, fileInfo.GetFileName()) == 0)
+    {
+        savePath = "/_pico/temporary.sav";
+    }
+    LaunchWithSave(fileInfo, gameCode, savePath);
 }
 
 void RomBrowserController::LaunchWithSave(const FileInfo& fileInfo, const char* gameCode,
@@ -232,16 +226,36 @@ void RomBrowserController::HideGameActions()
     _stateMachine.Fire(RomBrowserStateTrigger::HideGameActions);
 }
 
-void RomBrowserController::ShowSpeedrun(const FileInfo& fileInfo)
+void RomBrowserController::ShowSaveSlot(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);
     PlayUiSound(UiSound::Action);
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowSpeedrun);
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowSaveSlot);
 }
 
-void RomBrowserController::HideSpeedrun()
+void RomBrowserController::HideSaveSlot()
 {
-    _stateMachine.Fire(RomBrowserStateTrigger::HideSpeedrun);
+    _stateMachine.Fire(RomBrowserStateTrigger::HideSaveSlot);
+}
+
+void RomBrowserController::SetSaveSlotChoice(const FileInfo& fileInfo, bool temporary)
+{
+    if (temporary)
+    {
+        StringUtil::Copy(_temporarySaveGame, fileInfo.GetFileName(),
+            sizeof(_temporarySaveGame));
+    }
+    else if (_temporarySaveGame[0] != 0 &&
+        strcmp(_temporarySaveGame, fileInfo.GetFileName()) == 0)
+    {
+        _temporarySaveGame[0] = 0;
+    }
+}
+
+bool RomBrowserController::IsTemporarySaveSelected(const FileInfo& fileInfo) const
+{
+    return _temporarySaveGame[0] != 0 &&
+        strcmp(_temporarySaveGame, fileInfo.GetFileName()) == 0;
 }
 
 void RomBrowserController::ShowDisplaySettings()
@@ -821,8 +835,8 @@ void RomBrowserController::SetPicoLoaderParams() const
     loadParams->argumentsLength = 0;
     if (_triggerFileInfo.GetFileType()->TrySetLaunchParameters(loadParams, _navigatePath))
     {
-        // An empty savePath keeps the save next to the ROM; speedrun points it
-        // at the shared speedrun slot instead.
+        // An empty savePath keeps the save next to the ROM; the temporary slot
+        // points it at /_pico/temporary.sav instead.
         if (_launchSavePath[0] != 0)
         {
             f_mkdir("/_pico");

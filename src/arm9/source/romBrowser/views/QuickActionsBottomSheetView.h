@@ -26,7 +26,7 @@ private:
     {
         ITEM_FAVORITE = 0,
         ITEM_COMPLETED,
-        ITEM_SPEEDRUN,
+        ITEM_SAVE_SLOT,
         ITEM_COUNT
     };
 

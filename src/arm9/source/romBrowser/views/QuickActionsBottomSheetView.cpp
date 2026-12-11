@@ -3,7 +3,7 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "checkboxChecked.h"
-#include "hourglassIcon.h"
+#include "gameCardIcon.h"
 #include "checkboxUnchecked.h"
 #include "gui/GraphicsContext.h"
 #include "gui/VramContext.h"
@@ -25,9 +25,9 @@ QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     SetTitleEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddItem(I18n::Get(Str::FavoriteChip), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight, nullptr);
-    static const Icon kSpeedrunIcon = { hourglassIconTiles, hourglassIconTilesLen };
-    AddItem(I18n::Get(Str::Speedrun), nullptr, MenuItemView::Layout::Menu, &kSpeedrunIcon);
-    GetItem(ITEM_SPEEDRUN)->SetPlaysNavigationCue(true);
+    static const Icon kSaveSlotIcon = { gameCardIconTiles, gameCardIconTilesLen };
+    AddItem(I18n::Get(Str::SaveSlot), nullptr, MenuItemView::Layout::Menu, &kSaveSlotIcon);
+    GetItem(ITEM_SAVE_SLOT)->SetPlaysNavigationCue(true);
 
     const auto* entry = _romBrowserController->GetGameDataService()->GetEntry(
         _romBrowserController->GetTriggerFileInfo().GetFileName());
@@ -78,10 +78,10 @@ void QuickActionsBottomSheetView::Activate(int index)
         if (_completed)
             PlayUiSound(UiSound::Action);
     }
-    else if (index == ITEM_SPEEDRUN)
+    else if (index == ITEM_SAVE_SLOT)
     {
         ApplyPending();
-        _romBrowserController->ShowSpeedrun(_romBrowserController->GetTriggerFileInfo());
+        _romBrowserController->ShowSaveSlot(_romBrowserController->GetTriggerFileInfo());
     }
 }
 

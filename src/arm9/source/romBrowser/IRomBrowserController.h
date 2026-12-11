@@ -58,9 +58,12 @@ public:
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void ShowGameActions(const FileInfo& fileInfo) = 0;
     virtual void HideGameActions() = 0;
-    virtual void ShowSpeedrun(const FileInfo& fileInfo) = 0;
-    virtual void HideSpeedrun() = 0;
-    virtual void LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
+    virtual void ShowSaveSlot(const FileInfo& fileInfo) = 0;
+    virtual void HideSaveSlot() = 0;
+    /// @brief Remembers the slot for the game's next launch. Temporary choices
+    ///        live in memory only and do not survive a reboot.
+    virtual void SetSaveSlotChoice(const FileInfo& fileInfo, bool temporary) = 0;
+    virtual bool IsTemporarySaveSelected(const FileInfo& fileInfo) const = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void ShowAccessibility() = 0;
