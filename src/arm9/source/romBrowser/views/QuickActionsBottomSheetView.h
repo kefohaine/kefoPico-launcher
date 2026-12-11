@@ -20,8 +20,8 @@ protected:
 private:
     enum Item
     {
-        ITEM_ATTRIBUTES = 0,
-        ITEM_SAVE_SLOT,
+        ITEM_SAVE_SLOT = 0,
+        ITEM_ATTRIBUTES,
         ITEM_COUNT
     };
 

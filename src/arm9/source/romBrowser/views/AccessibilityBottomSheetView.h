@@ -27,9 +27,9 @@ protected:
 private:
     enum Item
     {
-        ITEM_LANGUAGE = 0,
+        ITEM_KEYBINDS = 0,
         ITEM_AUDIO_FEEDBACK,
-        ITEM_KEYBINDS,
+        ITEM_LANGUAGE,
         ITEM_COUNT
     };
 
@@ -37,8 +37,8 @@ private:
     IAppSettingsService* _settings;
     UiSoundService* _uiSounds;
     u32 _flagVram[5] = {};
-    u32 _speakerActiveVram = 0;
-    u32 _speakerMutedVram = 0;
+    u32 _checkedIconVram = 0;
+    u32 _uncheckedIconVram = 0;
     int _selectedLanguageIndex = 0;
     bool _audioFeedback = false;
     bool _pendingRestart = false;

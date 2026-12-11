@@ -14,8 +14,8 @@
 #include "flagGermany.h"
 #include "flagItaly.h"
 #include "flagSpain.h"
-#include "speakerActiveIcon.h"
-#include "speakerMutedIcon.h"
+#include "checkboxChecked.h"
+#include "checkboxUnchecked.h"
 #include "i18n/I18n.h"
 #include "romBrowser/views/SheetUtils.h"
 #include "AccessibilityBottomSheetView.h"
@@ -32,10 +32,11 @@ AccessibilityBottomSheetView::AccessibilityBottomSheetView(DisplaySettingsViewMo
     , _audioFeedback(uiSounds->GetProfile() == SoundProfile::On)
 {
     static const Icon kKeybindsIcon = { controllerIconTiles, controllerIconTilesLen };
-    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRightWide, nullptr);
+    AddItem(I18n::Get(Str::Keybinds), "", MenuItemView::Layout::Menu, &kKeybindsIcon);
     AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::MenuIconRight, nullptr);
-    AddItem(I18n::Get(Str::Keybinds), "", MenuItemView::Layout::MenuIconRight, &kKeybindsIcon);
-    GetItem(ITEM_KEYBINDS)->SetPlaysNavigationCue(true);
+    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRightWide, nullptr);
+    for (int i = 0; i < ITEM_COUNT; i++)
+        GetItem(i)->SetPlaysNavigationCue(true);
 }
 
 int AccessibilityBottomSheetView::CurrentLanguageIndex() const
@@ -63,10 +64,13 @@ void AccessibilityBottomSheetView::InitVram(const VramContext& vramContext)
     _flagVram[2] = sheet::LoadSprite(*objVramManager, flagGermanyTiles, flagGermanyTilesLen);
     _flagVram[3] = sheet::LoadSprite(*objVramManager, flagItalyTiles, flagItalyTilesLen);
     _flagVram[4] = sheet::LoadSprite(*objVramManager, flagSpainTiles, flagSpainTilesLen);
-    _speakerActiveVram = sheet::LoadSprite(*objVramManager,
-        speakerActiveIconTiles, speakerActiveIconTilesLen);
-    _speakerMutedVram = sheet::LoadSprite(*objVramManager,
-        speakerMutedIconTiles, speakerMutedIconTilesLen);
+    _uncheckedIconVram = sheet::LoadSprite(*objVramManager,
+        checkboxUncheckedTiles, checkboxUncheckedTilesLen);
+    _checkedIconVram = sheet::LoadSprite(*objVramManager,
+        checkboxCheckedTiles, checkboxCheckedTilesLen);
+    GetItem(ITEM_AUDIO_FEEDBACK)->SetIconVramOffset(
+        _audioFeedback ? _checkedIconVram : _uncheckedIconVram);
+    GetItem(ITEM_AUDIO_FEEDBACK)->SetIconVisible(true);
 }
 
 void AccessibilityBottomSheetView::Update()
@@ -89,7 +93,8 @@ void AccessibilityBottomSheetView::Update()
     languageItem->SetStateText(_selectedLanguageIndex == 0 ? I18n::Get(Str::System) : "");
 
     auto audioItem = GetItem(ITEM_AUDIO_FEEDBACK);
-    audioItem->SetIconVramOffset(_audioFeedback ? _speakerActiveVram : _speakerMutedVram);
+    audioItem->SetIconVramOffset(
+        _audioFeedback ? _checkedIconVram : _uncheckedIconVram);
     audioItem->SetIconVisible(true);
     audioItem->SetStateText(I18n::Get(_audioFeedback ? Str::Yes : Str::No));
 
@@ -111,19 +116,11 @@ void AccessibilityBottomSheetView::Activate(int index)
 
     if (index == ITEM_AUDIO_FEEDBACK)
     {
-        // Live. Turning it on gives the action cue; turning it off is silent.
+        // A plain toggle: on gives the action cue, off is silent, and the
+        // setting is written when the sheet closes.
         _audioFeedback = !_audioFeedback;
-        _uiSounds->SetProfile(_audioFeedback ? SoundProfile::On : SoundProfile::Off);
         if (_audioFeedback)
             PlayUiSound(UiSound::Action);
-        _settings->GetAppSettings().uiSounds = SoundProfileSetting(
-            _audioFeedback ? SoundProfile::On : SoundProfile::Off);
-        IAppSettingsService* settings = _settings;
-        _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
-        {
-            settings->Save();
-            return TaskResult<void>::Completed();
-        });
         return;
     }
 
@@ -161,6 +158,18 @@ bool AccessibilityBottomSheetView::ApplyLanguageIfChanged()
 
 void AccessibilityBottomSheetView::Close()
 {
+    _uiSounds->SetProfile(_audioFeedback ? SoundProfile::On : SoundProfile::Off);
+    _settings->GetAppSettings().uiSounds = SoundProfileSetting(
+        _audioFeedback ? SoundProfile::On : SoundProfile::Off);
+
     if (!ApplyLanguageIfChanged())
+    {
+        IAppSettingsService* settings = _settings;
+        _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
+        {
+            settings->Save();
+            return TaskResult<void>::Completed();
+        });
         _viewModel->CloseAccessibility();
+    }
 }

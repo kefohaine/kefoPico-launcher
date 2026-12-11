@@ -48,15 +48,15 @@ brightness buttons and Audio Feedback, which apply immediately.
 
 The **Accessibility** sheet has three rows:
 
+- **Keybinds** opens the controls table, scrolled with up/down; its title row
+  says how many items are showing. Its controller icon sits at the left.
+- **Audio Feedback** is a checkbox toggle with **Yes** or **No**, applied when
+  the sheet closes.
 - **Language** follows the console by default; A cycles through **Automatic** and
   the five languages. The flag of the chosen language (or of the console's own
   language for Automatic) sits at the far right; Automatic also keeps its text. The
   choice is applied when you leave the sheet, and the launcher restarts only if
   it differs from the current one.
-- **Audio Feedback** shows a speaker icon and **Yes** or **No**; it toggles in
-  place and applies immediately.
-- **Keybinds** opens the controls table, scrolled with up/down; its title row
-  says how many items are showing.
 
 **Display** holds Light (when the console has levels), Layout and Sorting;
 **Appearance** opens the theme
@@ -65,7 +65,7 @@ restarts the launcher.
 
 ## Audio Feedback
 
-**Audio Feedback** switches between **No** and **Yes**, and applies immediately.
+**Audio Feedback** switches between **No** and **Yes** when the sheet closes, and still works for all cues.
 Turning it **On** plays the action cue as confirmation; turning it **Off** is
 silent. **Yes** enables three soft, low sine system cues: the action cue for
 options, cycles, toggles and arrow/trigger movement; the cancel cue for closing
@@ -96,14 +96,14 @@ missing mark leaves its slot empty): a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
 heart for the most-launched game.
 
-**A** on a game opens the **Actions** sheet with **Attributes** and
-**Save Slot**.
+**A** on a game opens the **Actions** sheet with **Save** and
+**Attributes**.
 
 **Attributes** holds **Favorite** and **Completed**, each with its icon at the
 left and **Yes** or **No** at the right. Picking one flips its state; the change
 is applied when the sheet closes.
 
-**Save Slot** opens the **Save** sheet with two mutually exclusive choices:
+**Save** opens the sheet with two mutually exclusive choices:
 
 - **Default** — the persistent next-to-ROM save, for personal progression.
 - **Temporary** — `/_pico/temporary.sav`, deleted every time the launcher boots.
