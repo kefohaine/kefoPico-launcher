@@ -14,8 +14,12 @@
 SaveSlotBottomSheetView::SaveSlotBottomSheetView(
     IRomBrowserController* romBrowserController,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
-    : MenuSheetView(I18n::Get(Str::SaveSlot), materialColorScheme, fontRepository,
-        DefaultGeometry())
+    : MenuSheetView(I18n::Get(Str::SaveSlot), materialColorScheme, fontRepository, []
+        {
+            auto geometry = MenuSheetView::DefaultGeometry();
+            geometry.itemWidth = 256 - sheet::Border;
+            return geometry;
+        }())
     , _romBrowserController(romBrowserController)
     , _temporary(romBrowserController->IsTemporarySaveSelected(
         romBrowserController->GetTriggerFileInfo()))

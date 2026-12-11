@@ -96,9 +96,12 @@ missing mark leaves its slot empty): a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
 heart for the most-launched game.
 
-**A** on a game opens the **Actions** sheet. **Favorite** and
-**Completed** each show **Yes** or **No** with a checkbox at the right; picking
-one flips its state, and the change is applied when the sheet closes.
+**A** on a game opens the **Actions** sheet with **Attributes** and
+**Save Slot**.
+
+**Attributes** holds **Favorite** and **Completed**, each with its icon at the
+left and **Yes** or **No** at the right. Picking one flips its state; the change
+is applied when the sheet closes.
 
 **Save Slot** opens a sheet with two mutually exclusive choices:
 

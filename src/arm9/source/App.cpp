@@ -33,6 +33,7 @@
 #include "romBrowser/views/AccessibilityBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/QuickActionsBottomSheetView.h"
+#include "romBrowser/views/AttributesBottomSheetView.h"
 #include "romBrowser/views/SaveSlotBottomSheetView.h"
 #include "romBrowser/FileType/FileType.h"
 #include "romBrowser/views/BadgeUtils.h"
@@ -403,6 +404,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             HandleHideGameActionsTrigger();
             break;
         }
+        case RomBrowserStateTrigger::ShowAttributes:
+        {
+            HandleShowAttributesTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideAttributes:
+        {
+            HandleHideAttributesTrigger();
+            break;
+        }
         case RomBrowserStateTrigger::ShowSaveSlot:
         {
             HandleShowSaveSlotTrigger();
@@ -539,6 +550,18 @@ void App::HandleShowGameActionsTrigger()
 }
 
 void App::HandleHideGameActionsTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowAttributesTrigger()
+{
+    ShowSheet<AttributesBottomSheetView>(&_romBrowserController,
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+}
+
+void App::HandleHideAttributesTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);

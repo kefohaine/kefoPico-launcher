@@ -35,7 +35,7 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
         layout == Layout::MenuIconRightWide)
     , _activeColor(activeColor), _materialColorScheme(materialColorScheme)
 {
-    int trailing = stateText ? _stateWidth + (_iconOnRight ? ICON_SIZE + 4 : 0) : 0;
+    int trailing = (stateText ? _stateWidth : 0) + (_iconOnRight ? ICON_SIZE + 4 : 0);
     int nameWidth = width - _nameX - 4 - trailing;
     _nameLabel = Label2DView::CreateShared(nameWidth, 16, 24, fontRepository->GetFont(FontType::Regular10));
     _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
@@ -47,6 +47,7 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
             layout == Layout::MenuIconRightWide ? 24 : 8,
             fontRepository->GetFont(FontType::Medium7_5));
         _stateLabel->SetHorizontalAlignment(Alignment::End);
+        _stateLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
         _stateLabel->SetText(stateText);
         AddChildTail(_stateLabel.GetPointer());
     }

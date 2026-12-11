@@ -155,6 +155,8 @@ private:
     void HandleHideGameInfoTrigger();
     void HandleShowGameActionsTrigger();
     void HandleHideGameActionsTrigger();
+    void HandleShowAttributesTrigger();
+    void HandleHideAttributesTrigger();
     void HandleShowSaveSlotTrigger();
     void HandleHideSaveSlotTrigger();
     void HandleShowCheatsTrigger();

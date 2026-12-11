@@ -42,6 +42,8 @@ public:
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void ShowGameActions(const FileInfo& fileInfo) override;
     void HideGameActions() override;
+    void ShowAttributes(const FileInfo& fileInfo) override;
+    void HideAttributes() override;
     void ShowSaveSlot(const FileInfo& fileInfo) override;
     void HideSaveSlot() override;
     void SetSaveSlotChoice(const FileInfo& fileInfo, bool temporary) override;

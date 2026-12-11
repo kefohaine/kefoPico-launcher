@@ -226,6 +226,18 @@ void RomBrowserController::HideGameActions()
     _stateMachine.Fire(RomBrowserStateTrigger::HideGameActions);
 }
 
+void RomBrowserController::ShowAttributes(const FileInfo& fileInfo)
+{
+    _triggerFileInfo = FileInfo(fileInfo);
+    PlayUiSound(UiSound::Action);
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowAttributes);
+}
+
+void RomBrowserController::HideAttributes()
+{
+    _stateMachine.Fire(RomBrowserStateTrigger::HideAttributes);
+}
+
 void RomBrowserController::ShowSaveSlot(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);

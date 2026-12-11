@@ -58,6 +58,8 @@ public:
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void ShowGameActions(const FileInfo& fileInfo) = 0;
     virtual void HideGameActions() = 0;
+    virtual void ShowAttributes(const FileInfo& fileInfo) = 0;
+    virtual void HideAttributes() = 0;
     virtual void ShowSaveSlot(const FileInfo& fileInfo) = 0;
     virtual void HideSaveSlot() = 0;
     /// @brief Remembers the slot for the game's next launch. Temporary choices
