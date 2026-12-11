@@ -95,10 +95,9 @@ missing mark leaves its slot empty): a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
 heart for the most-launched game.
 
-**A** on a game opens its actions sheet. Its title is the file name without
-`.nds` or its parenthesised region tags; names too long for the sheet scroll.
-The sheet is otherwise blank for now; its actions are being added back one at a
-time.
+**A** on a game opens the **Quick Actions** sheet. **Favorite** and **Complete**
+each show a checkbox and **Yes** or **No**; picking one toggles that mark on the
+selected game immediately, and it is saved with the rest of the game's data.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

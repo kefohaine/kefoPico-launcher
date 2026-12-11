@@ -33,6 +33,7 @@ enum class Str : u16
     Favorites,
     Completed,
     Complete,
+    QuickActions,
     New,
     On,
     Off,

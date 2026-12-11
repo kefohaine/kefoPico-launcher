@@ -40,6 +40,7 @@ namespace
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },
         { Str::Completed, { "Completed", "Terminés", "Abgeschlossen", "Completati", "Completados" } },
         { Str::Complete, { "Complete", "Terminer", "Abschließen", "Completa", "Completar" } },
+        { Str::QuickActions, { "Quick Actions", "Actions rapides", "Schnellaktionen", "Azioni rapide", "Acciones rápidas" } },
         { Str::New, { "New", "Nouveaux", "Neu", "Nuovi", "Nuevos" } },
         { Str::On, { "On", "Oui", "Ein", "Sì", "Sí" } },
         { Str::Off, { "Off", "Non", "Aus", "No", "No" } },
@@ -73,7 +74,7 @@ namespace
         { Str::ByLnh, { "by the LNH Team", "par la LNH Team", "vom LNH Team", "dal team LNH", "por el equipo LNH" } },
         { Str::ByKefo, { "by kefohaine", "par kefohaine", "von kefohaine", "da kefohaine", "por kefohaine" } },
 
-        { Str::KeyOpen, { "Open item / game actions", "Ouvrir / actions du jeu", "Öffnen / Spielaktionen", "Apri / azioni gioco", "Abrir / acciones del juego" } },
+        { Str::KeyOpen, { "Open an item", "Ouvrir un élément", "Eintrag öffnen", "Apri un elemento", "Abrir un elemento" } },
         { Str::KeyClose, { "Close an item", "Fermer un élément", "Eintrag schließen", "Chiudi un elemento", "Cerrar un elemento" } },
         { Str::KeyNavigate, { "Navigate the menu", "Parcourir le menu", "Menü navigieren", "Naviga il menu", "Navegar por el menú" } },
         { Str::KeyInitials, { "Leap by initial", "Sauter par initiale", "Nach Initiale springen", "Salta per iniziale", "Saltar por inicial" } },

@@ -517,89 +517,10 @@ void App::HandleHideGameInfoTrigger()
     _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
-static bool IsNdsExtension(const char* extension)
-{
-    return extension &&
-        extension[0] == '.' &&
-        (extension[1] == 'n' || extension[1] == 'N') &&
-        (extension[2] == 'd' || extension[2] == 'D') &&
-        (extension[3] == 's' || extension[3] == 'S') &&
-        extension[4] == 0;
-}
-
-/// @brief The game's name for the actions sheet: extension dropped, the
-///        parenthesised region tags removed, and the gaps they leave tidied.
-static void BuildGameActionsTitle(const char* fileName, char* out, u32 size)
-{
-    if (!fileName || size == 0)
-    {
-        if (size > 0)
-            out[0] = 0;
-        return;
-    }
-    u32 length = 0;
-    while (fileName[length] && length + 1 < size)
-    {
-        out[length] = fileName[length];
-        length++;
-    }
-    out[length] = 0;
-
-    char* extension = strrchr(out, '.');
-    if (IsNdsExtension(extension))
-        *extension = 0;
-
-    char* read = out;
-    char* write = out;
-    while (*read)
-    {
-        if (*read == '(')
-        {
-            while (*read && *read != ')')
-                read++;
-            if (*read == ')')
-                read++;
-            continue;
-        }
-        *write++ = *read++;
-    }
-    *write = 0;
-
-    char* start = out;
-    while (*start == ' ')
-        start++;
-    char* src = start;
-    char* dst = start;
-    bool lastWasSpace = false;
-    while (*src)
-    {
-        if (*src == ' ')
-        {
-            if (!lastWasSpace)
-                *dst++ = ' ';
-            lastWasSpace = true;
-        }
-        else
-        {
-            *dst++ = *src;
-            lastWasSpace = false;
-        }
-        src++;
-    }
-    if (dst > start && dst[-1] == ' ')
-        dst--;
-    *dst = 0;
-    if (start != out)
-        memmove(out, start, strlen(start) + 1);
-}
-
 void App::HandleShowGameActionsTrigger()
 {
-    char title[128];
-    BuildGameActionsTitle(_romBrowserController.GetTriggerFileInfo().GetFileName(),
-        title, sizeof(title));
     auto gameActionsDialog = GameActionsBottomSheetView::CreateShared(
-        &_romBrowserController, title,
+        &_romBrowserController,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(gameActionsDialog));
 }

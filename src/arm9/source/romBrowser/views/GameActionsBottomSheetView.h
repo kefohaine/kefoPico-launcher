@@ -6,22 +6,37 @@
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief The sheet Y opens on a game. Blank for now: the game's name as the
-///        title and nothing to act on yet; B closes it.
+/// @brief The Quick Actions sheet A opens on a game: Favorite and Complete
+///        toggles with checkboxes and a Yes/No state. Both toggle live and
+///        persist with the rest of the game's marks.
 class GameActionsBottomSheetView : public MenuSheetView
 {
     SHARED_ONLY(GameActionsBottomSheetView)
 
 public:
-    void Activate(int index) override { }
+    void InitVram(const VramContext& vramContext) override;
+    void Update() override;
+    void Activate(int index) override;
 
 protected:
     void Close() override;
 
 private:
+    enum Item
+    {
+        ITEM_FAVORITE = 0,
+        ITEM_COMPLETE,
+        ITEM_COUNT
+    };
+
     IRomBrowserController* _romBrowserController;
+    u32 _uncheckedIconVram = 0;
+    u32 _checkedIconVram = 0;
+    u32 _dataVersion = 0xFFFFFFFF;
+    bool _favorite = false;
+    bool _completed = false;
 
     GameActionsBottomSheetView(IRomBrowserController* romBrowserController,
-        const char* title, const MaterialColorScheme* materialColorScheme,
+        const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);
 };

@@ -1,13 +1,76 @@
 #include "common.h"
+#include "i18n/I18n.h"
+#include "themes/material/MaterialColorScheme.h"
+#include "themes/IFontRepository.h"
+#include "checkboxChecked.h"
+#include "checkboxUnchecked.h"
+#include "gui/GraphicsContext.h"
+#include "gui/VramContext.h"
+#include "gui/IVramManager.h"
+#include "romBrowser/views/SheetUtils.h"
+#include "services/gamedata/IGameDataService.h"
 #include "GameActionsBottomSheetView.h"
 
-GameActionsBottomSheetView::GameActionsBottomSheetView(IRomBrowserController* romBrowserController,
-    const char* title, const MaterialColorScheme* materialColorScheme,
+GameActionsBottomSheetView::GameActionsBottomSheetView(
+    IRomBrowserController* romBrowserController,
+    const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository)
-    : MenuSheetView(title, materialColorScheme, fontRepository, DefaultGeometry())
+    : MenuSheetView(I18n::Get(Str::QuickActions), materialColorScheme, fontRepository,
+        DefaultGeometry())
     , _romBrowserController(romBrowserController)
 {
     SetTitleEllipsisStyle(LabelView::EllipsisStyle::Marquee);
+    AddItem(I18n::Get(Str::FavoriteChip), "", MenuItemView::Layout::Menu, nullptr);
+    AddItem(I18n::Get(Str::Complete), "", MenuItemView::Layout::Menu, nullptr);
+}
+
+void GameActionsBottomSheetView::InitVram(const VramContext& vramContext)
+{
+    MenuSheetView::InitVram(vramContext);
+
+    const auto objVramManager = vramContext.GetObjVramManager();
+    if (!objVramManager)
+        return;
+    _uncheckedIconVram = sheet::LoadSprite(*objVramManager,
+        checkboxUncheckedTiles, checkboxUncheckedTilesLen);
+    _checkedIconVram = sheet::LoadSprite(*objVramManager,
+        checkboxCheckedTiles, checkboxCheckedTilesLen);
+    for (int i = 0; i < ITEM_COUNT; i++)
+    {
+        GetItem(i)->SetIconVramOffset(_uncheckedIconVram);
+        GetItem(i)->SetIconVisible(true);
+    }
+}
+
+void GameActionsBottomSheetView::Update()
+{
+    MenuSheetView::Update();
+
+    auto* gameData = _romBrowserController->GetGameDataService();
+    u32 version = gameData->GetVersion();
+    if (version != _dataVersion)
+    {
+        const auto* entry = gameData->GetEntry(
+            _romBrowserController->GetTriggerFileInfo().GetFileName());
+        _favorite = entry && entry->favorite;
+        _completed = entry && entry->completed;
+        _dataVersion = version;
+        GetItem(ITEM_FAVORITE)->SetStateText(I18n::Get(_favorite ? Str::Yes : Str::No));
+        GetItem(ITEM_COMPLETE)->SetStateText(I18n::Get(_completed ? Str::Yes : Str::No));
+        GetItem(ITEM_FAVORITE)->SetIconVramOffset(
+            _favorite ? _checkedIconVram : _uncheckedIconVram);
+        GetItem(ITEM_COMPLETE)->SetIconVramOffset(
+            _completed ? _checkedIconVram : _uncheckedIconVram);
+    }
+}
+
+void GameActionsBottomSheetView::Activate(int index)
+{
+    const auto& fileInfo = _romBrowserController->GetTriggerFileInfo();
+    if (index == ITEM_FAVORITE)
+        _romBrowserController->ToggleFavorite(fileInfo);
+    else if (index == ITEM_COMPLETE)
+        _romBrowserController->ToggleCompleted(fileInfo);
 }
 
 void GameActionsBottomSheetView::Close()
