@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save Sync Matrix</title>
+<style>
+:root {
+  --bg: #f6f8f8;
+  --card: #ffffff;
+  --ink: #152327;
+  --muted: #5d7076;
+  --line: #d5dfe2;
+  --head: #eaf2f1;
+  --accent: #0b6557;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10181b;
+    --card: #172226;
+    --ink: #e7f0f1;
+    --muted: #9aacb1;
+    --line: #2b3a40;
+    --head: #1d2c31;
+    --accent: #6cc9b8;
+    color-scheme: dark;
+  }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 48px;
+}
+main { max-width: 1120px; margin: 0 auto; }
+h1 { font-size: 26px; letter-spacing: -0.01em; margin: 0 0 8px; }
+p { max-width: 74ch; color: var(--muted); margin: 0 0 20px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+.wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 13.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th {
+  background: var(--head);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: 0; }
+.group th {
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.yes { color: var(--accent); font-weight: 600; }
+.no { color: var(--muted); }
+.notes { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 13px; color: var(--muted); }
+.notes li::before { content: "— "; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Save Sync Matrix</h1>
+  <p><code>saves/</code> is authoritative. The card is scanned and <code>.sync</code> applied once at boot; launch checks the pair once more for saves created since boot. NTR = next-to-ROM.</p>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>saves/ file</th>
+          <th>NTR file</th>
+          <th>In .sync</th>
+          <th>Action</th>
+          <th>.sync after</th>
+          <th>Loader uses</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group"><th colspan="7">At boot — each .sync record</th></tr>
+        <tr><td>record pass</td><td class="yes">yes</td><td>any</td><td>recorded</td><td>Copy <code>saves/ → NTR</code></td><td>keep</td><td>—</td></tr>
+        <tr><td>record pass</td><td class="no">no</td><td class="yes">yes</td><td>recorded</td><td>Delete the NTR save</td><td>drop</td><td>—</td></tr>
+        <tr><td>record pass</td><td class="no">no</td><td class="no">no</td><td>recorded</td><td>None</td><td>drop</td><td>—</td></tr>
+
+        <tr class="group"><th colspan="7">At boot — card scan, NTR save not in .sync</th></tr>
+        <tr><td>scan</td><td class="yes">yes</td><td class="yes">yes</td><td>no</td><td>Copy <code>saves/ → NTR</code></td><td>add</td><td>—</td></tr>
+        <tr><td>scan</td><td class="yes">yes</td><td class="no">no</td><td>no</td><td>Create NTR from <code>saves/</code></td><td>add</td><td>—</td></tr>
+        <tr><td>scan</td><td class="no">no</td><td class="yes">yes</td><td>no</td><td>Copy <code>NTR → saves/</code> (only import case)</td><td>add</td><td>—</td></tr>
+
+        <tr class="group"><th colspan="7">On launch — pair check</th></tr>
+        <tr><td>launch</td><td class="yes">yes</td><td>yes / no</td><td>any</td><td>Copy <code>saves/ → NTR</code>; add record if missing</td><td>add / keep</td><td><code>saves/</code></td></tr>
+        <tr><td>launch</td><td class="no">no</td><td class="yes">yes</td><td>yes</td><td>Delete the NTR save</td><td>drop</td><td><code>saves/</code> (new)</td></tr>
+        <tr><td>launch</td><td class="no">no</td><td class="yes">yes</td><td>no</td><td>Copy <code>NTR → saves/</code></td><td>add</td><td><code>saves/</code></td></tr>
+        <tr><td>launch</td><td class="no">no</td><td class="no">no</td><td>any</td><td>None; stale record is dropped at boot</td><td>—</td><td><code>saves/</code> (new)</td></tr>
+        <tr><td>launch</td><td>—</td><td>—</td><td>—</td><td>Not a card-save game (homebrew, DSiWare): no save work</td><td>—</td><td>none</td></tr>
+        <tr><td>launch</td><td>—</td><td>—</td><td>—</td><td>Bad save path, missing folder, or a directory in the way: launch refused</td><td>—</td><td>none</td></tr>
+
+        <tr class="group"><th colspan="7">During and after play</th></tr>
+        <tr><td>in game</td><td>—</td><td>—</td><td>—</td><td>Loader writes into <code>saves/</code></td><td>—</td><td><code>saves/</code></td></tr>
+        <tr><td>next boot / launch</td><td class="yes">yes</td><td>any</td><td>any</td><td>NTR is refreshed from <code>saves/</code></td><td>keep / add</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="notes">
+    <li>An NTR save is copied into <code>saves/</code> only when <code>saves/&lt;name&gt;.sav</code> does not already exist.</li>
+    <li>An existing <code>saves/</code> save is never overwritten by an NTR save.</li>
+    <li>Folder browsing does no save work; all discovery happens once at boot.</li>
+    <li>Scan skips <code>_pico</code>, hidden and system trees, and stops at 20000 entries.</li>
+    <li>A failed copy or delete keeps its record so the next boot retries. A failed import is not recorded.</li>
+    <li>Two games with the same file name share one flat save; every recorded NTR path gets it at boot.</li>
+  </ul>
+</main>
+</body>
+</html>

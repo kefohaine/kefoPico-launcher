@@ -54,13 +54,18 @@ that path in `savePath`, so the saves folder is authoritative.
 
 `/_pico/custom/saves/.sync` lists the next-to-ROM path of each recorded pair,
 relative to the card root, one per line. The flat save is derived from the path's
-file name. On the IO task at startup every record is applied: the manager save is
-copied next to its ROM, and a record whose manager save is gone deletes the
-next-to-ROM file and is dropped. Listing a folder imports an unrecorded
-next-to-ROM save with overwrite and appends its record; a recorded save whose
-manager file disappeared deletes the local copy and the record. The launch check
-runs the same rules, links a previously unseen pair, and always starts the game
-from the manager path.
+file name. On the IO task at startup, every record is applied first: the manager
+save is copied next to its ROM, and a record whose manager save is gone deletes
+the next-to-ROM file and is dropped. A recursive card scan then looks for
+next-to-ROM saves with no record (skipping `_pico`, hidden and system trees,
+budget 20000 entries). If the flat save exists it is copied over the NTR file;
+only when it is missing is the NTR save imported into `saves/`. Either way the
+pair is recorded. Folder listing does no save work.
+
+The launch check repeats the pair match for a save created since boot, with the
+same import rule: flat copy wins when present, NTR is imported only when the flat
+copy is absent, and a recorded NTR is deleted when its flat save is gone. The
+loader always starts from the manager path.
 
 Each game has one save, `<name>.sav`. The save-slot manager and extra slots are
 not part of the launcher.

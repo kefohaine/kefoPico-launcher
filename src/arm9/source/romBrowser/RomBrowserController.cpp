@@ -282,15 +282,129 @@ namespace
         }
     }
 
+    /// @brief Walks the card for next-to-ROM saves the manifest does not know.
+    ///        A flat save that already exists always wins; only a missing flat
+    ///        save is created from the NTR file.
+    void ScanNtrSaves(const TCHAR* directoryPath, const char* relativePath,
+        u32 depth, u32& budget, const char* records, u32 recordsSize,
+        File& manifest, bool& ok)
+    {
+        if (depth > 12)
+            return;
+        Directory directory;
+        if (directory.Open(directoryPath) != FR_OK)
+            return;
+
+        auto buffers = std::make_unique<TCHAR[]>(256 * 4);
+        TCHAR* childPath = buffers.get();
+        TCHAR* childRelative = childPath + 256;
+        TCHAR* flatPath = childRelative + 256;
+        TCHAR* ntrPath = flatPath + 256;
+
+        FILINFO info;
+        while (true)
+        {
+            if (budget == 0)
+            {
+                LOG_WARNING("Save scan stopped at its entry budget\n");
+                break;
+            }
+            budget--;
+            if (directory.Read(&info) != FR_OK || info.fname[0] == 0)
+                break;
+            if (strcmp(info.fname, ".") == 0 || strcmp(info.fname, "..") == 0)
+                continue;
+            // Skip app data, OS junk and hidden/system trees.
+            if (info.fname[0] == '.' || (info.fattrib & (AM_HID | AM_SYS)))
+                continue;
+            u32 nameLength = strlen(info.fname);
+            if (strlen(directoryPath) + 1 + nameLength + 1 > 256)
+                continue;
+            if (strcmp(directoryPath, "/") == 0)
+            {
+                strcpy(childPath, "/");
+                strcat(childPath, info.fname);
+            }
+            else
+            {
+                strcpy(childPath, directoryPath);
+                strcat(childPath, "/");
+                strcat(childPath, info.fname);
+            }
+
+            u32 relativeLength = strlen(relativePath);
+            if (relativeLength + (relativeLength ? 1 : 0) + nameLength + 1 > 256)
+                continue;
+            strcpy(childRelative, relativePath);
+            if (relativeLength != 0)
+                strcat(childRelative, "/");
+            strcat(childRelative, info.fname);
+
+            if (info.fattrib & AM_DIR)
+            {
+                if (strcmp(info.fname, "_pico") != 0)
+                    ScanNtrSaves(childPath, childRelative, depth + 1, budget,
+                        records, recordsSize, manifest, ok);
+                continue;
+            }
+
+            u32 baseLength;
+            if (ParseSaveFileName(info.fname, baseLength) < 0)
+                continue;
+            if (ManifestContains(records, recordsSize, childRelative))
+                continue;
+
+            if (kSavesFolderLength + 1 + nameLength + 1 > 256 ||
+                1 + strlen(childRelative) + 1 > 256)
+            {
+                continue;
+            }
+            strcpy(flatPath, kSavesFolder);
+            strcat(flatPath, "/");
+            strcat(flatPath, info.fname);
+            strcpy(ntrPath, "/");
+            strcat(ntrPath, childRelative);
+
+            bool record = false;
+            FILINFO flatInfo;
+            if (f_stat(flatPath, &flatInfo) == FR_OK && !(flatInfo.fattrib & AM_DIR))
+            {
+                // An existing flat save is never overwritten by the NTR copy.
+                FRESULT copyResult = CopyFile(flatPath, ntrPath, true);
+                if (copyResult != FR_OK)
+                    LOG_ERROR("Couldn't mirror %s (%d)\n", ntrPath, copyResult);
+                record = true;
+            }
+            else
+            {
+                FRESULT copyResult = CopyFile(ntrPath, flatPath);
+                if (copyResult == FR_OK)
+                {
+                    record = true;
+                }
+                else
+                {
+                    LOG_ERROR("Couldn't import %s (%d)\n", ntrPath, copyResult);
+                }
+            }
+            if (record)
+            {
+                ok = WriteAll(manifest, childRelative, strlen(childRelative)) &&
+                    WriteAll(manifest, "\n", 1) && ok;
+            }
+        }
+
+        directory.Close();
+    }
+
     /// @brief Saves in the saves folder are authoritative. Every recorded pair
     ///        is mirrored next to its ROM; a record whose save is gone takes the
-    ///        next-to-ROM copy and the record with it.
+    ///        next-to-ROM copy and the record with it. Finally the card is
+    ///        scanned once for NTR saves the manifest does not know.
     void SyncSaves()
     {
-        u32 size;
+        u32 size = 0;
         auto data = LoadSyncManifest(size);
-        if (!data)
-            return;
 
         File manifest;
         if (manifest.Open(kSyncManifestTmp, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
@@ -300,9 +414,9 @@ namespace
         TCHAR savesPath[256];
         TCHAR ntrPath[256];
         char record[256];
-        const char* end = data.get() + size;
+        const char* end = data ? data.get() + size : nullptr;
         const char* line = data.get();
-        while (line < end)
+        while (line && line < end)
         {
             const char* newline = static_cast<const char*>(memchr(line, '\n', end - line));
             const char* lineEnd = newline ? newline : end;
@@ -360,6 +474,9 @@ namespace
                 break;
             line = newline + 1;
         }
+
+        u32 budget = 20000;
+        ScanNtrSaves("/", "", 0, budget, data.get(), size, manifest, ok);
 
         if (ok)
             ok = manifest.Sync() == FR_OK;
@@ -914,62 +1031,6 @@ void RomBrowserController::HandleNavigateTrigger()
             // (photos, DSi system data, ...) could cost their sum instead of
             // a single bounded worst case for the whole navigation.
             int readBudget = SdFolderFactory::kInitialReadBudget;
-            TCHAR savesFolderPath[256];
-            if (BuildSavesFolderPath(savesFolderPath, sizeof(savesFolderPath)) == FR_OK)
-            {
-                // A next-to-ROM save with no .sync record is new to the
-                // launcher: import it into saves/, which then owns it, and
-                // record the pair. A recorded save whose manager copy is gone
-                // has been deleted there, so its local copy goes too.
-                u32 syncSize = 0;
-                auto syncRecords = LoadSyncManifest(syncSize);
-                bool savesFolderReady = false;
-                for (int i = 0; i < _newSdFolder->GetFileCount(); i++)
-                {
-                    FileInfo* file = _newSdFolder->GetFiles()[i];
-                    if (file->GetFileType()->GetClassification() == FileTypeClassification::Folder)
-                        continue;
-                    const char* name = file->GetFileName();
-                    u32 baseLength;
-                    if (ParseSaveFileName(name, baseLength) < 0)
-                        continue;
-                    if (strlen(savesFolderPath) + 1 + strlen(name) + 1 > 256)
-                        continue;
-                    char relative[256];
-                    if (!BuildRelativeSavePath(name, relative, sizeof(relative)))
-                        continue;
-                    TCHAR managerPath[256];
-                    strcpy(managerPath, savesFolderPath);
-                    strcat(managerPath, "/");
-                    strcat(managerPath, name);
-                    bool linked = ManifestContains(syncRecords.get(), syncSize, relative);
-                    if (linked)
-                    {
-                        FILINFO managerInfo;
-                        if (f_stat(managerPath, &managerInfo) != FR_OK)
-                        {
-                            f_unlink(name);
-                            RemoveSyncRecord(relative);
-                        }
-                        continue;
-                    }
-                    if (!savesFolderReady)
-                    {
-                        if (EnsureDirectory(savesFolderPath) != FR_OK)
-                            break;
-                        savesFolderReady = true;
-                    }
-                    FRESULT importResult = CopyFile(name, managerPath, true);
-                    if (importResult != FR_OK)
-                    {
-                        LOG_ERROR("Couldn't import save %s (%d)\n", managerPath, importResult);
-                    }
-                    else if (!AppendSyncRecord(relative))
-                    {
-                        LOG_ERROR("Couldn't record save %s\n", relative);
-                    }
-                }
-            }
             FileInfo* const* files = _newSdFolder->GetFiles();
             for (int i = 0; i < _newSdFolder->GetFileCount(); i++)
             {
@@ -1326,43 +1387,15 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
     FRESULT romResult = f_stat(romSavePath, &romInfo);
     bool hasRom = romResult == FR_OK && !(romInfo.fattrib & AM_DIR);
 
-    if (hasManager && hasRom)
+    if (hasManager)
     {
-        if (!linked)
-        {
-            // A local save the launcher has not seen yet: it is the player's
-            // existing save, so bring it into saves/ and link the pair.
-            FRESULT copyResult = CopyFile(romSavePath, managerPath, true);
-            if (copyResult != FR_OK)
-            {
-                LOG_ERROR("Couldn't import %s (%d)\n", romSavePath, copyResult);
-            }
-            else if (haveRelative && !AppendSyncRecord(relative))
-            {
-                LOG_ERROR("Couldn't record save %s\n", relative);
-            }
-        }
-        else
-        {
-            // Recorded: saves/ is authoritative and refreshes the local copy.
-            FRESULT copyResult = CopyFile(managerPath, romSavePath, true);
-            if (copyResult != FR_OK)
-                LOG_ERROR("Couldn't mirror %s (%d)\n", romSavePath, copyResult);
-        }
-    }
-    else if (hasManager)
-    {
-        // The local copy is missing: restore it from saves/ and link it when
-        // this is the first time the pair is seen.
+        // The flat save exists, so it wins over the NTR copy (which may have
+        // been created since boot). Link the pair the first time it is seen.
         FRESULT copyResult = CopyFile(managerPath, romSavePath, true);
         if (copyResult != FR_OK)
-        {
-            LOG_ERROR("Couldn't restore %s (%d)\n", romSavePath, copyResult);
-        }
-        else if (!linked && haveRelative && !AppendSyncRecord(relative))
-        {
+            LOG_ERROR("Couldn't mirror %s (%d)\n", romSavePath, copyResult);
+        if (!linked && haveRelative && !AppendSyncRecord(relative))
             LOG_ERROR("Couldn't record save %s\n", relative);
-        }
     }
     else if (hasRom)
     {
