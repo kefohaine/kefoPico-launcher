@@ -29,6 +29,7 @@ existing `_pico` folder.
 
 - [User guide](docs/USER.md)
 - [Technical reference](docs/TECH.md)
+- [Save sync flow](docs/SAVE_SYNC_FLOW.html)
 - [Fork notes](docs/FORK.md)
 
 ## License
