@@ -50,8 +50,8 @@ The **Accessibility** sheet has three rows:
 
 - **Keybinds** opens the controls table, scrolled with up/down; its title row
   says how many items are showing. Its controller icon sits at the left.
-- **Audio Feedback** is a checkbox toggle with **Yes** or **No**, applied when
-  the sheet closes.
+- **Audio Feedback** is a checkbox toggle with **Yes** or **No**, applied
+  immediately.
 - **Language** follows the console by default; A cycles through **Automatic** and
   the five languages. The flag of the chosen language (or of the console's own
   language for Automatic) sits at the far right; Automatic also keeps its text. The
@@ -65,7 +65,7 @@ restarts the launcher.
 
 ## Audio Feedback
 
-**Audio Feedback** switches between **No** and **Yes** when the sheet closes, and still works for all cues.
+**Audio Feedback** switches between **No** and **Yes** immediately, and still works for all cues.
 Turning it **On** plays the action cue as confirmation; turning it **Off** is
 silent. **Yes** enables three soft, low sine system cues: the action cue for
 options, cycles, toggles and arrow/trigger movement; the cancel cue for closing
