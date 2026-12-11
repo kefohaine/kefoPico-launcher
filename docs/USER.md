@@ -58,7 +58,8 @@ The **Accessibility** sheet has three rows:
 - **Keybinds** opens the controls table, scrolled with up/down; its title row
   says how many items are showing.
 
-**Display** holds Layout, Sorting and Light; **Appearance** opens the theme
+**Display** holds Light (when the console has levels), Layout and Sorting;
+**Appearance** opens the theme
 selector, previewing the selected theme on the top screen; choosing one
 restarts the launcher.
 
@@ -95,7 +96,7 @@ missing mark leaves its slot empty): a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
 heart for the most-launched game.
 
-**A** on a game opens the **Quick Actions** sheet. **Favorite** and
+**A** on a game opens the **Actions** sheet. **Favorite** and
 **Completed** each show **Yes** or **No** with a checkbox at the right; picking
 one flips its state, and the change is applied when the sheet closes.
 

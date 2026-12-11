@@ -39,7 +39,7 @@ namespace
 
         { Str::Favorites, { "Favorites", "Favoris", "Favoriten", "Preferiti", "Favoritos" } },
         { Str::Completed, { "Completed", "Terminés", "Abgeschlossen", "Completati", "Completados" } },
-        { Str::QuickActions, { "Quick Actions", "Actions rapides", "Schnellaktionen", "Azioni rapide", "Acciones rápidas" } },
+        { Str::QuickActions, { "Actions", "Actions", "Aktionen", "Azioni", "Acciones" } },
         { Str::New, { "New", "Nouveaux", "Neu", "Nuovi", "Nuevos" } },
         { Str::On, { "On", "Oui", "Ein", "Sì", "Sí" } },
         { Str::Off, { "Off", "Non", "Aus", "No", "No" } },

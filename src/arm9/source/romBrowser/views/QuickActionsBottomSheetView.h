@@ -6,7 +6,7 @@
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief The Quick Actions sheet A opens on a game: Favorite and Complete
+/// @brief The Actions sheet A opens on a game: Favorite and Complete
 ///        toggles with checkboxes and a Yes/No state. Both toggle live and
 ///        persist with the rest of the game's marks.
 class QuickActionsBottomSheetView : public MenuSheetView

@@ -41,6 +41,9 @@ private:
     SharedPtr<Label2DView> _layoutLabel;
     SharedPtr<Label2DView> _sortingLabel;
     SharedPtr<Label2DView> _brightnessLabel;
+    int _brightnessRowY = 0;
+    int _layoutRowY = 0;
+    int _sortingRowY = 0;
 
     std::array<SharedPtr<IconButton2DView>, 4> _layoutOptions;
     std::array<SharedPtr<IconButton2DView>, 3> _sortOptions;

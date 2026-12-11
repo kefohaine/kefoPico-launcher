@@ -33,20 +33,13 @@
 #define TITLE_LABEL_Y       sheet::Padding
 
 // Each section is one menu row: the label sits centred in the row and the
-// next section starts one row plus the standard spacing below.
+// next section starts one row plus the standard spacing below. Row positions
+// are runtime values because the brightness row disappears on consoles
+// without backlight levels, and the rows below it then move up.
 #define LABEL_DY            8
-#define LAYOUT_ROW_Y        sheet::Below(TITLE_LABEL_Y, sheet::TitleHeight)
-#define SORTING_ROW_Y       sheet::Below(LAYOUT_ROW_Y, sheet::MenuRowHeight)
-#define BRIGHTNESS_ROW_Y    sheet::Below(SORTING_ROW_Y, sheet::MenuRowHeight)
-
 #define LAYOUT_LABEL_X      sheet::TitleX
-#define LAYOUT_LABEL_Y      (LAYOUT_ROW_Y + LABEL_DY)
-
 #define SORTING_LABEL_X     sheet::TitleX
-#define SORTING_LABEL_Y     (SORTING_ROW_Y + LABEL_DY)
-
 #define BRIGHTNESS_LABEL_X  sheet::TitleX
-#define BRIGHTNESS_LABEL_Y  (BRIGHTNESS_ROW_Y + LABEL_DY)
 
 #define FILTERS_LABEL_X     20
 #define FILTERS_LABEL_Y     112
@@ -78,6 +71,15 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     , _brightnessLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
     , _materialColorScheme(materialColorScheme)
 {
+    int rowY = sheet::Below(TITLE_LABEL_Y, sheet::TitleHeight);
+    if (_backlightLevelCount > 0)
+    {
+        _brightnessRowY = rowY;
+        rowY = sheet::Below(rowY, sheet::MenuRowHeight);
+    }
+    _layoutRowY = rowY;
+    _sortingRowY = sheet::Below(rowY, sheet::MenuRowHeight);
+
     _titleLabel->SetText(I18n::Get(Str::Display));
     AddChildTail(_titleLabel.GetPointer());
 
@@ -212,21 +214,24 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
 void DisplaySettingsBottomSheetView::UpdateLabels()
 {
     _titleLabel->SetPosition(TITLE_LABEL_X, _position.y + TITLE_LABEL_Y);
-    _layoutLabel->SetPosition(LAYOUT_LABEL_X, _position.y + LAYOUT_LABEL_Y);
-    _sortingLabel->SetPosition(SORTING_LABEL_X, _position.y + SORTING_LABEL_Y);
-    _brightnessLabel->SetPosition(BRIGHTNESS_LABEL_X, _position.y + BRIGHTNESS_LABEL_Y);
+    _brightnessLabel->SetPosition(BRIGHTNESS_LABEL_X, _position.y + _brightnessRowY + LABEL_DY);
+    _layoutLabel->SetPosition(LAYOUT_LABEL_X, _position.y + _layoutRowY + LABEL_DY);
+    _sortingLabel->SetPosition(SORTING_LABEL_X, _position.y + _sortingRowY + LABEL_DY);
 }
 
 void DisplaySettingsBottomSheetView::Update()
 {
     BottomSheetView::Update();
     UpdateLabels();
+    // Option rows are right-anchored: the last button ends at the row's right
+    // edge, so a shorter row (three sorts, four levels) still touches it.
+    const int rightEdge = sheet::Border + sheet::ContentWidth - sheet::Spacing;
     auto selectedDisplayMode = _viewModel->GetRomBrowserDisplayMode();
-    int x = 70;
+    int x = rightEdge - (int)_layoutOptions.size() * 32;
     u32 idx = 0;
     for (auto& layoutOption : _layoutOptions)
     {
-        layoutOption->SetPosition(x, _position.y + LAYOUT_ROW_Y);
+        layoutOption->SetPosition(x, _position.y + _layoutRowY);
         layoutOption->SetState(sRomBrowserDisplayModes[idx] == selectedDisplayMode
             ? IconButtonView::State::ToggleSelected
             : IconButtonView::State::ToggleUnselected);
@@ -234,11 +239,11 @@ void DisplaySettingsBottomSheetView::Update()
         idx++;
     }
     auto selectedSortMode = _viewModel->GetRomBrowserSortMode();
-    x = 70;
+    x = rightEdge - (int)_sortOptions.size() * 32;
     idx = 0;
     for (auto& sortOption : _sortOptions)
     {
-        sortOption->SetPosition(x, _position.y + SORTING_ROW_Y);
+        sortOption->SetPosition(x, _position.y + _sortingRowY);
         sortOption->SetState(sRomBrowserSortModes[idx] == selectedSortMode
             ? IconButtonView::State::ToggleSelected
             : IconButtonView::State::ToggleUnselected);
@@ -247,11 +252,11 @@ void DisplaySettingsBottomSheetView::Update()
     }
     // no option lights up while the level is -1 (firmware level untouched)
     int backlightLevel = _viewModel->GetBacklightLevel();
-    x = 70;
+    x = rightEdge - _backlightLevelCount * 32;
     for (int i = 0; i < _backlightLevelCount; i++)
     {
         auto& brightnessOption = _brightnessOptions[i];
-        brightnessOption->SetPosition(x, _position.y + BRIGHTNESS_ROW_Y);
+        brightnessOption->SetPosition(x, _position.y + _brightnessRowY);
         brightnessOption->SetState(i == backlightLevel
             ? IconButtonView::State::ToggleSelected
             : IconButtonView::State::ToggleUnselected);
@@ -311,7 +316,11 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
             }
             else if (direction == FocusMoveDirection::Up)
             {
-                return nullptr;
+                // Brightness is the first row when the console has levels.
+                if (_backlightLevelCount == 0)
+                    return nullptr;
+                int target = idx < _backlightLevelCount ? idx : _backlightLevelCount - 1;
+                return _brightnessOptions[target];
             }
             else //if (direction == FocusMoveDirection::Down)
             {
@@ -347,12 +356,8 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
             }
             else //if (direction == FocusMoveDirection::Down)
             {
-                // nothing below the sorting row on a console without levels
-                if (_backlightLevelCount == 0)
-                    return nullptr;
-                if (idx >= _backlightLevelCount)
-                    idx = _backlightLevelCount - 1;
-                return _brightnessOptions[idx];
+                // Sorting is the last row.
+                return nullptr;
             }
         }
         idx++;
@@ -375,8 +380,12 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
             }
             else if (direction == FocusMoveDirection::Up)
             {
-                int target = i < (int)_sortOptions.size() ? i : (int)_sortOptions.size() - 1;
-                return _sortOptions[target];
+                return nullptr;
+            }
+            else //if (direction == FocusMoveDirection::Down)
+            {
+                int target = i < (int)_layoutOptions.size() ? i : (int)_layoutOptions.size() - 1;
+                return _layoutOptions[target];
             }
         }
     }
