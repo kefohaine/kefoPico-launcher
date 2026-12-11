@@ -2,7 +2,6 @@
 #include <memory>
 #include "core/SharedPtr.h"
 #include "romBrowser/views/BottomSheetView.h"
-#include "romBrowser/views/SheetBackButton.h"
 #include "gui/views/Label2DView.h"
 #include "gui/views/RecyclerView.h"
 #include "romBrowser/viewModels/CheatsViewModel.h"
@@ -43,7 +42,6 @@ private:
     SharedPtr<RecyclerView> _cheatListRecycler;
     SharedPtr<CheatsAdapter> _cheatsAdapter;
     SharedPtr<IconButton2DView> _upButton;
-    SharedPtr<SheetBackButton> _backButton;
     const MaterialColorScheme* _materialColorScheme;
     const IFontRepository* _fontRepository;
     IVramManager* _objVramManager = nullptr;

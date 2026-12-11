@@ -77,31 +77,27 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
         Rgb<8, 8, 8> edge;
         Rgb<8, 8, 8> fill;
     };
-    const Marker star = { mostPlayed, offsets[2], kStarOutlineColor, kStarFillColor };
-    const Marker check = { completed, offsets[1], edgeOf(kCompletedGreen), kCompletedGreen };
-    const Marker heart = { favorite, offsets[0], edgeOf(kFavoriteRed), kFavoriteRed };
+    // Fixed left-to-right slots: New, Completed, Favorite, Most Played.
+    // Missing markers keep their slot, so the order never shifts.
     const Marker leaf = { isNew, offsets[3], edgeOf(kNewLeafColor), kNewLeafColor };
-    const Marker markers[4] = { star, check, heart, leaf };
-    const int kinds[4] = { 0, 1, 2, 3 };
+    const Marker check = { completed, offsets[1], edgeOf(kCompletedGreen), kCompletedGreen };
+    const Marker star = { favorite, offsets[2], kStarOutlineColor, kStarFillColor };
+    const Marker heart = { mostPlayed, offsets[0], edgeOf(kFavoriteRed), kFavoriteRed };
+    const Marker markers[4] = { leaf, check, star, heart };
 
-    int count = 0;
-    for (const auto& marker : markers)
-        count += marker.show ? 1 : 0;
-    if (count == 0)
-        return;
-
-    int x = rightX - (SPRITE_SIZE + (count - 1) * STRIDE);
-    for (const auto& marker : markers)
+    int x = rightX - (SPRITE_SIZE + 3 * STRIDE);
+    for (int i = 0; i < 4; i++)
     {
-        if (!marker.show)
-            continue;
-        u32 paletteRow = GetBadgePalette(graphicsContext, kinds[&marker - markers],
-            marker.edge, marker.fill);
-        auto oams = graphicsContext.GetOamManager().AllocOams(1);
-        OamBuilder::OamWithSize<SPRITE_SIZE, SPRITE_SIZE>(x, y, marker.vramOffset >> 7)
-            .WithPalette16(paletteRow)
-            .WithPriority(graphicsContext.GetPriority())
-            .Build(oams[0]);
+        if (markers[i].show)
+        {
+            u32 paletteRow = GetBadgePalette(graphicsContext, i,
+                markers[i].edge, markers[i].fill);
+            auto oams = graphicsContext.GetOamManager().AllocOams(1);
+            OamBuilder::OamWithSize<SPRITE_SIZE, SPRITE_SIZE>(x, y, markers[i].vramOffset >> 7)
+                .WithPalette16(paletteRow)
+                .WithPriority(graphicsContext.GetPriority())
+                .Build(oams[0]);
+        }
         x += STRIDE;
     }
 }

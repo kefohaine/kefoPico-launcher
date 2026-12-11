@@ -29,7 +29,6 @@
 #include "DialogPresenter.h"
 #include "themes/ITheme.h"
 #include "animation/Animator.h"
-#include "Screenshot.h"
 #include "audio/UiSoundService.h"
 #include "gui/views/ToastView.h"
 #include "gui/views/Label2DView.h"
@@ -77,16 +76,9 @@ private:
     TaskQueue<32, sizeof(TaskBase) + 32> _bgTaskQueue;
     u32 _bgTaskThreadStack[2048 / 4];
 
-    /// Whether the fade the launcher opens with is still running. A member
-    /// rather than a local of the loop because the screenshot shortcut has to
-    /// know: that fade writes master brightness every frame, which is the same
-    /// register a capture blacks the bottom screen out with.
+    /// Whether the fade the launcher opens with is still running.
     bool _fadeIn = true;
 
-    Screenshot _screenshot;
-    /// False until START has been seen up, so a key held before the launcher
-    /// started cannot count as a screenshot request.
-    bool _screenshotArmed = false;
     SharedPtr<ToastView> _toast;
     UiSoundService _uiSounds;
 

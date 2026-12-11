@@ -93,13 +93,6 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     if (_backlightLevelCount > 0)
         AddChildTail(_brightnessLabel.GetPointer());
 
-    _backButton = SheetBackButton::CreateShared(materialColorScheme);
-    _backButton->SetAction([] (void* arg)
-    {
-        static_cast<DisplaySettingsBottomSheetView*>(arg)->Close();
-    }, this);
-    AddChildTail(_backButton.GetPointer());
-
     for (auto& layoutOption : _layoutOptions)
     {
         layoutOption = CreateLayoutOptionIconButton();
@@ -219,7 +212,6 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
 void DisplaySettingsBottomSheetView::UpdateLabels()
 {
     _titleLabel->SetPosition(TITLE_LABEL_X, _position.y + TITLE_LABEL_Y);
-    _backButton->SetPosition(256 - 8 - 24, _position.y + 4);
     _layoutLabel->SetPosition(LAYOUT_LABEL_X, _position.y + LAYOUT_LABEL_Y);
     _sortingLabel->SetPosition(SORTING_LABEL_X, _position.y + SORTING_LABEL_Y);
     _brightnessLabel->SetPosition(BRIGHTNESS_LABEL_X, _position.y + BRIGHTNESS_LABEL_Y);

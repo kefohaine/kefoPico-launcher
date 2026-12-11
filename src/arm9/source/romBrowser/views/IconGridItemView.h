@@ -62,8 +62,10 @@ protected:
     u32 _iconVramOffset;
     RomBrowserItemInputHandler _inputHandler;
     u32 _badgeVram[4] = {};
+    u32 _crownVram = 0;
 
     void DrawBadges(GraphicsContext& graphicsContext, int rightX, int y) const;
+    void DrawCrown(GraphicsContext& graphicsContext, int rightX, int bottomY) const;
 
     explicit IconGridItemView(std::unique_ptr<IRomBrowserItemViewModel> viewModel)
         : _viewModel(std::move(viewModel)), _inputHandler(this, _viewModel.get()) { }

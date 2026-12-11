@@ -8,8 +8,7 @@
 #include "gui/VramContext.h"
 #include "gui/IVramManager.h"
 #include "audio/UiSoundService.h"
-#include "languageIcon.h"
-#include "controllerIcon.h"
+#include "controllerAltIcon.h"
 #include "flagUk.h"
 #include "flagFrance.h"
 #include "flagGermany.h"
@@ -20,11 +19,6 @@
 #include "i18n/I18n.h"
 #include "romBrowser/views/SheetUtils.h"
 #include "AccessibilityBottomSheetView.h"
-
-static const char* const kCountryNames[5] =
-{
-    "United Kingdom", "France", "Germany", "Italy", "Spain"
-};
 
 AccessibilityBottomSheetView::AccessibilityBottomSheetView(DisplaySettingsViewModel* viewModel,
     IAppSettingsService* settings, UiSoundService* uiSounds,
@@ -37,8 +31,8 @@ AccessibilityBottomSheetView::AccessibilityBottomSheetView(DisplaySettingsViewMo
     , _selectedLanguageIndex(CurrentLanguageIndex())
     , _audioFeedback(uiSounds->GetProfile() == SoundProfile::On)
 {
-    static const Icon kKeybindsIcon = { controllerIconTiles, controllerIconTilesLen };
-    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRightWide, nullptr);
+    static const Icon kKeybindsIcon = { controllerAltIconTiles, controllerAltIconTilesLen };
+    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Keybinds), "", MenuItemView::Layout::MenuIconRight, &kKeybindsIcon);
 }
@@ -63,8 +57,6 @@ void AccessibilityBottomSheetView::InitVram(const VramContext& vramContext)
     const auto objVramManager = vramContext.GetObjVramManager();
     if (!objVramManager)
         return;
-    _languageIconVram = sheet::LoadSprite(*objVramManager,
-        languageIconTiles, languageIconTilesLen);
     _flagVram[0] = sheet::LoadSprite(*objVramManager, flagUkTiles, flagUkTilesLen);
     _flagVram[1] = sheet::LoadSprite(*objVramManager, flagFranceTiles, flagFranceTilesLen);
     _flagVram[2] = sheet::LoadSprite(*objVramManager, flagGermanyTiles, flagGermanyTilesLen);
@@ -84,19 +76,16 @@ void AccessibilityBottomSheetView::Update()
     {
         flagUkPal, flagFrancePal, flagGermanyPal, flagItalyPal, flagSpainPal
     };
+    // System shows the console's own language flag; a chosen language shows
+    // its flag. The country name stays out of the row.
+    int flagIndex = _selectedLanguageIndex == 0
+        ? (int)I18n::DetectSystemLanguage() : _selectedLanguageIndex - 1;
+    if (flagIndex < 0 || flagIndex >= (int)Language::Count)
+        flagIndex = 0;
     auto languageItem = GetItem(ITEM_LANGUAGE);
-    if (_selectedLanguageIndex == 0)
-    {
-        languageItem->SetIconVramOffset(_languageIconVram);
-        languageItem->ClearIconPalette();
-        languageItem->SetStateText(I18n::Get(Str::System));
-    }
-    else
-    {
-        languageItem->SetIconVramOffset(_flagVram[_selectedLanguageIndex - 1]);
-        languageItem->SetIconPalette(kFlagPalettes[_selectedLanguageIndex - 1]);
-        languageItem->SetStateText(kCountryNames[_selectedLanguageIndex - 1]);
-    }
+    languageItem->SetIconVramOffset(_flagVram[flagIndex]);
+    languageItem->SetIconPalette(kFlagPalettes[flagIndex]);
+    languageItem->SetStateText(_selectedLanguageIndex == 0 ? I18n::Get(Str::System) : "");
 
     auto audioItem = GetItem(ITEM_AUDIO_FEEDBACK);
     audioItem->SetIconVramOffset(_audioFeedback ? _speakerActiveVram : _speakerMutedVram);

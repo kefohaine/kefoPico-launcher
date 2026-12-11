@@ -15,7 +15,7 @@ class VBlankTextureLoader;
 /// The only other way the launcher speaks to the user is the bottom sheet, which
 /// is modal: it waits for an answer. This one asks for nothing. It never takes
 /// focus, never takes input, and leaves whether it was read or not, so it suits
-/// the things that need saying but not answering - a screenshot written, a jump
+/// the things that need saying but not answering - a game starting, a jump
 /// that landed on a letter, a save that failed.
 ///
 /// It is dressed in the colours the active theme gives its cards and it is sized

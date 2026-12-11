@@ -53,9 +53,6 @@ enum class Str : u16
     SortOldest,
     Top,
     Bottom,
-    ScreenshotSaved,
-    ScreenshotSaveFailed,
-    ScreenshotBusy,
     Unavailable,
 
     NeedsDsiOr3ds,
@@ -70,11 +67,10 @@ enum class Str : u16
 
     KeyOpen,
     KeyClose,
-    GameActions,
     KeyNavigate,
     KeyInitials,
     KeyRandom,
-    KeyScreenshot,
+    KeyStartGame,
     BindingArrows,
     BindingTriggers,
     ShowingRange,

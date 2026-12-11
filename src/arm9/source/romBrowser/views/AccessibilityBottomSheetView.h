@@ -36,7 +36,6 @@ private:
     DisplaySettingsViewModel* _viewModel;
     IAppSettingsService* _settings;
     UiSoundService* _uiSounds;
-    u32 _languageIconVram = 0;
     u32 _flagVram[5] = {};
     u32 _speakerActiveVram = 0;
     u32 _speakerMutedVram = 0;

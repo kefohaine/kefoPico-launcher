@@ -6,7 +6,7 @@
 enum class UiSound : u8
 {
     Action = 0,     ///< An option, cycle, toggle, movement or folder change.
-    Cancel,         ///< A sheet closed, the browser went up, or a screenshot began.
+    Cancel,         ///< A sheet closed or the browser went up a folder.
     Launch,         ///< A game is actually starting.
     Count
 };

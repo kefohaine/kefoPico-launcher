@@ -17,6 +17,10 @@ void RomBrowserItemViewModel::Activate()
             PlayUiSound(UiSound::Action);
             _romBrowserController->NavigateToPath(item.GetFileName());
         }
+        else if (item.GetFileType()->GetClassification() == FileTypeClassification::Game)
+        {
+            _romBrowserController->ShowGameActions(item);
+        }
         else
         {
             _romBrowserController->LaunchFile(item, GetGameCode(fileInfoManager));

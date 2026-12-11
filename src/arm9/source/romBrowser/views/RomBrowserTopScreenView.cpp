@@ -225,25 +225,21 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
             return _materialColorScheme->surfaceBright;
         return Rgb<8, 8, 8>(tint.r * 2 / 5, tint.g * 2 / 5, tint.b * 2 / 5);
     };
-    const Marker star = { _selectedStarred && !_launchInfoHidden, _starVramOffset, kStarOutlineColor, kStarFillColor };
-    const Marker heart = { _selectedFavorite && !_launchInfoHidden, _heartVramOffset,
-        edgeOf(kFavoriteRed), kFavoriteRed };
-    const Marker check = { _selectedCompleted && !_launchInfoHidden, _checkVramOffset,
-        edgeOf(kCompletedGreen), kCompletedGreen };
+    // Fixed left-to-right slots: New, Completed, Favorite, Most Played.
     const Marker leaf = { _selectedNew && !_launchInfoHidden, _leafVramOffset,
         edgeOf(kNewLeafColor), kNewLeafColor };
-    Marker markers[4] = { star, check, heart, leaf };
-    if (_launchInfoCentered)
-    {
-        markers[1] = heart;
-        markers[2] = check;
-    }
+    const Marker check = { _selectedCompleted && !_launchInfoHidden, _checkVramOffset,
+        edgeOf(kCompletedGreen), kCompletedGreen };
+    const Marker star = { _selectedFavorite && !_launchInfoHidden, _starVramOffset,
+        kStarOutlineColor, kStarFillColor };
+    const Marker heart = { _selectedStarred && !_launchInfoHidden, _heartVramOffset,
+        edgeOf(kFavoriteRed), kFavoriteRed };
+    Marker markers[4] = { leaf, check, star, heart };
 
-    int markerCount = 0;
+    bool anyMarker = false;
     for (const auto& marker : markers)
-        if (marker.show)
-            markerCount++;
-    int clusterWidth = markerCount > 0 ? 16 + (markerCount - 1) * MARKER_STRIDE : 0;
+        anyMarker |= marker.show;
+    int clusterWidth = anyMarker ? 16 + 3 * MARKER_STRIDE : 0;
 
     // Icons sit one pixel down inside the 18 px pill, and on the point itself
     // when bare.
@@ -263,14 +259,10 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         x = chipX + (chipWidth - clusterWidth) / 2;
         DrawChip(graphicsContext, chipX, _launchInfoPosition.y, chipWidth, chipPaletteRow);
     }
-    int markerX[4] = {};
+    // Fixed slots: a missing badge leaves its place empty.
+    int markerX[4];
     for (int i = 0; i < 4; i++)
-    {
-        if (!markers[i].show)
-            continue;
-        markerX[i] = x;
-        x += MARKER_STRIDE;
-    }
+        markerX[i] = x + i * MARKER_STRIDE;
     ViewContainer::Draw(graphicsContext);
     for (int i = 0; i < 4; i++)
     {
@@ -317,28 +309,6 @@ void RomBrowserTopScreenView::DrawChip(GraphicsContext& graphicsContext, int x, 
         .Build(oams[middleCount + 1]);
 }
 
-void RomBrowserTopScreenView::MirrorToMainEngine() const
-{
-    // Same numbers as VBlank puts on the sub engine, aimed at the main one.
-    int x0 = std::clamp(_coverPosition.x, 0, 256);
-    int x1 = std::clamp(_coverPosition.x + 106, 0, 256);
-    int y0 = std::clamp(_coverPosition.y, 0, 192);
-    int y1 = std::clamp(_coverPosition.y + 96, 0, 192);
-    if (!_showCover || !_selectedFileCover.IsValid() || !_selectedFileCover->IsActualCover() ||
-        x0 >= x1 || y0 >= y1)
-    {
-        // No cover on screen, so nothing to restate: the mirrored display
-        // control already has this background and its window switched off.
-        return;
-    }
-    REG_BG3PA = 0x100;
-    REG_BG3PB = 0;
-    REG_BG3PC = 0;
-    REG_BG3PD = -0x100;
-    REG_BG3X = (-_coverPosition.x) << 8;
-    REG_BG3Y = (96 + _coverPosition.y - 1) << 8;
-    gfx_setWindow0(x0, y0, x1, y1);
-}
 
 void RomBrowserTopScreenView::VBlank()
 {

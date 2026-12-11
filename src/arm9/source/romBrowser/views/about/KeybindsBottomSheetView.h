@@ -2,7 +2,6 @@
 #include "core/SharedPtr.h"
 #include "gui/Alignment.h"
 #include "romBrowser/views/BottomSheetView.h"
-#include "romBrowser/views/SheetBackButton.h"
 #include "gui/views/Label2DView.h"
 
 class IRomBrowserController;
@@ -35,7 +34,6 @@ private:
     SharedPtr<Label2DView> _buttons[VISIBLE_ROWS];
     SharedPtr<Label2DView> _actions[VISIBLE_ROWS];
     SharedPtr<Label2DView> _rangeLabel;
-    SharedPtr<SheetBackButton> _backButton;
     int _scroll = 0;
 
     KeybindsBottomSheetView(IRomBrowserController* controller,

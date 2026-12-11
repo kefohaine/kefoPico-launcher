@@ -53,4 +53,5 @@ void CustomIconGridItemView::Draw(GraphicsContext& graphicsContext)
     }
 
     DrawBadges(graphicsContext, _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET);
+    DrawCrown(graphicsContext, _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET + HEIGHT);
 }

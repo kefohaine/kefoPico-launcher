@@ -46,7 +46,7 @@
 #define PROMPTS_LABEL_X             184
 #define PROMPTS_LABEL_Y             DESCRIPTION_LABEL_Y
 
-#define UP_BUTTON_X                 180
+#define UP_BUTTON_X                 212
 #define UP_BUTTON_Y                 (TITLE_LABEL_Y - 7)
 
 CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewModel,
@@ -87,12 +87,6 @@ CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewMode
         ((CheatsBottomSheetView*)arg)->_viewModel->NavigateUp();
     }, this);
 
-    _backButton = SheetBackButton::CreateShared(materialColorScheme);
-    _backButton->SetAction([] (void* arg)
-    {
-        static_cast<CheatsBottomSheetView*>(arg)->Close();
-    }, this);
-    AddChildTail(_backButton.GetPointer());
 }
 
 void CheatsBottomSheetView::InitVram(const VramContext& vramContext)
@@ -142,7 +136,6 @@ void CheatsBottomSheetView::Update()
     _promptsLabel->SetPosition(PROMPTS_LABEL_X, _position.y + PROMPTS_LABEL_Y);
     _cheatListRecycler->SetPosition(LIST_X, _position.y + LIST_Y);
     _upButton->SetPosition(UP_BUTTON_X, _position.y + UP_BUTTON_Y);
-    _backButton->SetPosition(256 - 8 - 24, _position.y + 4);
     if (_viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
     {
         if (!_cheatsAdapter && _objVramManager != nullptr)
@@ -290,11 +283,6 @@ bool CheatsBottomSheetView::HandleInput(const InputProvider& inputProvider, Focu
     if (inputProvider.Triggered(InputKey::B))
     {
         _viewModel->NavigateUp();
-        return true;
-    }
-    else if (inputProvider.Triggered(InputKey::Y))
-    {
-        _viewModel->Close();
         return true;
     }
     else if (inputProvider.Triggered(InputKey::X))

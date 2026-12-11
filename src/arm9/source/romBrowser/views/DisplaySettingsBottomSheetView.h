@@ -1,7 +1,6 @@
 #pragma once
 #include <array>
 #include "BottomSheetView.h"
-#include "SheetBackButton.h"
 #include "gui/views/Label2DView.h"
 #include "IconButton2DView.h"
 #include "../viewModels/DisplaySettingsViewModel.h"
@@ -42,7 +41,6 @@ private:
     SharedPtr<Label2DView> _layoutLabel;
     SharedPtr<Label2DView> _sortingLabel;
     SharedPtr<Label2DView> _brightnessLabel;
-    SharedPtr<SheetBackButton> _backButton;
 
     std::array<SharedPtr<IconButton2DView>, 4> _layoutOptions;
     std::array<SharedPtr<IconButton2DView>, 3> _sortOptions;

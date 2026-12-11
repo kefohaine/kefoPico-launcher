@@ -24,11 +24,10 @@ public:
     void VBlank() override;
 
     /// @brief Writes the cover's affine matrix and clip window to the MAIN
-    ///        engine, for the one frame a screenshot borrows that engine to draw
+    ///        engine while the top view needs the main one.
     ///        this screen. Those registers cannot be read back, so they cannot
     ///        be copied across - only the view that computes them can restate
     ///        them.
-    void MirrorToMainEngine() const;
 
     Rectangle GetBounds() const override
     {

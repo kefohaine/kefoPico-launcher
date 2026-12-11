@@ -25,6 +25,7 @@ public:
     ///        it loaded, or nullptr; it keys the game's persisted data. A DS game
     ///        with saves besides its main one opens the save picker instead.
     virtual void LaunchFile(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
+    virtual void LaunchSelectedGame() = 0;
     /// @brief Picks a random game of the current folder and schedules its
     ///        launch one second from now, so the browser can show it first.
     /// @return The item index picked, or -1 when there is no game to pick.

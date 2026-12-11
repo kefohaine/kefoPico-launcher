@@ -62,8 +62,7 @@ App::App(IAppSettingsService& appSettingsService, IBgmService& bgmService, IGame
     , _texturePaletteVram((vu16*)0x6880000)
     , _mainVramContext(nullptr, &_mainObjVram, &_textureVram, &_texturePaletteVram)
     , _subVramContext(nullptr, &_subObjVram, nullptr, nullptr)
-    , _screenshot(&_ioTaskQueue, &_mainObjVram, &_mainObjDialogVram, &_subObjVram)
-    , _appSettingsService(appSettingsService)
+        , _appSettingsService(appSettingsService)
     , _bgmService(bgmService)
     , _inputProvider(&_keyInputSource, &_touchInputSource)
     , _inputRepeater(&_inputProvider,
@@ -190,13 +189,9 @@ void App::VCountIrq()
 
 void App::VBlankIrq()
 {
-    // left alone only while the main engine holds the top screen's palettes for a screenshot
-    if (!_screenshot.IsMirrorInPlace())
-    {
-        // a vcount still pending here is the last frame's, and would run after this walk
-        rtos_ackIrqMask(RTOS_IRQ_VCOUNT);
-        _mainObjPltt.VBlank();
-    }
+    // a vcount still pending here is the last frame's, and would run after this walk
+    rtos_ackIrqMask(RTOS_IRQ_VCOUNT);
+    _mainObjPltt.VBlank();
     VBlank::NotifyIrq();
 }
 
@@ -787,33 +782,12 @@ void App::HandleChangeDisplayModeTrigger(RomBrowserState newState)
 
 void App::Update()
 {
-    // Copying the captured frame out of vram is far too long for vblank, so it
-    // happens here, in the visible period.
-    _screenshot.Update();
-
-    // The io thread is what finishes a capture, so the answer turns up a few
-    // frames after the shutter. Saying so only once it is on the card means the
-    // message is true, and it also puts it safely outside the picture.
     if (_toast)
     {
         const char* jumpLetter = _romBrowserController.ConsumeBigStepJump();
         if (jumpLetter && jumpLetter[0] != 0)
             _toast->Show(jumpLetter);
 
-        switch (Screenshot::TakeResult())
-        {
-            case Screenshot::Result::Saved:
-                _toast->Show(I18n::Get(Str::ScreenshotSaved));
-                break;
-            case Screenshot::Result::Failed:
-                _toast->Show(I18n::Get(Str::ScreenshotSaveFailed));
-                break;
-            case Screenshot::Result::Busy:
-                _toast->Show(I18n::Get(Str::ScreenshotBusy));
-                break;
-            case Screenshot::Result::None:
-                break;
-        }
         _toast->Update();
     }
 
@@ -912,21 +886,10 @@ void App::Draw()
         _dialogPresenter.Draw(mainGraphicsContext);
     }
 
-    // Last, so nothing the browser draws afterwards can land on top of it. And
-    // not at all while a screenshot has this engine: on the frame it is actually
-    // mirrored, anything of ours drawn here would end up in that picture instead
-    // of on this one.
-    //
-    // The test is deliberately wider than that one frame - it is true from the
-    // moment the top half is queued until the mirror is handed back. Being too
-    // wide costs a frame or two of a message that is inside the capture's flash
-    // anyway; being too narrow puts the message inside a saved screenshot.
+    // Last, so nothing the browser draws afterwards can land on top of it.
     if (_toast)
     {
-        if (_screenshot.IsMirroringMainEngine())
-            _toast->Suppress();
-        else
-            _toast->Draw(mainGraphicsContext);
+        _toast->Draw(mainGraphicsContext);
     }
 
     _mainObjPltt.EndOfFrame();
@@ -937,9 +900,6 @@ void App::Draw()
 void App::VBlank()
 {
     dma_ntrStopDirect(0); // stop hblank dma
-    // Arms a pending bottom screen capture for the frame whose sprites go up a
-    // few lines down, so the saved image is the one the player asked for.
-    _screenshot.VBlankBegin();
     _inputProvider.Sample();
     _inputRepeater.Update();
     // The main engine keeps the boot page as drawn until the fade begins.
@@ -966,17 +926,10 @@ void App::VBlank()
 
     _dialogPresenter.VBlank();
 
-    // Above the mirroring below, and it has to stay there: this writes the main
-    // engine's window and display control registers, which from the next
-    // statement on belong to the capture.
     if (_toast)
         _toast->VBlank();
 
-    // While a screenshot borrows sub background vram, the top screen view has
-    // to sit out: it uploads the selected cover there and marks it done, so an
-    // upload during those frames would be lost for good. Skipping means it
-    // simply retries once the block is back.
-    if (_romBrowserBottomScreenViewModel.IsRomBrowserVisible() && !_screenshot.IsBusy())
+    if (_romBrowserBottomScreenViewModel.IsRomBrowserVisible())
     {
         _romBrowserTopScreenView->VBlank();
     }
@@ -984,17 +937,6 @@ void App::VBlank()
 
     _vblankTextureLoader.VBlank();
 
-    // Mirroring the sub engine onto the main one has to be the last word on the
-    // frame: it needs this frame's sub sprites uploaded, and every register it
-    // copies would otherwise be written over again below. The cover's matrix and
-    // window cannot be read back off the sub engine, so the view that computes
-    // them restates them in between.
-    if (_screenshot.MirrorSubEngineIfPending())
-    {
-        if (_romBrowserTopScreenView)
-            _romBrowserTopScreenView->MirrorToMainEngine();
-        _screenshot.ArmMirroredCapture();
-    }
 }
 
 void App::StoreVramState(VramState& vramState) const
@@ -1029,19 +971,6 @@ void App::HandleInput()
         _romBrowserBottomScreenView->Focus(_focusManager);
     }
 
-    // START takes a screenshot on press. The armed flag waits for START to be
-    // seen released once after boot, so a key held from the home menu cannot
-    // fire a capture before the player touches it. Nothing fires during the
-    // opening fade: its brightness writes would be saved and then restored.
-    if (!_inputRepeater.Current(InputKey::Start))
-        _screenshotArmed = true;
-    else if (_screenshotArmed && !_fadeIn && _inputRepeater.Triggered(InputKey::Start))
-    {
-        _screenshotArmed = false;
-        PlayUiSound(UiSound::Cancel);
-        _screenshot.RequestBothScreens();
-    }
-
     // Leaping by initial only makes sense in name order. Under most recent
     // sorting the triggers do nothing but say so.
     const bool leapBlocked =
@@ -1053,6 +982,11 @@ void App::HandleInput()
     {
         if (_toast)
             _toast->Show(I18n::Get(Str::Unavailable));
+    }
+    else if (!_dialogPresenter.IsBottomSheetVisible() &&
+        _inputRepeater.Triggered(InputKey::Start))
+    {
+        _romBrowserController.LaunchSelectedGame();
     }
     else if (!_dialogPresenter.IsBottomSheetVisible() &&
         _inputRepeater.Triggered(InputKey::Select))

@@ -205,7 +205,7 @@ void ToastView::ApplyWindow()
     gfx_setWindow1((u8)_x, (u8)_y, (u8)(_x + (int)_width), (u8)(_y + TOAST_HEIGHT));
 
     // Only the top half of this register belongs to window 1; window 0 is the
-    // screenshot's, so its half is left exactly as it was.
+    // capture's, so its half is left exactly as it was.
     REG_WININ = (u16)((REG_WININ & 0x00FF) |
         (((WINDOW_ALL_BGS & ~WINDOW_SHEET_BGS) | WINDOW_EFFECTS) << 8));
 
@@ -219,7 +219,7 @@ void ToastView::ApplyWindow()
 
 void ToastView::DisableWindow()
 {
-    // Unconditional, not guarded by a flag of our own. A screenshot of the top
+    // Unconditional, not guarded by a flag of our own. A capture of the top
     // screen saves and restores the whole display control register, so if the
     // toast happens to end during those frames the window comes back enabled
     // with a stale rectangle. A flag would then think it had already been

@@ -16,7 +16,7 @@ kefoPico is a Nintendo DS homebrew ROM built with
 - `src/arm9/fonts` — bitmap fonts compiled into the launcher.
 - `_pico/` — the stock SD-card folder for themes, settings and loader files;
   kefoPico does not bundle it.
-- `_pico/custom/` — kefoPico-only data: `stats.json` and `screenshots/`.
+- `_pico/custom/` — kefoPico-only data: `stats.json`.
 - `_pico/custom/saves/` — the authoritative save manager; next-to-ROM files are backups.
 - `tools/` — desktop helper scripts.
 - `builder/` — the Makefiles and newlib license, invoked by `build.sh`.
@@ -309,4 +309,4 @@ Priority: user cover > game-code cover > generic placeholder.
 - When approved, push `enhanced` as **one squashed commit** containing the whole change — never the debug branch's individual commits or a merge commit.
 - **Never run `./build.sh` without explicit manual approval.** It is the only build/compile path.
 - Commit one feature at a time, and verify it by capturing the emulator window before moving on — an all-white frame is a failure, not a pass.
-- Leave no debugger breakpoints, boot markers or temporary screenshot code behind.
+- Leave no debugger breakpoints, boot markers or temporary debug code behind.
