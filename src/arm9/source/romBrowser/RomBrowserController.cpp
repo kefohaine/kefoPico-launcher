@@ -36,6 +36,7 @@ RomBrowserController::RomBrowserController(
     // Ownership follows the save file: if it disappeared, forget the owner.
     _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
     {
+        f_mkdir("/_pico");
         FILINFO info;
         if (_gameDataService->GetSpeedrunGame()[0] != 0 &&
             f_stat(SPEEDRUN_SAVE_PATH, &info) != FR_OK)
