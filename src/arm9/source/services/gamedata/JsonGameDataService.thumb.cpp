@@ -248,9 +248,12 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
     for (u32 i = 0; i < _entryCount; i++)
     {
         const auto& entry = _entries[i];
-        // entries reset back to all-default state are pruned on write
+        // Prune only entries with no data at all. Any recorded field, even a
+        // path without a launch, is kept when another entry updates its
+        // speedrun flag.
         if (!entry.favorite && !entry.completed && !entry.speedrunSlot &&
-            entry.launchCount == 0)
+            entry.launchCount == 0 && entry.gameCode.GetString()[0] == 0 &&
+            entry.lastPlayed.GetString()[0] == 0 && entry.path.GetString()[0] == 0)
             continue;
         auto game = games[entry.fileName.GetString()].to<JsonObject>();
         if (entry.gameCode.GetString()[0] != 0)
