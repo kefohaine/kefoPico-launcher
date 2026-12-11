@@ -26,8 +26,7 @@ protected:
 private:
     enum Item
     {
-        ITEM_DESCRIPTION = 0,
-        ITEM_MAIN,
+        ITEM_MAIN = 0,
         ITEM_TEMPORARY,
         ITEM_COUNT
     };
@@ -35,7 +34,8 @@ private:
     IRomBrowserController* _romBrowserController;
     bool _temporary;
     const char* _lastDescription = nullptr;
-    SharedPtr<Label2DView> _glideTestLabel;
+    SharedPtr<Label2DView> _descriptionLabel;
+    SharedPtr<Label2DView> _hintLabel;
     u32 _checkedIconVram = 0;
     u32 _uncheckedIconVram = 0;
 

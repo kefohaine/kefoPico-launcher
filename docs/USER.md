@@ -103,15 +103,16 @@ heart for the most-launched game.
 left and **Yes** or **No** at the right. Picking one flips its state; the change
 is applied when the sheet closes.
 
-**Save Slot** opens a sheet with two mutually exclusive choices:
+**Save Slot** opens the **Save** sheet with two mutually exclusive choices:
 
-- **Main** — the default, persistent next-to-ROM save, for personal progression.
+- **Default** — the persistent next-to-ROM save, for personal progression.
 - **Temporary** — `/_pico/temporary.sav`, deleted every time the launcher boots.
-  Useful for speedrunning, testing and debugging.
+  Useful for speedrunning, testing and debugging. Only one game can hold it.
 
-The first row shows the selected option's description. The choice applies when
-the sheet closes and is kept in memory only; temporary slots are never recorded
-in `stats.json`.
+Plain text above the choices describes the selected option, and a second line
+under them says “Can only be selected for one game.” when Temporary is active.
+The choice applies when the sheet closes and is kept in memory only; temporary
+slots are never recorded in `stats.json`.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

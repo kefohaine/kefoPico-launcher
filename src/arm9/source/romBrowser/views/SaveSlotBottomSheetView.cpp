@@ -15,29 +15,36 @@
 SaveSlotBottomSheetView::SaveSlotBottomSheetView(
     IRomBrowserController* romBrowserController,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
-    : MenuSheetView(I18n::Get(Str::SaveSlot), materialColorScheme, fontRepository,
-        DefaultGeometry())
+    : MenuSheetView(I18n::Get(Str::Save), materialColorScheme, fontRepository, []
+        {
+            auto geometry = MenuSheetView::DefaultGeometry();
+            geometry.itemsY = sheet::Below(geometry.itemsY, sheet::RowHeight);
+            return geometry;
+        }())
     , _romBrowserController(romBrowserController)
     , _temporary(romBrowserController->IsTemporarySaveSelected(
         romBrowserController->GetTriggerFileInfo()))
 {
-    AddItem("", nullptr, MenuItemView::Layout::MenuIconRight);
-    GetItem(ITEM_DESCRIPTION)->SetEnabled(false);
     AddItem(I18n::Get(Str::MainSlot), "", MenuItemView::Layout::MenuIconRightWide);
     AddItem(I18n::Get(Str::TemporarySlot), "", MenuItemView::Layout::MenuIconRightWide);
     GetItem(ITEM_MAIN)->SetPlaysNavigationCue(true);
     GetItem(ITEM_TEMPORARY)->SetPlaysNavigationCue(true);
 
-    // A plain label under the rows, to check that long text glides.
-    _glideTestLabel = Label2DView::CreateShared(sheet::ContentWidth, sheet::RowHeight, 128,
-        fontRepository->GetFont(FontType::Regular10));
-    _glideTestLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
-    _glideTestLabel->SetText(
-        "This is a long plain text field used to verify that overflowing text glides from right to left.");
-    _glideTestLabel->SetBackgroundColor(materialColorScheme->GetColor(
-        md::sys::color::surfaceContainerLow));
-    _glideTestLabel->SetForegroundColor(materialColorScheme->onSurfaceVariant);
-    AddChildTail(_glideTestLabel.GetPointer());
+    // Plain text rows: the same 8 px inset and 16 px line as a menu row,
+    // filled with the sheet surface so the paragraph frames itself cleanly.
+    auto makeLabel = [&] (u32 maxChars)
+    {
+        auto label = Label2DView::CreateShared(sheet::ContentWidth - 16, sheet::RowHeight,
+            maxChars, fontRepository->GetFont(FontType::Regular10));
+        label->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
+        label->SetBackgroundColor(materialColorScheme->GetColor(
+            md::sys::color::surfaceContainerLow));
+        label->SetForegroundColor(materialColorScheme->onSurfaceVariant);
+        AddChildTail(label.GetPointer());
+        return label;
+    };
+    _descriptionLabel = makeLabel(128);
+    _hintLabel = makeLabel(64);
 }
 
 void SaveSlotBottomSheetView::InitVram(const VramContext& vramContext)
@@ -67,17 +74,21 @@ void SaveSlotBottomSheetView::Update()
     if (description != _lastDescription)
     {
         _lastDescription = description;
-        GetItem(ITEM_DESCRIPTION)->SetNameText(description);
+        _descriptionLabel->SetText(description);
     }
+    _hintLabel->SetText(_temporary ? I18n::Get(Str::CanOnlyOneGame) : "");
+
     GetItem(ITEM_MAIN)->SetIconVramOffset(
         _temporary ? _uncheckedIconVram : _checkedIconVram);
     GetItem(ITEM_TEMPORARY)->SetIconVramOffset(
         _temporary ? _checkedIconVram : _uncheckedIconVram);
     GetItem(ITEM_MAIN)->SetStateText(_temporary ? "" : I18n::Get(Str::Selected));
     GetItem(ITEM_TEMPORARY)->SetStateText(_temporary ? I18n::Get(Str::Selected) : "");
-    _glideTestLabel->SetPosition(sheet::TitleX,
-        _position.y + MenuSheetView::DefaultGeometry().itemsY +
-            ITEM_COUNT * sheet::MenuRowHeight);
+
+    _descriptionLabel->SetPosition(_position.x + sheet::Border + 8,
+        _position.y + MenuSheetView::DefaultGeometry().itemsY);
+    _hintLabel->SetPosition(_position.x + sheet::Border + 8,
+        _position.y + 64 + 2 * sheet::MenuRowHeight + sheet::Spacing);
 }
 
 void SaveSlotBottomSheetView::Activate(int index)
