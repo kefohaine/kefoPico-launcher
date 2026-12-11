@@ -18,6 +18,8 @@ FiltersBottomSheetView::FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewM
     AddItem(I18n::Get(Str::Favorites), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::New), "", MenuItemView::Layout::MenuIconRight, nullptr);
+    for (int i = 0; i < ITEM_COUNT; i++)
+        GetItem(i)->SetToggleButton(true);
 }
 
 void FiltersBottomSheetView::InitVram(const VramContext& vramContext)

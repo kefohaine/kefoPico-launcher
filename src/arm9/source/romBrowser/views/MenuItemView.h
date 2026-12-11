@@ -82,6 +82,9 @@ public:
     /// @brief Changes the text at the end, for an item made with one.
     void SetStateText(const char* stateText) { _stateLabel->SetText(stateText); }
 
+    void SetToggleButton(bool toggle) { _isToggle = toggle; }
+    bool IsToggleButton() const override { return _isToggle; }
+
 private:
     IMenuItemHost* _sheet;
     int _index;
@@ -102,6 +105,7 @@ private:
     bool _active = false;
     bool _enabled = true;
     bool _visible = true;
+    bool _isToggle = false;
     bool _penDown = false;
 
     /// @param width A cell of the sheet.

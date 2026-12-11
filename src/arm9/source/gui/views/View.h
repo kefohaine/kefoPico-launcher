@@ -34,6 +34,10 @@ public:
     /// @brief Performs vblank processes for the view.
     virtual void VBlank() { }
 
+    /// @brief Whether moving focus onto this view should stay silent, as it
+    ///        does for on/off controls.
+    virtual bool IsToggleButton() const { return false; }
+
     /// @brief Moves the focus from the currentFocus view into the given direction.
     /// @param currentFocus The currently focused view.
     /// @param direction The direction to move the focus in.

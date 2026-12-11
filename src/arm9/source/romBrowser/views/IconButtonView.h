@@ -46,6 +46,8 @@ public:
         _longAction = longAction;
     }
 
+    bool IsToggleButton() const override { return _state != State::NoToggle; }
+
     void SetState(State state)
     {
         _state = state;

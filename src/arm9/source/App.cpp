@@ -1027,9 +1027,8 @@ void App::HandleInput()
     // is deliberately silent.
     const bool actionSound = gUiSoundService &&
         gUiSoundService->GetPlayCount() != soundsBefore;
-    RomBrowserState sheetState = _romBrowserController.GetStateMachine().GetCurrentState();
-    const bool silentNavigationSheet = sheetState == RomBrowserState::Filters ||
-        sheetState == RomBrowserState::GameActions;
-    if (!silentNavigationSheet && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
+    auto focus = _focusManager.GetCurrentFocus();
+    const bool toggleFocused = focus && focus->IsToggleButton();
+    if (!toggleFocused && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
         PlayUiSound(UiSound::Action);
 }
