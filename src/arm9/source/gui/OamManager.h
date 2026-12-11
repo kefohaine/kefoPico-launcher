@@ -14,7 +14,7 @@ class alignas(32) OamManager
 
     gfx_oam_entry_t* AllocOams(u32 count)
     {
-        auto available = _oamPtr - _oamTable.oams;
+        auto available = _oamPtr - _oamTable.objs;
         if (count > available)
             return _overflow;
         _oamPtr -= count;
