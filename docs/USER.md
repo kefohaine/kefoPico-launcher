@@ -116,8 +116,8 @@ off keeps existing records.
 ## Saves
 
 Saves stay next to their ROM, exactly as the stock launcher keeps them:
-`/Games/nds/Some Game.nds` uses `/Games/nds/Some Game.sav`. The launcher does
-not manage, copy, mirror or delete save files.
+`/Games/nds/Some Game.nds` uses `/Games/nds/Some Game.sav`. The one exception is
+`/_pico/temporary.sav`, which the launcher deletes at every boot when present.
 
 ## Random, music, DSi-only
 
