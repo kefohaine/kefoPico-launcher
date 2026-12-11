@@ -49,18 +49,16 @@ inset (`Border`, 16 px), content width (224 px), title/row/menu heights and the
 
 ## Save files
 
-DS saves live in `/_pico/custom/saves/`, mirroring the game folder:
-`/Games/nds/Some Game.nds` uses `/_pico/custom/saves/Games/nds/Some Game.sav`.
-Pico Loader gets that manager path in `savePath`.
+DS saves live next to their ROM: `/Games/nds/Some Game.nds` uses
+`/Games/nds/Some Game.sav`, and Pico Loader gets that path in `savePath`.
 
-`/_pico/custom/saves/.mirror` records the mirrored paths. At startup each manager
-save is copied next to its ROM; before a launch the selected save is synced too. A
-path in `.mirror` whose manager file is gone has its local backup deleted at the
-next sync. The manager always wins.
-
-A next-to-ROM save that has no manager copy yet is imported when its folder is
-listed, or by the launch check if it was never listed. This is how saves from
-another launcher are adopted on first use.
+`/_pico/custom/saves/` keeps a flat raw mirror of each save, named
+`<game name>.sav` with no subfolders. There is no manifest: the mirror name is
+the link. Before a launch the launch check compares the local and mirror
+`FILINFO` dates and copies the newer one over the older (the mirror wins ties),
+then starts the game from the local file. Listing a folder refreshes its mirror
+when the local save is newer, and imports a local save that has no mirror yet.
+Names collide across folders by design; local saves stay separate.
 
 Each game has one save, `<name>.sav`. The save-slot manager and extra slots are
 not part of the launcher.

@@ -26,11 +26,6 @@ static constexpr u16 LAUNCH_HOLD_FRAMES = 60; // one second between the cue and 
 #include "SaveSlotIndex.h"
 #include "RomBrowserController.h"
 
-namespace
-{
-    void SyncSaves();
-}
-
 RomBrowserController::RomBrowserController(
     IAppSettingsService* appSettingsService, IGameDataService* gameDataService,
     IBgmService* bgmService, TaskQueueBase* ioTaskQueue, TaskQueueBase* bgTaskQueue)
@@ -40,11 +35,6 @@ RomBrowserController::RomBrowserController(
     , _ioTaskQueue(ioTaskQueue), _bgTaskQueue(bgTaskQueue)
     , _fileTypeProvider(appSettingsService->GetAppSettings())
 {
-    _ioTaskQueue->Enqueue([] (const vu8& cancelRequested)
-    {
-        SyncSaves();
-        return TaskResult<void>::Completed();
-    });
 }
 
 namespace
@@ -52,40 +42,12 @@ namespace
     constexpr const char* kSavesFolder = "/_pico/custom/saves";
     constexpr u32 kSavesFolderLength = 19; // strlen("/_pico/custom/saves")
 
-    // The save path for the current folder: the saves folder plus the current folder's path
-    // below the card root, so games with the same file name in different folders
-    // never share a save.
+    // Every save lives flat in the saves folder: <saves folder>/<base>.sav.
     FRESULT BuildSavesFolderPath(TCHAR* buffer, u32 bufferLength)
     {
-        TCHAR cwd[256];
-        FRESULT result = f_getcwd(cwd, sizeof(cwd));
-        if (result != FR_OK)
-            return result;
-
-        u32 length = strlen(cwd);
-        while (length > 1 && cwd[length - 1] == '/')
-            cwd[--length] = 0;
-        const TCHAR* relative = cwd;
-        // f_getcwd prefixes the path with the volume id: "sd:/", "fat:/" or
-        // "0:/". Strip everything up to and including the colon, but only when
-        // it comes before the first separator.
-        const TCHAR* colon = strchr(cwd, ':');
-        const TCHAR* firstSlash = strchr(cwd, '/');
-        if (colon && (!firstSlash || colon < firstSlash))
-            relative = colon + 1;
-        while (*relative == '/')
-            relative++;
-        u32 relativeLength = strlen(relative);
-        u32 needed = kSavesFolderLength + (relativeLength != 0 ? 1 + relativeLength : 0) + 1;
-        if (needed > bufferLength)
+        if (kSavesFolderLength + 1 > bufferLength)
             return FR_NOT_ENOUGH_CORE;
-
         strcpy(buffer, kSavesFolder);
-        if (relativeLength != 0)
-        {
-            strcat(buffer, "/");
-            strcat(buffer, relative);
-        }
         return FR_OK;
     }
 
@@ -128,18 +90,12 @@ namespace
         return result;
     }
 
-    void MirrorSaveToRom(const TCHAR* savePath, const TCHAR* gamePath,
-        u32 folderLength, const char* saveFileName)
+    /// @brief Whether the save in \p newer was written after the one in \p older.
+    bool IsNewer(const FILINFO& newer, const FILINFO& older)
     {
-        TCHAR outsidePath[256];
-        u32 saveNameLength = strlen(saveFileName);
-        if (folderLength + saveNameLength + 1 > sizeof(outsidePath))
-            return;
-        memcpy(outsidePath, gamePath, folderLength);
-        memcpy(&outsidePath[folderLength], saveFileName, saveNameLength + 1);
-        FRESULT result = CopyFile(savePath, outsidePath, true);
-        if (result != FR_OK)
-            LOG_ERROR("Couldn't mirror %s next to the ROM (%d)\n", savePath, result);
+        if (newer.fdate != older.fdate)
+            return newer.fdate > older.fdate;
+        return newer.ftime > older.ftime;
     }
 
     FRESULT EnsureDirectory(const TCHAR* path)
@@ -167,208 +123,6 @@ namespace
                 break;
         }
         return FR_OK;
-    }
-
-    constexpr const char* kMirrorManifest = "/_pico/custom/saves/.mirror";
-    constexpr const char* kMirrorManifestTmp = "/_pico/custom/saves/.mirror.tmp";
-
-    bool IsMirrorPath(const char* relativePath)
-    {
-        if (relativePath[0] == '/' || strstr(relativePath, ".."))
-            return false;
-        const char* name = strrchr(relativePath, '/');
-        name = name ? name + 1 : relativePath;
-        u32 baseLength;
-        return ParseSaveFileName(name, baseLength) >= 0;
-    }
-
-    void DeleteStaleMirrors()
-    {
-        File manifest;
-        if (manifest.Open(kMirrorManifest, FA_READ | FA_OPEN_EXISTING) != FR_OK)
-            return;
-        u32 size = manifest.GetSize();
-        if (size == 0 || size > 64 * 1024)
-        {
-            manifest.Close();
-            return;
-        }
-        auto data = std::make_unique<char[]>(size + 1);
-        if (!manifest.ReadExact(data.get(), size))
-        {
-            manifest.Close();
-            return;
-        }
-        manifest.Close();
-        data[size] = 0;
-
-        char* line = data.get();
-        while (line && *line)
-        {
-            char* end = strchr(line, '\n');
-            if (end)
-                *end = 0;
-            u32 length = strlen(line);
-            while (length != 0 && (line[length - 1] == '\r' || line[length - 1] == ' '))
-                line[--length] = 0;
-            if (length != 0 && IsMirrorPath(line))
-            {
-                u32 lineLength = strlen(line);
-                TCHAR savesPath[256];
-                TCHAR outsidePath[256];
-                if (kSavesFolderLength + 1 + lineLength + 1 <= sizeof(savesPath) &&
-                    1 + lineLength + 1 <= sizeof(outsidePath))
-                {
-                    strcpy(savesPath, kSavesFolder);
-                    strcat(savesPath, "/");
-                    strcat(savesPath, line);
-                    strcpy(outsidePath, "/");
-                    strcat(outsidePath, line);
-                    FILINFO info;
-                    if (f_stat(savesPath, &info) == FR_NO_FILE || f_stat(savesPath, &info) == FR_NO_PATH)
-                    {
-                        if (f_stat(outsidePath, &info) == FR_OK && !(info.fattrib & AM_DIR))
-                        {
-                            FRESULT unlinkResult = f_unlink(outsidePath);
-                            if (unlinkResult != FR_OK)
-                                LOG_ERROR("Couldn't remove stale mirror %s (%d)\n", outsidePath, unlinkResult);
-                        }
-                    }
-                }
-            }
-            line = end ? end + 1 : nullptr;
-        }
-    }
-
-    FRESULT MirrorSavesDirectory(const TCHAR* savesPath, const TCHAR* relativePath,
-        File& manifest, u32 depth, u32& budget, bool& complete)
-    {
-        if (depth > 8)
-        {
-            complete = false;
-            return FR_OK;
-        }
-        Directory directory;
-        FRESULT result = directory.Open(savesPath);
-        if (result != FR_OK)
-            return result;
-
-        // Three 256-byte paths per recursion level put the 4 KB IO stack over
-        // the edge once a save actually existed to copy. Keep them in one heap
-        // block instead, like the folder probe does for its own buffers.
-        auto pathBuffers = std::make_unique<TCHAR[]>(256 * 3);
-        TCHAR* childSavesPath = pathBuffers.get();
-        TCHAR* childRelativePath = childSavesPath + 256;
-        TCHAR* outsidePath = childRelativePath + 256;
-
-        FILINFO info;
-        while (true)
-        {
-            if (budget-- == 0)
-            {
-                complete = false;
-                break;
-            }
-            result = directory.Read(&info);
-            if (result != FR_OK)
-            {
-                complete = false;
-                break;
-            }
-            if (info.fname[0] == 0)
-                break;
-            if (strcmp(info.fname, ".") == 0 || strcmp(info.fname, "..") == 0)
-                continue;
-
-            if (strlen(savesPath) + 1 + strlen(info.fname) + 1 > 256 ||
-                strlen(relativePath) + strlen(info.fname) + 2 > 256)
-            {
-                complete = false;
-                continue;
-            }
-            strcpy(childSavesPath, savesPath);
-            strcat(childSavesPath, "/");
-            strcat(childSavesPath, info.fname);
-            strcpy(childRelativePath, relativePath);
-            if (childRelativePath[0] != 0)
-                strcat(childRelativePath, "/");
-            strcat(childRelativePath, info.fname);
-
-            if (info.fattrib & AM_DIR)
-            {
-                MirrorSavesDirectory(childSavesPath, childRelativePath, manifest, depth + 1, budget, complete);
-                continue;
-            }
-
-            u32 baseLength;
-            if (ParseSaveFileName(info.fname, baseLength) < 0 ||
-                strcmp(info.fname, ".mirror") == 0 || strcmp(info.fname, ".mirror.tmp") == 0)
-            {
-                continue;
-            }
-
-            if (strlen(childRelativePath) + 2 > 256)
-            {
-                complete = false;
-                continue;
-            }
-            strcpy(outsidePath, "/");
-            strcat(outsidePath, childRelativePath);
-            if (CopyFile(childSavesPath, outsidePath, true) == FR_OK)
-            {
-                u32 bytesWritten = 0;
-                if (manifest.Write(childRelativePath, strlen(childRelativePath), bytesWritten) != FR_OK ||
-                    bytesWritten != strlen(childRelativePath) ||
-                    manifest.Write("\n", 1, bytesWritten) != FR_OK || bytesWritten != 1)
-                {
-                    complete = false;
-                    break;
-                }
-            }
-        }
-
-        directory.Close();
-        return result;
-    }
-
-    void SyncSaves()
-    {
-        Directory savesDirectory;
-        if (savesDirectory.Open(kSavesFolder) != FR_OK)
-        {
-            // The folder is gone, so every save it held is gone too: remove
-            // the mirrors it left behind, but only when it plainly does not
-            // exist (not on a read error).
-            FILINFO info;
-            FRESULT statResult = f_stat(kSavesFolder, &info);
-            if (statResult == FR_NO_FILE || statResult == FR_NO_PATH)
-            {
-                DeleteStaleMirrors();
-                f_unlink(kMirrorManifest);
-            }
-            return;
-        }
-        savesDirectory.Close();
-
-        File manifest;
-        if (manifest.Open(kMirrorManifestTmp, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
-            return;
-
-        u32 budget = 4096;
-        bool complete = true;
-        FRESULT result = MirrorSavesDirectory(kSavesFolder, "", manifest, 0, budget, complete);
-        manifest.Close();
-        if (result != FR_OK || !complete)
-        {
-            f_unlink(kMirrorManifestTmp);
-            return;
-        }
-
-        DeleteStaleMirrors();
-        f_unlink(kMirrorManifest);
-        FRESULT renameResult = f_rename(kMirrorManifestTmp, kMirrorManifest);
-        if (renameResult != FR_OK)
-            LOG_ERROR("Couldn't replace the save mirror manifest (%d)\n", renameResult);
     }
 }
 
@@ -915,9 +669,10 @@ void RomBrowserController::HandleNavigateTrigger()
             TCHAR savesFolderPath[256];
             if (BuildSavesFolderPath(savesFolderPath, sizeof(savesFolderPath)) == FR_OK)
             {
-                // A save next to its ROM is the player's existing save. Bring
-                // it into the manager the first time the folder is listed, so
-                // the Saves sheet, the picker and the next launch all see it.
+                // A save next to its ROM is the player's live save. Keep the
+                // flat mirror in the saves folder matched to it: import it the
+                // first time, and refresh the mirror when the local copy is
+                // newer.
                 bool savesFolderReady = false;
                 for (int i = 0; i < _newSdFolder->GetFileCount(); i++)
                 {
@@ -942,18 +697,19 @@ void RomBrowserController::HandleNavigateTrigger()
                     strcat(managerPath, name);
                     FILINFO managerInfo;
                     if (f_stat(managerPath, &managerInfo) == FR_OK)
+                    {
+                        FILINFO localInfo;
+                        if (f_stat(name, &localInfo) == FR_OK && IsNewer(localInfo, managerInfo))
+                        {
+                            FRESULT mirrorResult = CopyFile(name, managerPath, true);
+                            if (mirrorResult != FR_OK)
+                                LOG_ERROR("Couldn't mirror save %s (%d)\n", managerPath, mirrorResult);
+                        }
                         continue;
+                    }
                     FRESULT importResult = CopyFile(name, managerPath);
                     if (importResult != FR_OK)
                         LOG_ERROR("Couldn't import save %s (%d)\n", managerPath, importResult);
-                }
-
-                FILINFO savesInfo;
-                FRESULT statResult = f_stat(savesFolderPath, &savesInfo);
-                if (statResult == FR_OK ? (savesInfo.fattrib & AM_DIR) != 0
-                    : (statResult != FR_NO_FILE && statResult != FR_NO_PATH))
-                {
-                    saveSlotIndex.AddSavesFolder(savesFolderPath);
                 }
             }
             FileInfo* const* files = _newSdFolder->GetFiles();
@@ -1274,16 +1030,32 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
             : LaunchRefusal::RomUnreadable;
     }
 
-    u32 savesFolderLength = strlen(savesFolder);
     u32 saveNameLength = strlen(saveFileName.get());
-    if (savesFolderLength + 1 + saveNameLength + 1 > sizeof(_launchSavePath))
+    TCHAR managerPath[256];
+    if (strlen(savesFolder) + 1 + saveNameLength + 1 > sizeof(managerPath))
     {
         LOG_ERROR("Save path for slot %d too long\n", _launchSaveSlot);
         return LaunchRefusal::SaveNameTooLong;
     }
-    strcpy(_launchSavePath, savesFolder);
-    strcat(_launchSavePath, "/");
-    strcat(_launchSavePath, saveFileName.get());
+    strcpy(managerPath, savesFolder);
+    strcat(managerPath, "/");
+    strcat(managerPath, saveFileName.get());
+
+    // The save next to the ROM is the live one; the flat saves folder holds its
+    // raw mirror. Keep the two matched before the game starts.
+    TCHAR romSavePath[256];
+    if (folderLength + saveNameLength + 1 > sizeof(romSavePath))
+    {
+        LOG_ERROR("Local save path for slot %d too long\n", _launchSaveSlot);
+        return LaunchRefusal::SaveNameTooLong;
+    }
+    memcpy(romSavePath, gamePath.get(), folderLength);
+    memcpy(&romSavePath[folderLength], saveFileName.get(), saveNameLength + 1);
+    if (strlen(romSavePath) >= sizeof(_launchSavePath))
+    {
+        LOG_ERROR("Save path for slot %d too long\n", _launchSaveSlot);
+        return LaunchRefusal::SaveNameTooLong;
+    }
 
     FRESULT directoryResult = EnsureDirectory(savesFolder);
     if (directoryResult != FR_OK)
@@ -1292,37 +1064,45 @@ RomBrowserController::LaunchRefusal RomBrowserController::ResolveSavePath()
         return LaunchRefusal::SaveFolderUnavailable;
     }
 
-    FILINFO saveInfo;
-    FRESULT targetResult = f_stat(_launchSavePath, &saveInfo);
-    if (targetResult == FR_OK)
+    FILINFO managerInfo;
+    FRESULT managerResult = f_stat(managerPath, &managerInfo);
+    if (managerResult == FR_OK && (managerInfo.fattrib & AM_DIR))
     {
-        if (saveInfo.fattrib & AM_DIR)
-        {
-            LOG_ERROR("%s is a folder\n", _launchSavePath);
-            return LaunchRefusal::SaveFolderUnavailable;
-        }
-        MirrorSaveToRom(_launchSavePath, gamePath.get(), folderLength, saveFileName.get());
+        LOG_ERROR("%s is a folder\n", managerPath);
+        return LaunchRefusal::SaveFolderUnavailable;
     }
-    else
+    bool hasManager = managerResult == FR_OK;
+
+    FILINFO romInfo;
+    FRESULT romResult = f_stat(romSavePath, &romInfo);
+    bool hasRom = romResult == FR_OK && !(romInfo.fattrib & AM_DIR);
+
+    if (hasManager && hasRom)
     {
-        // The manager has no copy yet. A save next to the ROM is the save the
-        // player already has, so import it rather than starting from scratch.
-        TCHAR romSavePath[256];
-        u32 saveNameLength = strlen(saveFileName.get());
-        if (folderLength + saveNameLength + 1 <= sizeof(romSavePath))
-        {
-            memcpy(romSavePath, gamePath.get(), folderLength);
-            memcpy(&romSavePath[folderLength], saveFileName.get(), saveNameLength + 1);
-            FILINFO romSaveInfo;
-            if (f_stat(romSavePath, &romSaveInfo) == FR_OK && !(romSaveInfo.fattrib & AM_DIR))
-            {
-                FRESULT importResult = CopyFile(romSavePath, _launchSavePath);
-                if (importResult != FR_OK)
-                    LOG_ERROR("Couldn't import %s (%d)\n", romSavePath, importResult);
-            }
-        }
+        // Both sides exist: the newer copy wins, so a save copied onto the card
+        // is not thrown away by an older mirror (or the reverse).
+        FRESULT copyResult = IsNewer(romInfo, managerInfo)
+            ? CopyFile(romSavePath, managerPath, true)
+            : CopyFile(managerPath, romSavePath, true);
+        if (copyResult != FR_OK)
+            LOG_ERROR("Couldn't match %s and %s (%d)\n", romSavePath, managerPath, copyResult);
+    }
+    else if (hasManager)
+    {
+        FRESULT copyResult = CopyFile(managerPath, romSavePath, true);
+        if (copyResult != FR_OK)
+            LOG_ERROR("Couldn't restore %s (%d)\n", romSavePath, copyResult);
+    }
+    else if (hasRom)
+    {
+        FRESULT copyResult = CopyFile(romSavePath, managerPath);
+        if (copyResult != FR_OK)
+            LOG_ERROR("Couldn't mirror %s (%d)\n", managerPath, copyResult);
     }
 
+    // The loader writes next to the ROM; the flat copy is refreshed at the next
+    // launch or folder listing.
+    strcpy(_launchSavePath, romSavePath);
     return LaunchRefusal::None;
 }
 

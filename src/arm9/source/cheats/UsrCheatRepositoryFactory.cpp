@@ -9,10 +9,23 @@ std::unique_ptr<UsrCheatRepository> UsrCheatRepositoryFactory::FromUsrCheatDat(c
 {
     auto file = std::make_unique<File>();
     bool writable = file->Open(usrCheatDatPath, FA_READ | FA_WRITE) == FR_OK;
-    if (!writable && file->Open(usrCheatDatPath, FA_READ) != FR_OK)
+    if (!writable)
     {
-        LOG_ERROR("Failed to open %s\n", usrCheatDatPath);
-        return nullptr;
+        FRESULT result = file->Open(usrCheatDatPath, FA_READ);
+        if (result != FR_OK)
+        {
+            // A card without usrcheat.dat is a normal setup, not a failure:
+            // say it is missing and run with the empty repository.
+            if (result == FR_NO_FILE || result == FR_NO_PATH)
+            {
+                LOG_INFO("%s is missing; cheats are unavailable\n", usrCheatDatPath);
+            }
+            else
+            {
+                LOG_ERROR("Failed to open %s (%d)\n", usrCheatDatPath, result);
+            }
+            return nullptr;
+        }
     }
 
     char header[12];
