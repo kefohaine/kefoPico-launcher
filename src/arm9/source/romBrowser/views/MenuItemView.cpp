@@ -20,13 +20,6 @@
 #define NAME_DY             4
 #define STATE_WIDTH         34
 #define STATE_DY            7
-// "Hidden", the longest short state, takes 27 px and leaves the name 54.
-#define SHORT_STATE_WIDTH   28
-
-// In the save picker's entries, which have no icon: "16/11" takes 19 of the 24 px,
-// leaving the name 76, about 14 characters.
-#define SAVE_PICKER_NAME_DX 8
-#define DATE_WIDTH          24
 
 // The list's highlight sprite: 64 px wide, laid end to end.
 #define SELECTOR_WIDTH      64
@@ -35,20 +28,15 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
     const char* stateText, const Rgb<8, 8, 8>& activeColor,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository, Layout layout)
     : _sheet(sheet), _index(index), _width(width)
-    , _nameX(layout == Layout::SavePicker ? SAVE_PICKER_NAME_DX
-        : (layout == Layout::MenuIconRight || layout == Layout::MenuIconRightWide) ? 8 : NAME_DX)
-    , _stateWidth(layout == Layout::SavePicker ? DATE_WIDTH
-        : layout == Layout::MenuIconRightWide ? 88
-        : (layout == Layout::MenuShortState || layout == Layout::MenuIconRight
-            || layout == Layout::MenuStateIcon) ? SHORT_STATE_WIDTH : STATE_WIDTH)
-    , _iconOnRight(layout == Layout::MenuIconRight || layout == Layout::MenuStateIcon
-        || layout == Layout::MenuIconRightWide)
-    , _iconBeforeState(layout == Layout::MenuStateIcon)
+    , _nameX((layout == Layout::MenuIconRight ||
+        layout == Layout::MenuIconRightWide) ? 8 : NAME_DX)
+    , _stateWidth(layout == Layout::MenuIconRightWide ? 88 : STATE_WIDTH)
+    , _iconOnRight(layout == Layout::MenuIconRight ||
+        layout == Layout::MenuIconRightWide)
     , _activeColor(activeColor), _materialColorScheme(materialColorScheme)
 {
     int trailing = stateText ? _stateWidth + (_iconOnRight ? ICON_SIZE + 4 : 0) : 0;
     int nameWidth = width - _nameX - 4 - trailing;
-    // 24 holds a save's name, which is up to 20 characters
     _nameLabel = Label2DView::CreateShared(nameWidth, 16, 24, fontRepository->GetFont(FontType::Regular10));
     _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     _nameLabel->SetText(name);
@@ -72,7 +60,7 @@ void MenuItemView::Update()
     if (_stateLabel)
     {
         int stateX = _width - 4 - _stateWidth;
-        if (_iconOnRight && !_iconBeforeState)
+        if (_iconOnRight)
             stateX -= ICON_SIZE + 4;
         _stateLabel->SetPosition(_position.x + stateX, _position.y + STATE_DY);
     }
@@ -135,9 +123,7 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
         return;
     int iconY = _position.y + ICON_DY;
     int iconX;
-    if (_iconBeforeState)
-        iconX = _position.x + _width - 4 - _stateWidth - 4 - ICON_SIZE;
-    else if (_iconOnRight)
+    if (_iconOnRight)
         iconX = _position.x + _width - 4 - ICON_SIZE;
     else
         iconX = _position.x + ICON_DX;

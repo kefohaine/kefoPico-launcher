@@ -31,21 +31,14 @@ class MenuItemView : public ViewContainer
 public:
     static constexpr int HEIGHT = 24;
 
-    /// @brief The filters sheet has an icon before the name and room for a
-    ///        state. The completed/played states are shorter, which leaves
-    ///        the name more room. The save picker's rows have no icon, so the
-    ///        name starts at the left, and a date at the end, which is narrower.
     enum class Layout
     {
+        /// @brief Icon on the left, name, then the state at the right.
         Menu,
-        MenuShortState,
         /// @brief Name on the left, then the state and icon at the right.
         MenuIconRight,
-        /// @brief Name on the left, then the icon and the state at the right.
-        MenuStateIcon,
         /// @brief Like MenuIconRight, with room for a country name.
-        MenuIconRightWide,
-        SavePicker
+        MenuIconRightWide
     };
 
     void Update() override;
@@ -93,7 +86,6 @@ private:
     int _nameX;
     int _stateWidth;
     bool _iconOnRight;
-    bool _iconBeforeState;
     Rgb<8, 8, 8> _activeColor;    const MaterialColorScheme* _materialColorScheme;
     SharedPtr<Label2DView> _nameLabel;
     /// Small gray text at the end of the item, when one was given.
