@@ -9,6 +9,9 @@
 #include "themes/FontType.h"
 #include "ToastView.h"
 
+ToastView* gToastView = nullptr;
+
+
 // Low on the screen, clear of the carousel covers that run from y 56 to y 152,
 // and clear of the app bar, which every layout puts at the top or down the left
 // side. Being in front is handled by depth rather than by hiding here, so this is

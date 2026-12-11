@@ -24,6 +24,15 @@ QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     SetTitleEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddItem(I18n::Get(Str::FavoriteChip), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight, nullptr);
+    AddItem(I18n::Get(Str::Speedrun), nullptr, MenuItemView::Layout::MenuIconRight);
+
+    const char* speedrunGame = _romBrowserController->GetSpeedrunGame();
+    if (speedrunGame[0] != 0 && strcmp(speedrunGame,
+        _romBrowserController->GetTriggerFileInfo().GetFileName()) == 0)
+    {
+        AddItem(I18n::Get(Str::ManageSpeedrun), nullptr, MenuItemView::Layout::MenuIconRight);
+        _hasManage = true;
+    }
 
     const auto* entry = _romBrowserController->GetGameDataService()->GetEntry(
         _romBrowserController->GetTriggerFileInfo().GetFileName());
@@ -42,11 +51,10 @@ void QuickActionsBottomSheetView::InitVram(const VramContext& vramContext)
         checkboxUncheckedTiles, checkboxUncheckedTilesLen);
     _checkedIconVram = sheet::LoadSprite(*objVramManager,
         checkboxCheckedTiles, checkboxCheckedTilesLen);
-    for (int i = 0; i < ITEM_COUNT; i++)
-    {
-        GetItem(i)->SetIconVramOffset(_uncheckedIconVram);
-        GetItem(i)->SetIconVisible(true);
-    }
+    GetItem(ITEM_FAVORITE)->SetIconVramOffset(_uncheckedIconVram);
+    GetItem(ITEM_FAVORITE)->SetIconVisible(true);
+    GetItem(ITEM_COMPLETED)->SetIconVramOffset(_uncheckedIconVram);
+    GetItem(ITEM_COMPLETED)->SetIconVisible(true);
 }
 
 void QuickActionsBottomSheetView::Update()
@@ -75,16 +83,38 @@ void QuickActionsBottomSheetView::Activate(int index)
         if (_completed)
             PlayUiSound(UiSound::Action);
     }
+    else if (index == ITEM_SPEEDRUN)
+    {
+        ApplyPending();
+        _romBrowserController->ShowSpeedrun(_romBrowserController->GetTriggerFileInfo());
+    }
+    else if (index == ITEM_MANAGE && _hasManage)
+    {
+        ApplyPending();
+        _romBrowserController->ShowManageSpeedrun(
+            _romBrowserController->GetTriggerFileInfo());
+    }
+}
+
+void QuickActionsBottomSheetView::ApplyPending()
+{
+    const auto& fileInfo = _romBrowserController->GetTriggerFileInfo();
+    if (_favorite != _initialFavorite)
+    {
+        _initialFavorite = _favorite;
+        _romBrowserController->ToggleFavorite(fileInfo, nullptr, false);
+    }
+    if (_completed != _initialCompleted)
+    {
+        _initialCompleted = _completed;
+        _romBrowserController->ToggleCompleted(fileInfo, nullptr, false);
+    }
 }
 
 void QuickActionsBottomSheetView::Close()
 {
     // Apply only when the sheet closes, and without a second cue: the On press
     // already gave its feedback.
-    const auto& fileInfo = _romBrowserController->GetTriggerFileInfo();
-    if (_favorite != _initialFavorite)
-        _romBrowserController->ToggleFavorite(fileInfo, nullptr, false);
-    if (_completed != _initialCompleted)
-        _romBrowserController->ToggleCompleted(fileInfo, nullptr, false);
+    ApplyPending();
     _romBrowserController->HideGameActions();
 }

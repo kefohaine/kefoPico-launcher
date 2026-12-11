@@ -18,7 +18,7 @@ and the launcher's own `_pico/` folder and `_picoboot.nds` are not listed there.
 | Y | Coming soon. |
 | Arrows | Navigate the menu. |
 | L / R | Jump straight to the next/previous initial's first game in name-sorted folders and toast the initial; with Recent sorting the toast says Unavailable. |
-| START | Start the selected game. |
+| START | Launch the selected game. |
 | SELECT | Pick a random game, show it, then launch it a second later. |
 
 ## Filter
@@ -99,6 +99,15 @@ heart for the most-launched game.
 **A** on a game opens the **Actions** sheet. **Favorite** and
 **Completed** each show **Yes** or **No** with a checkbox at the right; picking
 one flips its state, and the change is applied when the sheet closes.
+
+**Speedrun** opens a confirmation sheet. It explains that the game runs on a
+separate save and leaves the normal save untouched. **Yes** starts the game on
+`/_pico/speedrun.sav`; **No** closes the sheet without launching. Only one game
+can own that save: starting another game's speedrun is refused with an error
+until the owner's **Manage Speedrun** sheet erases it. The owner also gets a
+**Manage Speedrun** row in Actions, whose **Erase Save** button deletes the
+save and its record. Ownership is dropped automatically if `speedrun.sav`
+disappears.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

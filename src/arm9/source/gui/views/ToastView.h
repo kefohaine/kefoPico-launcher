@@ -106,3 +106,6 @@ private:
     /// What Draw decided the window should be doing, for VBlank to carry out.
     bool _wantWindow = false;
 };
+
+/// @brief The active toast, so sheets can raise errors too.
+extern ToastView* gToastView;

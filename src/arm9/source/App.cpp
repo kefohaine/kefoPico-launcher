@@ -33,6 +33,7 @@
 #include "romBrowser/views/AccessibilityBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "romBrowser/views/QuickActionsBottomSheetView.h"
+#include "romBrowser/views/SpeedrunBottomSheetView.h"
 #include "romBrowser/FileType/FileType.h"
 #include "romBrowser/views/BadgeUtils.h"
 #include "services/settings/RomBrowserSortMode.h"
@@ -229,6 +230,7 @@ void App::Run()
     _toast = ToastView::CreateShared(&_theme->GetMaterialColorScheme(),
         _theme->GetFontRepository(), &_vblankTextureLoader);
     _toast->InitVram(_mainVramContext);
+    gToastView = _toast.GetPointer();
 
     _ioTaskQueue.StartThread(1, _ioTaskThreadStack, sizeof(_ioTaskThreadStack));
     _bgTaskQueue.StartThread(2, _bgTaskThreadStack, sizeof(_bgTaskThreadStack));
@@ -370,7 +372,8 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             // refused one comes back to the browser, and the sheet must not
             // stay up over it
             auto previousState = _romBrowserController.GetStateMachine().GetPreviousState();
-            if (previousState == RomBrowserState::Filters)
+            if (previousState == RomBrowserState::Filters ||
+                previousState == RomBrowserState::Speedrun)
                 _dialogPresenter.CloseDialog();
             break;
         }
@@ -378,7 +381,12 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         {
             // the browser is back where it was, so say why the game did not start
             if (_toast)
-                _toast->Show(_romBrowserController.GetLaunchRefusedText());
+            {
+                char message[80];
+                mini_snprintf(message, sizeof(message), "%s%s",
+                    I18n::Get(Str::ErrorPrefix), _romBrowserController.GetLaunchRefusedText());
+                _toast->Show(message);
+            }
             break;
         }
         case RomBrowserStateTrigger::ShowGameInfo:
@@ -394,6 +402,16 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
         case RomBrowserStateTrigger::HideGameActions:
         {
             HandleHideGameActionsTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::ShowSpeedrun:
+        {
+            HandleShowSpeedrunTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HideSpeedrun:
+        {
+            HandleHideSpeedrunTrigger();
             break;
         }
         case RomBrowserStateTrigger::ShowCheats:
@@ -527,6 +545,20 @@ void App::HandleShowGameActionsTrigger()
 }
 
 void App::HandleHideGameActionsTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
+void App::HandleShowSpeedrunTrigger()
+{
+    auto speedrunDialog = SpeedrunBottomSheetView::CreateShared(
+        &_romBrowserController, _romBrowserController.IsSpeedrunManageSheet(),
+        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(speedrunDialog));
+}
+
+void App::HandleHideSpeedrunTrigger()
 {
     _dialogPresenter.CloseDialog();
     _romBrowserBottomScreenView->Focus(_focusManager);
@@ -903,7 +935,12 @@ void App::HandleInput()
     if (leapBlocked)
     {
         if (_toast)
-            _toast->Show(I18n::Get(Str::Unavailable));
+        {
+            char message[64];
+            mini_snprintf(message, sizeof(message), "%s%s",
+                I18n::Get(Str::ErrorPrefix), I18n::Get(Str::Unavailable));
+            _toast->Show(message);
+        }
     }
     else if (!_dialogPresenter.IsBottomSheetVisible() &&
         _inputRepeater.Triggered(InputKey::Start))

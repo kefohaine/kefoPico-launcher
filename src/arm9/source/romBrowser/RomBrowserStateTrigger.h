@@ -7,6 +7,8 @@ enum class RomBrowserStateTrigger
     ChangeDisplayMode,
     ShowGameInfo,
     ShowGameActions,
+    ShowSpeedrun,
+    HideSpeedrun,
     HideGameActions,
     HideGameInfo,
     ShowCheats,

@@ -26,6 +26,8 @@ private:
     {
         ITEM_FAVORITE = 0,
         ITEM_COMPLETED,
+        ITEM_SPEEDRUN,
+        ITEM_MANAGE,
         ITEM_COUNT
     };
 
@@ -36,6 +38,9 @@ private:
     bool _completed = false;
     bool _initialFavorite = false;
     bool _initialCompleted = false;
+    bool _hasManage = false;
+
+    void ApplyPending();
 
     QuickActionsBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,

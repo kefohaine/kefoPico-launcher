@@ -15,6 +15,7 @@
 // leave the live file truncated (see SaveAsync)
 #define GAME_DATA_TEMP_PATH   GAME_DATA_DIR "/stats.tmp"
 #define KEY_GAMES             "games"
+#define KEY_SPEEDRUN_GAME     "speedrunGame"
 #define KEY_GAME_CODE         "gameCode"
 #define KEY_FAVORITE          "favorite"
 #define KEY_COMPLETED         "completed"
@@ -191,6 +192,17 @@ void JsonGameDataService::RecordLaunch(const char* fileName, const char* gameCod
     _version++;
 }
 
+void JsonGameDataService::SetSpeedrunGame(const char* fileName)
+{
+    String<char, FF_LFN_BUF> value;
+    if (fileName && fileName[0] != 0)
+        value = fileName;
+    if (strcmp(_speedrunGame.GetString(), value.GetString()) == 0)
+        return;
+    _speedrunGame = value;
+    _version++;
+}
+
 void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
 {
     // The file existed but this run could not read it, so memory holds at most
@@ -207,6 +219,8 @@ void JsonGameDataService::SaveAsync(TaskQueueBase* ioTaskQueue)
     // pointers into _entries, which a concurrent mutation could reallocate if
     // this ran on the IO thread. Only the finished byte buffer crosses threads.
     DynamicJsonDocument json(writePoolSize(_entryCount));
+    if (_speedrunGame.GetString()[0] != 0)
+        json[KEY_SPEEDRUN_GAME] = _speedrunGame.GetString();
     auto games = json[KEY_GAMES].to<JsonObject>();
     for (u32 i = 0; i < _entryCount; i++)
     {
@@ -360,6 +374,7 @@ void JsonGameDataService::Load()
         return;
     }
 
+    _speedrunGame = json[KEY_SPEEDRUN_GAME] | "";
     auto games = json[KEY_GAMES].as<JsonObjectConst>();
     if (games.isNull())
         return;
