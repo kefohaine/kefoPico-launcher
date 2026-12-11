@@ -35,11 +35,11 @@ void BannerListItemView::InitVram(const VramContext& vramContext)
 }
 
 void BannerListItemView::DrawBadges(GraphicsContext& graphicsContext,
-    int leftX, int rightX, int y) const
+    int leftX, int rightX, int y, bool rightAnchor) const
 {
     badges::Draw(graphicsContext, _badgeVram,
         _viewModel->IsFavorite(), _viewModel->IsCompleted(),
-        _viewModel->IsMostPlayed(), _viewModel->IsNew(), leftX, rightX, y);
+        _viewModel->IsMostPlayed(), _viewModel->IsNew(), leftX, rightX, y, rightAnchor);
 }
 
 void BannerListItemView::Update()

@@ -124,5 +124,5 @@ void CustomBannerListItemView::Draw(GraphicsContext& graphicsContext)
     }
 
     DrawBadges(graphicsContext, _position.x + X_OFFSET,
-        _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET);
+        _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET, true);
 }

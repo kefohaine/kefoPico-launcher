@@ -9,9 +9,9 @@ class IFontRepository;
 /// @brief The Quick Actions sheet A opens on a game: Favorite and Complete
 ///        toggles with checkboxes and a Yes/No state. Both toggle live and
 ///        persist with the rest of the game's marks.
-class GameActionsBottomSheetView : public MenuSheetView
+class QuickActionsBottomSheetView : public MenuSheetView
 {
-    SHARED_ONLY(GameActionsBottomSheetView)
+    SHARED_ONLY(QuickActionsBottomSheetView)
 
 public:
     void InitVram(const VramContext& vramContext) override;
@@ -36,7 +36,7 @@ private:
     bool _favorite = false;
     bool _completed = false;
 
-    GameActionsBottomSheetView(IRomBrowserController* romBrowserController,
+    QuickActionsBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);
 };

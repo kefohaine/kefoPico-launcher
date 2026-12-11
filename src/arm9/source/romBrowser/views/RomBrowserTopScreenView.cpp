@@ -236,10 +236,10 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         edgeOf(kFavoriteRed), kFavoriteRed };
     Marker markers[4] = { leaf, check, star, heart };
 
-    bool anyMarker = false;
+    int markerCount = 0;
     for (const auto& marker : markers)
-        anyMarker |= marker.show;
-    int clusterWidth = anyMarker ? 16 + 3 * MARKER_STRIDE : 0;
+        markerCount += marker.show ? 1 : 0;
+    int clusterWidth = markerCount ? 16 + (markerCount - 1) * MARKER_STRIDE : 0;
 
     // Icons sit one pixel down inside the 18 px pill, and on the point itself
     // when bare.
@@ -259,22 +259,19 @@ void RomBrowserTopScreenView::Draw(GraphicsContext& graphicsContext)
         x = chipX + (chipWidth - clusterWidth) / 2;
         DrawChip(graphicsContext, chipX, _launchInfoPosition.y, chipWidth, chipPaletteRow);
     }
-    // Fixed slots: a missing badge leaves its place empty.
-    int markerX[4];
-    for (int i = 0; i < 4; i++)
-        markerX[i] = x + i * MARKER_STRIDE;
     ViewContainer::Draw(graphicsContext);
-    for (int i = 0; i < 4; i++)
+    for (const auto& marker : markers)
     {
-        if (!markers[i].show)
+        if (!marker.show)
             continue;
         auto oams = graphicsContext.GetOamManager().AllocOams(1);
         u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-            GradientPalette(markers[i].from, markers[i].to), iconY, iconY + 16);
-        OamBuilder::OamWithSize<16, 16>(markerX[i], iconY, markers[i].vramOffset >> 7)
+            GradientPalette(marker.from, marker.to), iconY, iconY + 16);
+        OamBuilder::OamWithSize<16, 16>(x, iconY, marker.vramOffset >> 7)
             .WithPalette16(paletteRow)
             .WithPriority(graphicsContext.GetPriority())
             .Build(oams[0]);
+        x += MARKER_STRIDE;
     }
 }
 

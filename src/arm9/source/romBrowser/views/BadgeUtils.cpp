@@ -69,7 +69,7 @@ static Rgb<8, 8, 8> edgeOf(const Rgb<8, 8, 8>& tint)
 
 void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
     bool favorite, bool completed, bool mostPlayed, bool isNew,
-    int leftX, int rightX, int y)
+    int leftX, int rightX, int y, bool rightAnchor)
 {
     struct Marker
     {
@@ -78,37 +78,50 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
         Rgb<8, 8, 8> edge;
         Rgb<8, 8, 8> fill;
     };
-    // Fixed left-to-right slots: New, Completed, Favorite, Most Played.
-    // Missing markers keep their slot, so the order never shifts.
-    const Marker leaf = { isNew, offsets[3], edgeOf(kNewLeafColor), kNewLeafColor };
-    const Marker check = { completed, offsets[1], edgeOf(kCompletedGreen), kCompletedGreen };
-    const Marker star = { favorite, offsets[2], kStarOutlineColor, kStarFillColor };
-    const Marker heart = { mostPlayed, offsets[0], edgeOf(kFavoriteRed), kFavoriteRed };
-    const Marker markers[4] = { leaf, check, star, heart };
+    // Order is fixed; missing markers take no space and the ones after them
+    // move left, so the cluster fills its cell instead of leaving slots empty.
+    const Marker markers[4] =
+    {
+        { isNew, offsets[3], edgeOf(kNewLeafColor), kNewLeafColor },
+        { completed, offsets[1], edgeOf(kCompletedGreen), kCompletedGreen },
+        { favorite, offsets[2], kStarOutlineColor, kStarFillColor },
+        { mostPlayed, offsets[0], edgeOf(kFavoriteRed), kFavoriteRed }
+    };
 
-    // Shrink the stride only as far as needed to keep the four slots inside
-    // the cell; overlapping sprites beat badges hanging off the frame.
+    int count = 0;
+    for (const auto& marker : markers)
+        count += marker.show ? 1 : 0;
+    if (count == 0)
+        return;
+
     int available = rightX - leftX;
     int stride = STRIDE;
-    if (available > 0)
+    int width = SPRITE_SIZE + (count - 1) * stride;
+    if (count > 1 && width > available)
     {
-        int maxStride = (available - SPRITE_SIZE) / 3;
-        if (maxStride < stride)
-            stride = maxStride > 0 ? maxStride : 1;
+        stride = (available - SPRITE_SIZE) / (count - 1);
+        if (stride < 1)
+            stride = 1;
+        width = SPRITE_SIZE + (count - 1) * stride;
     }
-    int x = rightX - (SPRITE_SIZE + 3 * stride);
+
+    int x;
+    if (width <= available)
+        x = rightAnchor ? rightX - width : leftX + (available - width) / 2;
+    else
+        x = leftX;
+
     for (int i = 0; i < 4; i++)
     {
-        if (markers[i].show)
-        {
-            u32 paletteRow = GetBadgePalette(graphicsContext, i,
-                markers[i].edge, markers[i].fill);
-            auto oams = graphicsContext.GetOamManager().AllocOams(1);
-            OamBuilder::OamWithSize<SPRITE_SIZE, SPRITE_SIZE>(x, y, markers[i].vramOffset >> 7)
-                .WithPalette16(paletteRow)
-                .WithPriority(graphicsContext.GetPriority())
-                .Build(oams[0]);
-        }
+        if (!markers[i].show)
+            continue;
+        u32 paletteRow = GetBadgePalette(graphicsContext, i,
+            markers[i].edge, markers[i].fill);
+        auto oams = graphicsContext.GetOamManager().AllocOams(1);
+        OamBuilder::OamWithSize<SPRITE_SIZE, SPRITE_SIZE>(x, y, markers[i].vramOffset >> 7)
+            .WithPalette16(paletteRow)
+            .WithPriority(graphicsContext.GetPriority())
+            .Build(oams[0]);
         x += stride;
     }
 }

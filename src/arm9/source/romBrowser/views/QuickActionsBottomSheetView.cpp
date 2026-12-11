@@ -10,9 +10,9 @@
 #include "romBrowser/views/SheetUtils.h"
 #include "services/gamedata/IGameDataService.h"
 #include "romBrowser/FileInfo.h"
-#include "GameActionsBottomSheetView.h"
+#include "QuickActionsBottomSheetView.h"
 
-GameActionsBottomSheetView::GameActionsBottomSheetView(
+QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     IRomBrowserController* romBrowserController,
     const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository)
@@ -22,10 +22,10 @@ GameActionsBottomSheetView::GameActionsBottomSheetView(
 {
     SetTitleEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddItem(I18n::Get(Str::FavoriteChip), "", MenuItemView::Layout::Menu, nullptr);
-    AddItem(I18n::Get(Str::Complete), "", MenuItemView::Layout::Menu, nullptr);
+    AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::Menu, nullptr);
 }
 
-void GameActionsBottomSheetView::InitVram(const VramContext& vramContext)
+void QuickActionsBottomSheetView::InitVram(const VramContext& vramContext)
 {
     MenuSheetView::InitVram(vramContext);
 
@@ -43,7 +43,7 @@ void GameActionsBottomSheetView::InitVram(const VramContext& vramContext)
     }
 }
 
-void GameActionsBottomSheetView::Update()
+void QuickActionsBottomSheetView::Update()
 {
     MenuSheetView::Update();
 
@@ -65,7 +65,7 @@ void GameActionsBottomSheetView::Update()
     }
 }
 
-void GameActionsBottomSheetView::Activate(int index)
+void QuickActionsBottomSheetView::Activate(int index)
 {
     const auto& fileInfo = _romBrowserController->GetTriggerFileInfo();
     if (index == ITEM_FAVORITE)
@@ -74,7 +74,7 @@ void GameActionsBottomSheetView::Activate(int index)
         _romBrowserController->ToggleCompleted(fileInfo);
 }
 
-void GameActionsBottomSheetView::Close()
+void QuickActionsBottomSheetView::Close()
 {
     _romBrowserController->HideGameActions();
 }

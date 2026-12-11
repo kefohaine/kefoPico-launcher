@@ -113,7 +113,7 @@ private:
     char _bigStepLetter[2] = {};
     /// @brief Most played file name, cached by game data version.
     mutable u32 _mostPlayedVersion = 0xFFFFFFFF;
-    mutable char _mostPlayedFileName[64] = {};
+    mutable char _mostPlayedFileName[FF_LFN_BUF + 1] = {};
     volatile bool _isAtRoot = true;
     TCHAR _triggerGameCode[8];
 

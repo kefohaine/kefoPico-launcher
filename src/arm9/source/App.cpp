@@ -32,7 +32,7 @@
 #include "romBrowser/views/SettingsBottomSheetView.h"
 #include "romBrowser/views/AccessibilityBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
-#include "romBrowser/views/GameActionsBottomSheetView.h"
+#include "romBrowser/views/QuickActionsBottomSheetView.h"
 #include "romBrowser/FileType/FileType.h"
 #include "romBrowser/views/BadgeUtils.h"
 #include "services/settings/RomBrowserSortMode.h"
@@ -520,7 +520,7 @@ void App::HandleHideGameInfoTrigger()
 
 void App::HandleShowGameActionsTrigger()
 {
-    auto gameActionsDialog = GameActionsBottomSheetView::CreateShared(
+    auto gameActionsDialog = QuickActionsBottomSheetView::CreateShared(
         &_romBrowserController,
         &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(gameActionsDialog));
