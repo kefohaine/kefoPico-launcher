@@ -116,11 +116,20 @@ void AccessibilityBottomSheetView::Activate(int index)
 
     if (index == ITEM_AUDIO_FEEDBACK)
     {
-        // A plain toggle: on gives the action cue, off is silent, and the
-        // setting is written when the sheet closes.
+        // Live: on gives the action cue, off is silent, and the setting is
+        // written immediately.
         _audioFeedback = !_audioFeedback;
+        _uiSounds->SetProfile(_audioFeedback ? SoundProfile::On : SoundProfile::Off);
         if (_audioFeedback)
             PlayUiSound(UiSound::Action);
+        _settings->GetAppSettings().uiSounds = SoundProfileSetting(
+            _audioFeedback ? SoundProfile::On : SoundProfile::Off);
+        IAppSettingsService* settings = _settings;
+        _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
+        {
+            settings->Save();
+            return TaskResult<void>::Completed();
+        });
         return;
     }
 
@@ -158,18 +167,6 @@ bool AccessibilityBottomSheetView::ApplyLanguageIfChanged()
 
 void AccessibilityBottomSheetView::Close()
 {
-    _uiSounds->SetProfile(_audioFeedback ? SoundProfile::On : SoundProfile::Off);
-    _settings->GetAppSettings().uiSounds = SoundProfileSetting(
-        _audioFeedback ? SoundProfile::On : SoundProfile::Off);
-
     if (!ApplyLanguageIfChanged())
-    {
-        IAppSettingsService* settings = _settings;
-        _viewModel->GetIoTaskQueue()->Enqueue([settings] (const vu8& cancelRequested)
-        {
-            settings->Save();
-            return TaskResult<void>::Completed();
-        });
         _viewModel->CloseAccessibility();
-    }
 }
