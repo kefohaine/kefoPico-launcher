@@ -9,7 +9,6 @@
 #include "gui/VramContext.h"
 #include "gui/input/InputProvider.h"
 #include "BadgeUtils.h"
-#include "crownIcon.h"
 #include "MarkerColors.h"
 #include "IconGridItemView.h"
 
@@ -21,8 +20,7 @@ void IconGridItemView::InitVram(const VramContext& vramContext)
         _iconVramOffset = objVramManager->Alloc(FILE_ICON_VRAM_SIZE);
         _iconVram = objVramManager->GetVramAddress(_iconVramOffset);
         badges::Upload(*objVramManager, _badgeVram);
-        _crownVram = objVramManager->Alloc(crownIconTilesLen);
-        dma_ntrCopy32(3, crownIconTiles, objVramManager->GetVramAddress(_crownVram), crownIconTilesLen);
+        badges::UploadFrame(*objVramManager, _frameVram);
     }
 }
 
@@ -44,19 +42,14 @@ void IconGridItemView::DrawBadges(GraphicsContext& graphicsContext,
         _viewModel->IsMostPlayed(), _viewModel->IsNew(), leftX, rightX, y);
 }
 
-void IconGridItemView::DrawCrown(GraphicsContext& graphicsContext, int rightX, int bottomY) const
+void IconGridItemView::DrawFrame(GraphicsContext& graphicsContext,
+    int left, int top, int right, int bottom) const
 {
-    if (!_viewModel->IsMostPlayed())
-        return;
-    int x = rightX - 16;
-    int y = bottomY - 16;
-    u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-        GradientPalette(kStarOutlineColor, kStarFillColor), y, y + 16);
-    auto oams = graphicsContext.GetOamManager().AllocOams(1);
-    OamBuilder::OamWithSize<16, 16>(x, y, _crownVram >> 7)
-        .WithPalette16(paletteRow)
-        .WithPriority(graphicsContext.GetPriority())
-        .Build(oams[0]);
+    if (_viewModel->IsMostPlayed())
+    {
+        badges::DrawFrame(graphicsContext, _frameVram[0], _frameVram[1],
+            left, top, right, bottom);
+    }
 }
 
 bool IconGridItemView::HandleInput(const InputProvider& inputProvider, FocusManager& focusManager)

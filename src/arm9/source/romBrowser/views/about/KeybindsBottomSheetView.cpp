@@ -29,6 +29,7 @@ static const struct { const char* button; Str buttonText; Str action; } kCommand
     { "A",       Str::Count,           Str::KeyOpen },
     { "B",       Str::Count,           Str::KeyClose },
     { "X",       Str::Count,           Str::FavoriteChip },
+    { "Y",       Str::Count,           Str::KeyComingSoon },
     { nullptr,   Str::BindingArrows,   Str::KeyNavigate },
     { nullptr,   Str::BindingTriggers, Str::KeyInitials },
     { "START",   Str::Count,           Str::KeyStartGame },

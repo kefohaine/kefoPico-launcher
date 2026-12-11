@@ -8,7 +8,7 @@
 #include "gui/VramContext.h"
 #include "gui/IVramManager.h"
 #include "audio/UiSoundService.h"
-#include "controllerAltIcon.h"
+#include "controllerIcon.h"
 #include "flagUk.h"
 #include "flagFrance.h"
 #include "flagGermany.h"
@@ -31,8 +31,8 @@ AccessibilityBottomSheetView::AccessibilityBottomSheetView(DisplaySettingsViewMo
     , _selectedLanguageIndex(CurrentLanguageIndex())
     , _audioFeedback(uiSounds->GetProfile() == SoundProfile::On)
 {
-    static const Icon kKeybindsIcon = { controllerAltIconTiles, controllerAltIconTilesLen };
-    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRight, nullptr);
+    static const Icon kKeybindsIcon = { controllerIconTiles, controllerIconTilesLen };
+    AddItem(I18n::Get(Str::Language), "", MenuItemView::Layout::MenuIconRightWide, nullptr);
     AddItem(I18n::Get(Str::AudioFeedback), "", MenuItemView::Layout::MenuIconRight, nullptr);
     AddItem(I18n::Get(Str::Keybinds), "", MenuItemView::Layout::MenuIconRight, &kKeybindsIcon);
 }

@@ -984,8 +984,13 @@ void App::HandleInput()
             _toast->Show(I18n::Get(Str::Unavailable));
     }
     else if (!_dialogPresenter.IsBottomSheetVisible() &&
+        !(_romBrowserBottomScreenView &&
+            _romBrowserBottomScreenView->IsAppBarFocused(_focusManager)) &&
         _inputRepeater.Triggered(InputKey::Start))
     {
+        // START belongs to the browser, not to the app bar: pressing it while
+        // Back, About or Filter is focused must not launch the game that was
+        // hovered before.
         _romBrowserController.LaunchSelectedGame();
     }
     else if (!_dialogPresenter.IsBottomSheetVisible() &&

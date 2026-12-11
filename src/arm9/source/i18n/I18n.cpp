@@ -78,6 +78,7 @@ namespace
         { Str::KeyNavigate, { "Navigate the menu", "Parcourir le menu", "Menü navigieren", "Naviga il menu", "Navegar por el menú" } },
         { Str::KeyInitials, { "Leap by initial", "Sauter par initiale", "Nach Initiale springen", "Salta per iniziale", "Saltar por inicial" } },
         { Str::KeyRandom, { "Random game in the folder", "Jeu aléatoire du dossier", "Zufallsspiel im Ordner", "Gioco casuale nella cartella", "Juego aleatorio de la carpeta" } },
+        { Str::KeyComingSoon, { "Coming soon..", "Bientôt..", "Demnächst..", "In arrivo..", "Próximamente.." } },
         { Str::KeyStartGame, { "Start game", "Démarrer le jeu", "Spiel starten", "Avvia gioco", "Iniciar juego" } },
         { Str::BindingArrows, { "Arrows", "Flèches", "Richtungen", "Frecce", "Flechas" } },
         { Str::BindingTriggers, { "Triggers", "Gâchettes", "Schulter", "Grilletti", "Gatillos" } },

@@ -10,7 +10,6 @@
 #include "gui/PaletteManager.h"
 #include "gui/palette/GradientPalette.h"
 #include "BadgeUtils.h"
-#include "crownIcon.h"
 #include "MarkerColors.h"
 #include "BannerListItemView.h"
 
@@ -32,9 +31,10 @@ void BannerListItemView::InitVram(const VramContext& vramContext)
     BannerView::InitVram(vramContext);
     const auto objVramManager = vramContext.GetObjVramManager();
     if (objVramManager)
+    {
         badges::Upload(*objVramManager, _badgeVram);
-        _crownVram = objVramManager->Alloc(crownIconTilesLen);
-        dma_ntrCopy32(3, crownIconTiles, objVramManager->GetVramAddress(_crownVram), crownIconTilesLen);
+        badges::UploadFrame(*objVramManager, _frameVram);
+    }
 }
 
 void BannerListItemView::DrawBadges(GraphicsContext& graphicsContext,
@@ -45,19 +45,14 @@ void BannerListItemView::DrawBadges(GraphicsContext& graphicsContext,
         _viewModel->IsMostPlayed(), _viewModel->IsNew(), leftX, rightX, y);
 }
 
-void BannerListItemView::DrawCrown(GraphicsContext& graphicsContext, int rightX, int bottomY) const
+void BannerListItemView::DrawFrame(GraphicsContext& graphicsContext,
+    int left, int top, int right, int bottom) const
 {
-    if (!_viewModel->IsMostPlayed())
-        return;
-    int x = rightX - 16;
-    int y = bottomY - 16;
-    u32 paletteRow = graphicsContext.GetPaletteManager().AllocRow(
-        GradientPalette(kStarOutlineColor, kStarFillColor), y, y + 16);
-    auto oams = graphicsContext.GetOamManager().AllocOams(1);
-    OamBuilder::OamWithSize<16, 16>(x, y, _crownVram >> 7)
-        .WithPalette16(paletteRow)
-        .WithPriority(graphicsContext.GetPriority())
-        .Build(oams[0]);
+    if (_viewModel->IsMostPlayed())
+    {
+        badges::DrawFrame(graphicsContext, _frameVram[0], _frameVram[1],
+            left, top, right, bottom);
+    }
 }
 
 void BannerListItemView::Update()

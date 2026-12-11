@@ -26,3 +26,13 @@ namespace badges
         bool favorite, bool completed, bool mostPlayed, bool isNew,
         int leftX, int rightX, int y);
 }
+
+namespace badges
+{
+    /// @brief Draws a red 1 px frame around a game cell or cover using the
+    ///        horizontal and vertical line sprites from UploadFrameLines.
+    void UploadFrame(IVramManager& vramManager, u32 offsets[2]);
+
+    void DrawFrame(GraphicsContext& graphicsContext, u32 horizontalVram, u32 verticalVram,
+        int left, int top, int right, int bottom);
+}

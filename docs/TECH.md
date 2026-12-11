@@ -222,8 +222,10 @@ boot.
 Menu sounds are generated at runtime (no sampled console audio) and played on
 sound channels 2 and 5, so they mix with the background music streaming on
 channels 0 and 1. The Audio Feedback row in Settings switches soft, low sine
-cues off or on: an action cue, a cancel cue and a launch cue. Turning the row
-on plays the action cue; turning it off is silent.
+cues off or on: an action cue, a cancel cue and a launch cue, all with smooth
+attack and release envelopes and phase-continuous pitch changes (the launch
+cue is a rising four-note arpeggio). Turning the row on plays the action cue;
+turning it off is silent.
 
 ### Appearance icon and preview
 

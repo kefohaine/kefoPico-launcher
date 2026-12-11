@@ -102,10 +102,11 @@ protected:
     SharedPtr<LabelView> _thirdLine;
     RomBrowserItemInputHandler _inputHandler;
     u32 _badgeVram[4] = {};
-    u32 _crownVram = 0;
+    u32 _frameVram[2] = {};
 
     void DrawBadges(GraphicsContext& graphicsContext, int leftX, int rightX, int y) const;
-    void DrawCrown(GraphicsContext& graphicsContext, int rightX, int bottomY) const;
+    void DrawFrame(GraphicsContext& graphicsContext,
+        int left, int top, int right, int bottom) const;
 
     BannerListItemView(std::unique_ptr<IRomBrowserItemViewModel> viewModel, SharedPtr<LabelView> firstLine,
         SharedPtr<LabelView> secondLine, SharedPtr<LabelView> thirdLine);

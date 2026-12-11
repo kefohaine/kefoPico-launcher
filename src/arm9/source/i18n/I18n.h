@@ -70,6 +70,7 @@ enum class Str : u16
     KeyNavigate,
     KeyInitials,
     KeyRandom,
+    KeyComingSoon,
     KeyStartGame,
     BindingArrows,
     BindingTriggers,

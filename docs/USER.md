@@ -15,9 +15,10 @@ and the launcher's own `_pico/` folder and `_picoboot.nds` are not listed there.
 | A | Open a folder or another file, or the selected game's actions sheet. |
 | B | Close the open sheet; in the browser, go up a folder (not at the drive root). |
 | X | Toggle the selected game's favorite mark. |
+| Y | Coming soon. |
 | Arrows | Navigate the menu. |
 | L / R | Jump straight to the next/previous initial's first game in name-sorted folders and toast the initial; with Recent sorting the toast says Unavailable. |
-| START | Start the selected game. |
+| START | Start the selected game (only while the browser, not the app bar, holds focus). |
 | SELECT | Pick a random game, show it, then launch it a second later. |
 
 ## Filter
@@ -92,8 +93,9 @@ browser draws the same markers as the top screen on each game's cell and in
 the top strip, always in the order New, Completed, Favorite, Most Played (a
 missing mark leaves its slot empty): a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
-heart for the most-launched game. The most-played game also wears a gold crown
-at the bottom-right corner of its cell.
+heart for the most-launched game. The most-played game's frame is outlined in
+the same red, on both screens, while its icon and the navigation highlight keep
+their usual colours.
 
 **A** on a game opens its actions sheet. Its title is the file name without
 `.nds` or its parenthesised region tags; names too long for the sheet scroll.

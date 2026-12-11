@@ -44,33 +44,43 @@ void UiSoundService::Play(UiSound sound)
     ipc_sendFifoMessage(IPC_CHANNEL_SOUND, (u32)&_commands[(u32)sound]);
 }
 
+// A smooth, click-free ramp from 0 to 1 (Q16), shaped like a raised cosine.
+static u32 SmoothStepQ16(u32 pos, u32 length)
+{
+    if (length == 0 || pos >= length)
+        return 65536;
+    u32 t = (u32)(((u64)pos << 16) / length);
+    u32 curved = (u32)(((u64)t * t * (3u * 65536u - 2u * t)) >> 32);
+    return curved;
+}
+
 u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 dutyPercent)
 {
     s16* out = _samples[(u32)sound];
     u32 duration;
     s32 amplitude;
-    u32 frequency = baseFrequency;
-    u32 frequency2 = baseFrequency;
-    u32 secondHalf = 0;
+    u32 releaseStart;
 
     switch (sound)
     {
         case UiSound::Action:
-            duration = 1638; // ~100 ms
-            amplitude = 9000;
-            frequency2 = baseFrequency + baseFrequency / 4;
-            secondHalf = duration * 11 / 20;
+            // A short, soft note that leans upward: a confirmation, not a beep.
+            duration = 1200; // ~73 ms
+            amplitude = 9500;
+            releaseStart = duration * 2 / 5;
             break;
         case UiSound::Cancel:
-            duration = 1310; // ~80 ms
+            // The same voice stepping down, so cancel reads as an inverse.
+            duration = 1000; // ~61 ms
             amplitude = 7500;
-            frequency = baseFrequency * 3 / 4;
-            frequency2 = frequency;
+            releaseStart = duration * 3 / 10;
             break;
         case UiSound::Launch:
         default:
-            duration = 7200; // ~440 ms fanfare
+            // A warm four-note arpeggio that resolves on the octave.
+            duration = 7600; // ~464 ms
             amplitude = 12000;
+            releaseStart = duration * 7 / 10;
             break;
     }
 
@@ -78,37 +88,68 @@ u32 UiSoundService::Generate(UiSound sound, u32 baseFrequency, bool square, u32 
     if (attack < 1)
         attack = 1;
 
+    // Phase is tracked and accumulated instead of recomputed from the sample
+    // index, so a pitch bend or a new arpeggio note never jumps the waveform
+    // and clicks. The frequency itself is smoothed for the same reason.
+    u32 phase = 0;
+    s32 frequency = (s32)(sound == UiSound::Cancel ? baseFrequency * 3 / 4
+        : sound == UiSound::Launch ? baseFrequency * 2 / 3
+        : baseFrequency);
+
     for (u32 i = 0; i < duration; i++)
     {
-        u32 freq = (secondHalf && i >= secondHalf) ? frequency2 : frequency;
-        if (sound == UiSound::Cancel)
+        s32 target;
+        if (sound == UiSound::Action)
         {
-            freq = freq - freq * i / (duration * 3);
+            // A whole tone up, eased over the whole cue.
+            target = (s32)baseFrequency +
+                (s32)(((u64)(baseFrequency / 8) * SmoothStepQ16(i, duration)) >> 16);
         }
-        else if (sound == UiSound::Launch)
+        else if (sound == UiSound::Cancel)
         {
-            // A five-step rising arpeggio ending on the octave.
-            u32 step = i * 5 / duration;
-            freq = step == 0 ? baseFrequency / 2
-                : step == 1 ? baseFrequency * 3 / 4
-                : step == 2 ? baseFrequency
-                : step == 3 ? baseFrequency * 3 / 2
-                : baseFrequency * 2;
+            // Down a fourth, easing out toward a softer pitch.
+            target = (s32)(baseFrequency * 3 / 4) -
+                (s32)(((u64)(baseFrequency / 4) * SmoothStepQ16(i, duration)) >> 16);
         }
+        else
+        {
+            // Notes at 2/3, 5/6, 1 and 4/3 of the base, the last one held.
+            u32 step = i * 20 / duration;
+            target = step < 4 ? (s32)(baseFrequency * 2 / 3)
+                : step < 8 ? (s32)(baseFrequency * 5 / 6)
+                : step < 11 ? (s32)baseFrequency
+                : (s32)(baseFrequency * 4 / 3);
+        }
+        frequency += (target - frequency) >> 3;
+
+        u32 increment = (u32)(((u64)(u32)frequency * 64 * 65536) / SAMPLE_RATE);
+        phase += increment;
 
         s32 wave;
-        u32 phase = (i * freq) % SAMPLE_RATE;
         if (square)
-            wave = (phase * 100 < SAMPLE_RATE * dutyPercent) ? 32767 : -32767;
+        {
+            u32 position = (phase >> 16) & 63;
+            wave = (position * 100 < 64 * dutyPercent) ? 32767 : -32767;
+        }
         else
-            wave = sSine[phase * 64 / SAMPLE_RATE];
+        {
+            // Linear interpolation between the 64 sine steps keeps the high
+            // notes smooth instead of stepping from one table entry to the next.
+            u32 position = (phase >> 16) & 63;
+            u32 frac = phase & 0xFFFF;
+            s32 s0 = sSine[position];
+            s32 s1 = sSine[(position + 1) & 63];
+            wave = s0 + (s32)(((s64)(s1 - s0) * frac) >> 16);
+        }
 
-        s32 envelope = sound == UiSound::Launch
-            ? 256 - (s32)i * 180 / (s32)duration
-            : (s32)(duration - i) * 256 / (s32)duration;
-        if (i < attack)
-            envelope = envelope * (s32)i / (s32)attack;
-        out[i] = (s16)(wave * amplitude / 32767 * envelope / 256);
+        u32 attackQ16 = SmoothStepQ16(i, attack);
+        u32 releaseQ16 = i >= releaseStart
+            ? SmoothStepQ16(duration - 1 - i, duration - releaseStart)
+            : 65536;
+        u32 envelope = (u32)(((u64)attackQ16 * releaseQ16) >> 16);
+
+        s32 gain = (s32)(((s64)amplitude * envelope) >> 16);
+        out[i] = (s16)((s32)wave * gain / 32767);
     }
 
     return duration;

@@ -123,8 +123,9 @@ void MaterialBannerListItemView::Draw(GraphicsContext& graphicsContext)
         _icon->Draw(graphicsContext, frontColor);
     }
 
+    DrawFrame(graphicsContext, _position.x - 2, _position.y - 2,
+        _position.x + 205, _position.y + 46);
     DrawBadges(graphicsContext, _position.x - 2, _position.x + 203, _position.y - 2);
-    DrawCrown(graphicsContext, _position.x + 203, _position.y + 44);
 }
 
 BannerListItemView::VramToken MaterialBannerListItemView::UploadGraphics(const VramContext& vramContext)
