@@ -37,8 +37,7 @@ void MenuSheetView::AddItem(const char* name, const char* stateText,
         return;
 
     _items[_itemCount] = MenuItemView::CreateShared(this, _itemCount, _geometry.itemWidth,
-        name, stateText, _materialColorScheme->primary, _materialColorScheme, _fontRepository,
-        layout);
+        name, stateText, _materialColorScheme, _fontRepository, layout);
     _icons[_itemCount] = icon ? *icon : Icon { nullptr, 0 };
     AddChildTail(_items[_itemCount].GetPointer());
     _itemCount++;

@@ -1,8 +1,6 @@
 #include "common.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
-#include "checkboxChecked.h"
-#include "checkboxUnchecked.h"
 #include "gui/VramContext.h"
 #include "gui/IVramManager.h"
 #include "romBrowser/views/SheetUtils.h"
@@ -27,14 +25,10 @@ void FiltersBottomSheetView::InitVram(const VramContext& vramContext)
     const auto objVramManager = vramContext.GetObjVramManager();
     if (!objVramManager)
         return;
-    _uncheckedIconVram = sheet::LoadSprite(*objVramManager,
-        checkboxUncheckedTiles, checkboxUncheckedTilesLen);
-    _checkedIconVram = sheet::LoadSprite(*objVramManager,
-        checkboxCheckedTiles, checkboxCheckedTilesLen);
+    _checkbox.Upload(*objVramManager);
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        GetItem(i)->SetIconVramOffset(_uncheckedIconVram);
-        GetItem(i)->SetIconVisible(true);
+        _checkbox.Apply(*GetItem(i), false);
     }
 }
 
@@ -53,8 +47,7 @@ void FiltersBottomSheetView::Update()
     GetItem(ITEM_NEW)->SetStateText(I18n::Get(enabled[ITEM_NEW] ? Str::On : Str::Off));
     for (int i = 0; i < ITEM_COUNT; i++)
     {
-        GetItem(i)->SetIconVramOffset(enabled[i] ? _checkedIconVram : _uncheckedIconVram);
-        GetItem(i)->SetIconVisible(true);
+        _checkbox.Apply(*GetItem(i), enabled[i]);
     }
 }
 

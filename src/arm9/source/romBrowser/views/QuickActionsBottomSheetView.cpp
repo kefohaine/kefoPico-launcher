@@ -18,14 +18,14 @@ QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     static const Icon kSaveIcon = { gameCardIconTiles, gameCardIconTilesLen };
     AddItem(I18n::Get(Str::Save), nullptr, MenuItemView::Layout::Menu, &kSaveIcon);
     AddItem(I18n::Get(Str::Attributes), nullptr, MenuItemView::Layout::Menu, &kAttributesIcon);
-    GetItem(ITEM_SAVE_SLOT)->SetPlaysNavigationCue(true);
+    GetItem(ITEM_SAVE)->SetPlaysNavigationCue(true);
     GetItem(ITEM_ATTRIBUTES)->SetPlaysNavigationCue(true);
 }
 
 void QuickActionsBottomSheetView::Activate(int index)
 {
-    if (index == ITEM_SAVE_SLOT)
-        _romBrowserController->ShowSaveSlot(_romBrowserController->GetTriggerFileInfo());
+    if (index == ITEM_SAVE)
+        _romBrowserController->ShowSave(_romBrowserController->GetTriggerFileInfo());
     else if (index == ITEM_ATTRIBUTES)
         _romBrowserController->ShowAttributes(_romBrowserController->GetTriggerFileInfo());
 }

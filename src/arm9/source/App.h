@@ -70,9 +70,6 @@ private:
     // empty-folder probe (issue #6), and 2048 turned out to be tight enough
     // for that recursion to plausibly overrun it on real hardware - see
     // SdFolderFactory.cpp's own stack-usage comments for the accounting.
-    // The save mirror walks the saves tree with FatFs Directory/File objects
-    // on the stack (a File alone is ~576 bytes) and copies each save with two
-    // more; 4 KB overflowed as soon as a real save existed.
     u32 _ioTaskThreadStack[16384 / 4];
     TaskQueue<32, sizeof(TaskBase) + 32> _bgTaskQueue;
     u32 _bgTaskThreadStack[2048 / 4];
@@ -157,8 +154,8 @@ private:
     void HandleHideGameActionsTrigger();
     void HandleShowAttributesTrigger();
     void HandleHideAttributesTrigger();
-    void HandleShowSaveSlotTrigger();
-    void HandleHideSaveSlotTrigger();
+    void HandleShowSaveTrigger();
+    void HandleHideSaveTrigger();
     void HandleShowCheatsTrigger();
     void HandleShowDisplaySettingsTrigger();
     void HandleHideDisplaySettingsTrigger();

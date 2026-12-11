@@ -61,20 +61,15 @@ public:
     void SetIconVisible(bool visible) { _showIcon = visible; }
     /// @brief Uses the given 16 colours for the icon instead of the row tint.
     void SetIconPalette(const u16* colors) { _iconPalette = colors; }
-    void ClearIconPalette() { _iconPalette = nullptr; }
     void SetSelectorVramOffset(u32 vramOffset) { _selectorVramOffset = vramOffset; }
 
-    /// @brief A filter that is on draws its name and icon in its color.
-    void SetActive(bool active) { _active = active; }
     void SetVisible(bool visible) { _visible = visible; }
-    void SetActiveColor(const Rgb<8, 8, 8>& color) { _activeColor = color; }
 
     /// @brief Off is faded and inert.
     void SetEnabled(bool enabled) { _enabled = enabled; }
 
     /// @brief Changes the text at the end, for an item made with one.
     void SetStateText(const char* stateText) { _stateLabel->SetText(stateText); }
-    void SetNameText(const char* name) { _nameLabel->SetText(name); }
 
     void SetPlaysNavigationCue(bool opens) { _playsNavigationCue = opens; }
     bool PlaysNavigationCue() const override { return _playsNavigationCue; }
@@ -86,7 +81,7 @@ private:
     int _nameX;
     int _stateWidth;
     bool _iconOnRight;
-    Rgb<8, 8, 8> _activeColor;    const MaterialColorScheme* _materialColorScheme;
+    const MaterialColorScheme* _materialColorScheme;
     SharedPtr<Label2DView> _nameLabel;
     /// Small gray text at the end of the item, when one was given.
     SharedPtr<Label2DView> _stateLabel;
@@ -95,7 +90,6 @@ private:
     u32 _selectorVramOffset = 0;
     bool _hasIcon = false;
     bool _showIcon = true;
-    bool _active = false;
     bool _enabled = true;
     bool _visible = true;
     bool _playsNavigationCue = false;

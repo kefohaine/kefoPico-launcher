@@ -5,7 +5,7 @@ A lightweight Nintendo DS game launcher, forked from
 
 - ROM browser with filters, sorting, covers and per-game stats
 - Favorites, completed marks and launch tracking
-- Saves stay next to their ROM, like stock Pico Launcher
+- Saves stay next to their ROM; an optional Temporary slot is deleted at boot
 - Random launch on SELECT
 - Generated menu sounds, per-folder music, brightness control
 - Themes, cheats and file associations

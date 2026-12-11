@@ -44,9 +44,9 @@ public:
     void HideGameActions() override;
     void ShowAttributes(const FileInfo& fileInfo) override;
     void HideAttributes() override;
-    void ShowSaveSlot(const FileInfo& fileInfo) override;
-    void HideSaveSlot() override;
-    void SetSaveSlotChoice(const FileInfo& fileInfo, bool temporary) override;
+    void ShowSave(const FileInfo& fileInfo) override;
+    void HideSave() override;
+    void SetSaveChoice(const FileInfo& fileInfo, bool temporary) override;
     bool IsTemporarySaveSelected(const FileInfo& fileInfo) const override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;

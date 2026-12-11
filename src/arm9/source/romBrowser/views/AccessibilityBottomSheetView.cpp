@@ -14,8 +14,6 @@
 #include "flagGermany.h"
 #include "flagItaly.h"
 #include "flagSpain.h"
-#include "checkboxChecked.h"
-#include "checkboxUnchecked.h"
 #include "i18n/I18n.h"
 #include "romBrowser/views/SheetUtils.h"
 #include "AccessibilityBottomSheetView.h"
@@ -64,13 +62,8 @@ void AccessibilityBottomSheetView::InitVram(const VramContext& vramContext)
     _flagVram[2] = sheet::LoadSprite(*objVramManager, flagGermanyTiles, flagGermanyTilesLen);
     _flagVram[3] = sheet::LoadSprite(*objVramManager, flagItalyTiles, flagItalyTilesLen);
     _flagVram[4] = sheet::LoadSprite(*objVramManager, flagSpainTiles, flagSpainTilesLen);
-    _uncheckedIconVram = sheet::LoadSprite(*objVramManager,
-        checkboxUncheckedTiles, checkboxUncheckedTilesLen);
-    _checkedIconVram = sheet::LoadSprite(*objVramManager,
-        checkboxCheckedTiles, checkboxCheckedTilesLen);
-    GetItem(ITEM_AUDIO_FEEDBACK)->SetIconVramOffset(
-        _audioFeedback ? _checkedIconVram : _uncheckedIconVram);
-    GetItem(ITEM_AUDIO_FEEDBACK)->SetIconVisible(true);
+    _checkbox.Upload(*objVramManager);
+    _checkbox.Apply(*GetItem(ITEM_AUDIO_FEEDBACK), _audioFeedback);
 }
 
 void AccessibilityBottomSheetView::Update()
@@ -93,9 +86,7 @@ void AccessibilityBottomSheetView::Update()
     languageItem->SetStateText(_selectedLanguageIndex == 0 ? I18n::Get(Str::System) : "");
 
     auto audioItem = GetItem(ITEM_AUDIO_FEEDBACK);
-    audioItem->SetIconVramOffset(
-        _audioFeedback ? _checkedIconVram : _uncheckedIconVram);
-    audioItem->SetIconVisible(true);
+    _checkbox.Apply(*audioItem, _audioFeedback);
     audioItem->SetStateText(I18n::Get(_audioFeedback ? Str::Yes : Str::No));
 
     if (_pendingRestart)

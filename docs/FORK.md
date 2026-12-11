@@ -27,12 +27,12 @@ are listed.
 ## Changed
 
 - App bar is Back, Filter and About; Settings and Cheats open from About as
-  sheets, with an Accessibility sheet (Language, Audio Feedback, Keybinds)
+  sheets, with an Accessibility sheet (Keybinds, Audio Feedback, Language)
   inside Settings. Recently played is a sort mode. Filter has On/Off toggles for
   Favorites, Completed and New, showing the union when several are on.
-- Save handling is back to the stock Pico Launcher behavior: saves stay next to
-  their ROM and kefoPico does not manage them. `settings.json` no longer reads or
-  writes `saveLocation`.
+- Save handling is back to the stock Pico Launcher behavior, with one exception:
+  the Save sheet's Temporary slot uses `/_pico/temporary.sav` and deletes it at
+  boot. `settings.json` no longer reads or writes `saveLocation`.
 - `gamedata.json` is now `stats.json`.
 - `stats.json` drops `playSeconds`, `playMinutes`, `gameLanguage` and the
   `session*` keys; `exitCombo` is no longer read from settings.

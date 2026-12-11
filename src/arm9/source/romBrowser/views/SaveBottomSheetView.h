@@ -1,16 +1,17 @@
 #pragma once
 #include "core/SharedPtr.h"
 #include "MenuSheetView.h"
+#include "SheetUtils.h"
 #include "romBrowser/IRomBrowserController.h"
 
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief Chooses the save slot for the next launch: Main (persistent) or
+/// @brief Chooses the save slot for the next launch: Default (persistent) or
 ///        Temporary (/_pico/temporary.sav, deleted at boot).
-class SaveSlotBottomSheetView : public MenuSheetView
+class SaveBottomSheetView : public MenuSheetView
 {
-    SHARED_ONLY(SaveSlotBottomSheetView)
+    SHARED_ONLY(SaveBottomSheetView)
 
 public:
     void InitVram(const VramContext& vramContext) override;
@@ -36,10 +37,9 @@ private:
     const char* _lastDescription = nullptr;
     SharedPtr<Label2DView> _descriptionLabel;
     SharedPtr<Label2DView> _hintLabel;
-    u32 _checkedIconVram = 0;
-    u32 _uncheckedIconVram = 0;
+    sheet::CheckboxSprites _checkbox;
 
-    SaveSlotBottomSheetView(IRomBrowserController* romBrowserController,
+    SaveBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);
 };

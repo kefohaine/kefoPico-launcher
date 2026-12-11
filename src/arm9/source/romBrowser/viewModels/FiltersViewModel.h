@@ -22,24 +22,21 @@ public:
     {
         _favoritesFilter = !_favoritesFilter;
         _changed = true;
-        if (_favoritesFilter)
-            PlayUiSound(UiSound::Action);
+        PlayToggleCue(_favoritesFilter);
     }
 
     void ToggleCompleted()
     {
         _completedFilter = !_completedFilter;
         _changed = true;
-        if (_completedFilter)
-            PlayUiSound(UiSound::Action);
+        PlayToggleCue(_completedFilter);
     }
 
     void ToggleNew()
     {
         _newFilter = !_newFilter;
         _changed = true;
-        if (_newFilter)
-            PlayUiSound(UiSound::Action);
+        PlayToggleCue(_newFilter);
     }
 
     void Close()

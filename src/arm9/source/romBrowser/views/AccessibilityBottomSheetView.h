@@ -1,6 +1,7 @@
 #pragma once
 #include "core/SharedPtr.h"
 #include "MenuSheetView.h"
+#include "SheetUtils.h"
 #include "../viewModels/DisplaySettingsViewModel.h"
 #include "services/settings/SoundProfile.h"
 
@@ -37,8 +38,7 @@ private:
     IAppSettingsService* _settings;
     UiSoundService* _uiSounds;
     u32 _flagVram[5] = {};
-    u32 _checkedIconVram = 0;
-    u32 _uncheckedIconVram = 0;
+    sheet::CheckboxSprites _checkbox;
     int _selectedLanguageIndex = 0;
     bool _audioFeedback = false;
     bool _pendingRestart = false;

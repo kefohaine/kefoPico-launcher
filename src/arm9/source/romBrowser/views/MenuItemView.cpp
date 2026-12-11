@@ -25,15 +25,15 @@
 #define SELECTOR_WIDTH      64
 
 MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const char* name,
-    const char* stateText, const Rgb<8, 8, 8>& activeColor,
-    const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository, Layout layout)
+    const char* stateText, const MaterialColorScheme* materialColorScheme,
+    const IFontRepository* fontRepository, Layout layout)
     : _sheet(sheet), _index(index), _width(width)
     , _nameX((layout == Layout::MenuIconRight ||
         layout == Layout::MenuIconRightWide) ? 8 : NAME_DX)
     , _stateWidth(layout == Layout::MenuIconRightWide ? 88 : STATE_WIDTH)
     , _iconOnRight(layout == Layout::MenuIconRight ||
         layout == Layout::MenuIconRightWide)
-    , _activeColor(activeColor), _materialColorScheme(materialColorScheme)
+    , _materialColorScheme(materialColorScheme)
 {
     int trailing = (stateText ? _stateWidth : 0) + (_iconOnRight ? ICON_SIZE + 4 : 0);
     int nameWidth = width - _nameX - 4 - trailing;
@@ -104,8 +104,6 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
     Rgb<8, 8, 8> nameColor = _materialColorScheme->onSurface;
     if (!_enabled)
         tint = nameColor = _materialColorScheme->outline;
-    else if (_active)
-        tint = nameColor = _activeColor;
     if (_enabled && IsFocused())
         tint = _materialColorScheme->primary;
 
@@ -115,7 +113,7 @@ void MenuItemView::Draw(GraphicsContext& graphicsContext)
     {
         _stateLabel->SetBackgroundColor(back);
         _stateLabel->SetForegroundColor(_enabled
-            ? (_active ? _activeColor : _materialColorScheme->onSurfaceVariant)
+            ? _materialColorScheme->onSurfaceVariant
             : _materialColorScheme->outline);
     }
     ViewContainer::Draw(graphicsContext);

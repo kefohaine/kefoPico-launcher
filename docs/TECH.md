@@ -50,11 +50,11 @@ inset (`Border`, 16 px), content width (224 px), title/row/menu heights and the
 
 Saves are left to Pico Loader's stock behavior: the launcher sets no
 `savePath`, so the game's save stays next to its ROM (`<game name>.sav`).
-kefoPico does not copy, mirror, synchronize or delete save files.
+kefoPico does not manage saves, except for deleting `/_pico/temporary.sav` at boot.
 
-The Save Slot sheet chooses between the main next-to-ROM save and
-`/_pico/temporary.sav`. Main leaves `savePath` empty; Temporary sets it for the
-next launch of that game. The choice lives in memory only and is never written
+The Save sheet chooses between the next-to-ROM save and
+`/_pico/temporary.sav`. Default leaves `savePath` empty; Temporary sets it for
+the next launch of that game. The choice lives in memory only and is never written
 to `stats.json`. At boot, `temporary.sav` is deleted whenever it exists.
 
 ## Game data
@@ -96,7 +96,7 @@ launcher omits any key holding its default value.
 | `completed` | bool | `true` | Marked as completed. Absent means not completed. |
 | `launchCount` | number | > 0 | How many times the game was launched. |
 | `lastPlayed` | string | non-empty | `"YYYY-MM-DD HH:MM"`, 24-hour clock. Lexicographic order equals chronological order. |
-| `path` | string | non-empty | Full path at the last launch. Kept for tools; the library scans the card live instead of using it. |
+| `path` | string | non-empty | Full path at the last launch. Kept for tools; the browser scans the card live instead of using it. |
 
 An entry with no recorded data is pruned on the next write.
 

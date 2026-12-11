@@ -1,6 +1,7 @@
 #pragma once
 #include "core/SharedPtr.h"
 #include "MenuSheetView.h"
+#include "SheetUtils.h"
 #include "romBrowser/IRomBrowserController.h"
 
 class MaterialColorScheme;
@@ -31,8 +32,7 @@ private:
     IRomBrowserController* _romBrowserController;
     bool _favorite;
     bool _completed;
-    u32 _checkedIconVram = 0;
-    u32 _uncheckedIconVram = 0;
+    sheet::CheckboxSprites _checkbox;
 
     AttributesBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,

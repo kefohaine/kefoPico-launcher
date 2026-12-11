@@ -41,8 +41,8 @@ browser.
 **Settings** has **Accessibility**, **Display** and **Appearance** rows.
 **Accessibility** holds the accessibility and feedback options described below.
 
-Sheet changes apply when the sheet is closed, except for the Display sheet's
-brightness buttons and Audio Feedback, which apply immediately.
+Sheet changes apply when the sheet closes, except Display brightness, Audio
+Feedback and Attributes, which apply immediately.
 
 ## Accessibility
 
@@ -91,8 +91,8 @@ In addition to the stock layout and sort choices:
 
 Marks belong to the ROM file name: moving keeps them, renaming starts over. The
 browser draws the same markers as the top screen on each game's cell and in
-the top strip, always in the order New, Completed, Favorite, Most Played (a
-missing mark leaves its slot empty): a filled teal leaf for a game never
+the top strip, always in the order New, Completed, Favorite, Most Played:
+a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
 heart for the most-launched game.
 
@@ -105,8 +105,9 @@ heart for the most-launched game.
 **Save** opens the sheet with two mutually exclusive choices:
 
 - **Default** — the persistent next-to-ROM save, for personal progression.
-- **Temporary** — `/_pico/temporary.sav`, deleted every time the launcher boots.
-  Useful for speedrunning, testing and debugging. Only one game can hold it.
+- **Temporary** — a separate slot at `/_pico/temporary.sav`, deleted at every
+  boot. Useful for speedrunning, testing and debugging. Only one game can have
+  it selected at a time.
 
 Plain text above the choices describes the selected option, and a second line
 under them says “Can only be selected for one game.” when Temporary is active.
@@ -141,8 +142,7 @@ Saves stay next to their ROM, exactly as the stock launcher keeps them:
 | `launchTracking` | `false` stops launch counts and dates. |
 | `uiLanguage` | `system` (default), `english`, `french`, `german`, `italian` or `spanish`. |
 
-Files opened through `fileAssociations` count as games for marks and the
-library. If stock Pico Launcher rewrites `settings.json`, these keys return to
+Files opened through `fileAssociations` count as games for marks and counts. If stock Pico Launcher rewrites `settings.json`, these keys return to
 their defaults; `stats.json` is kept.
 
 ## Data

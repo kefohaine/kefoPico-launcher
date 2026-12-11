@@ -6,7 +6,7 @@
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief The Actions sheet: Attributes and Save Slot.
+/// @brief The Actions sheet: Save and Attributes.
 class QuickActionsBottomSheetView : public MenuSheetView
 {
     SHARED_ONLY(QuickActionsBottomSheetView)
@@ -20,7 +20,7 @@ protected:
 private:
     enum Item
     {
-        ITEM_SAVE_SLOT = 0,
+        ITEM_SAVE = 0,
         ITEM_ATTRIBUTES,
         ITEM_COUNT
     };

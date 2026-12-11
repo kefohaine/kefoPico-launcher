@@ -238,19 +238,19 @@ void RomBrowserController::HideAttributes()
     _stateMachine.Fire(RomBrowserStateTrigger::HideAttributes);
 }
 
-void RomBrowserController::ShowSaveSlot(const FileInfo& fileInfo)
+void RomBrowserController::ShowSave(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);
     PlayUiSound(UiSound::Action);
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowSaveSlot);
+    _stateMachine.Fire(RomBrowserStateTrigger::ShowSave);
 }
 
-void RomBrowserController::HideSaveSlot()
+void RomBrowserController::HideSave()
 {
-    _stateMachine.Fire(RomBrowserStateTrigger::HideSaveSlot);
+    _stateMachine.Fire(RomBrowserStateTrigger::HideSave);
 }
 
-void RomBrowserController::SetSaveSlotChoice(const FileInfo& fileInfo, bool temporary)
+void RomBrowserController::SetSaveChoice(const FileInfo& fileInfo, bool temporary)
 {
     if (temporary)
     {

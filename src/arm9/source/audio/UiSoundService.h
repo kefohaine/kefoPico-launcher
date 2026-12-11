@@ -53,3 +53,10 @@ extern UiSoundService* gUiSoundService;
 
 /// @brief Plays \p sound when the active service has a style selected.
 void PlayUiSound(UiSound sound);
+
+/// @brief The shared cue rule for on/off controls: on speaks, off stays quiet.
+inline void PlayToggleCue(bool on)
+{
+    if (on)
+        PlayUiSound(UiSound::Action);
+}

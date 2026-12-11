@@ -7,6 +7,7 @@
 class ViewContainer;
 class IFontRepository;
 class IVramManager;
+class MenuItemView;
 
 /// @brief Helpers shared by the bottom sheets: the label and sprite-vram
 ///        boilerplate that every sheet used to copy.
@@ -22,4 +23,14 @@ namespace sheet
     /// @return The vram offset of the sprite.
     u32 LoadSprite(IVramManager& vramManager, const unsigned int* tiles,
         u32 tilesLength);
+
+    /// @brief The shared checked/unchecked checkbox pair used by toggle rows.
+    struct CheckboxSprites
+    {
+        u32 checkedVram = 0;
+        u32 uncheckedVram = 0;
+
+        void Upload(IVramManager& vramManager);
+        void Apply(MenuItemView& item, bool checked) const;
+    };
 }

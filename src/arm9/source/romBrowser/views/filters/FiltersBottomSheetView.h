@@ -1,6 +1,7 @@
 #pragma once
 #include "core/SharedPtr.h"
 #include "romBrowser/views/MenuSheetView.h"
+#include "romBrowser/views/SheetUtils.h"
 #include "romBrowser/viewModels/FiltersViewModel.h"
 
 class MaterialColorScheme;
@@ -29,8 +30,7 @@ private:
     };
 
     SharedPtr<FiltersViewModel> _viewModel;
-    u32 _uncheckedIconVram = 0;
-    u32 _checkedIconVram = 0;
+    sheet::CheckboxSprites _checkbox;
 
     FiltersBottomSheetView(SharedPtr<FiltersViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);

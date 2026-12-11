@@ -1,8 +1,6 @@
 #include "common.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
-#include "checkboxChecked.h"
-#include "checkboxUnchecked.h"
 #include "gui/VramContext.h"
 #include "gui/IVramManager.h"
 #include "romBrowser/views/SheetUtils.h"
@@ -34,16 +32,9 @@ void AttributesBottomSheetView::InitVram(const VramContext& vramContext)
     const auto objVramManager = vramContext.GetObjVramManager();
     if (!objVramManager)
         return;
-    _uncheckedIconVram = sheet::LoadSprite(*objVramManager,
-        checkboxUncheckedTiles, checkboxUncheckedTilesLen);
-    _checkedIconVram = sheet::LoadSprite(*objVramManager,
-        checkboxCheckedTiles, checkboxCheckedTilesLen);
-    GetItem(ITEM_FAVORITE)->SetIconVramOffset(
-        _favorite ? _checkedIconVram : _uncheckedIconVram);
-    GetItem(ITEM_COMPLETED)->SetIconVramOffset(
-        _completed ? _checkedIconVram : _uncheckedIconVram);
-    GetItem(ITEM_FAVORITE)->SetIconVisible(true);
-    GetItem(ITEM_COMPLETED)->SetIconVisible(true);
+    _checkbox.Upload(*objVramManager);
+    _checkbox.Apply(*GetItem(ITEM_FAVORITE), _favorite);
+    _checkbox.Apply(*GetItem(ITEM_COMPLETED), _completed);
 }
 
 void AttributesBottomSheetView::Update()
@@ -51,10 +42,8 @@ void AttributesBottomSheetView::Update()
     MenuSheetView::Update();
     GetItem(ITEM_FAVORITE)->SetStateText(I18n::Get(_favorite ? Str::Yes : Str::No));
     GetItem(ITEM_COMPLETED)->SetStateText(I18n::Get(_completed ? Str::Yes : Str::No));
-    GetItem(ITEM_FAVORITE)->SetIconVramOffset(
-        _favorite ? _checkedIconVram : _uncheckedIconVram);
-    GetItem(ITEM_COMPLETED)->SetIconVramOffset(
-        _completed ? _checkedIconVram : _uncheckedIconVram);
+    _checkbox.Apply(*GetItem(ITEM_FAVORITE), _favorite);
+    _checkbox.Apply(*GetItem(ITEM_COMPLETED), _completed);
 }
 
 void AttributesBottomSheetView::Activate(int index)
