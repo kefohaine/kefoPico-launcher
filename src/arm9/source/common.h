@@ -1,5 +1,13 @@
 #pragma once
 #include <nds/ndstypes.h>
+// libtwl and libnds both declare the interrupt registers. Pull libtwl's
+// declaration in first and forget it, so a later libnds header can define the
+// same names without a redefinition warning, and libtwl's own header (already
+// consumed above) stays quiet when other includes reach it again.
+#include <libtwl/rtos/rtosIrq.h>
+#undef REG_IME
+#undef REG_IE
+#undef REG_IF
 #include "fat/ff.h"
 
 #ifdef __cplusplus
