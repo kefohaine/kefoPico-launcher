@@ -18,7 +18,7 @@ std::unique_ptr<UsrCheatRepository> UsrCheatRepositoryFactory::FromUsrCheatDat(c
             // say it is missing and run with the empty repository.
             if (result == FR_NO_FILE || result == FR_NO_PATH)
             {
-                LOG_INFO("%s is missing; cheats are unavailable\n", usrCheatDatPath);
+                LOG_WARNING("%s is missing; cheats are unavailable\n", usrCheatDatPath);
             }
             else
             {
