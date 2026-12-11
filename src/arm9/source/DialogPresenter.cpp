@@ -8,6 +8,7 @@
 #include "gui/materialDesign.h"
 #include "gui/GraphicsContext.h"
 #include "audio/UiSoundService.h"
+#include "gui/views/ToastView.h"
 #include "DialogPresenter.h"
 
 DialogPresenter::DialogPresenter(FocusManager* focusManager, StackVramManager* vramManager)
@@ -21,6 +22,9 @@ void DialogPresenter::ShowDialog(SharedPtr<DialogView> dialog)
 {
     if (_nextDialog)
         return;
+    // A sheet takes the screen; an older toast must not sit over it.
+    if (gToastView)
+        gToastView->Hide();
     _nextDialog = std::move(dialog);
     // A sheet opening a sheet (About -> Settings/Cheats) must not try to
     // show the new one over the old: close the old one first and let Update

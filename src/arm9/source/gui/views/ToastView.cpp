@@ -129,6 +129,14 @@ void ToastView::Show(const char* text)
     _progressAnimator.Goto(PROGRESS_MAX, FADE_IN_FRAMES, &md::sys::motion::easing::emphasizedDecelerate);
 }
 
+void ToastView::Hide()
+{
+    _state = State::Hidden;
+    _alpha = 0;
+    _holdFrames = 0;
+    _wantWindow = false;
+}
+
 void ToastView::Update()
 {
     if (_state == State::Hidden)

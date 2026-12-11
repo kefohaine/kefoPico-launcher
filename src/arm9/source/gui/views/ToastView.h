@@ -34,6 +34,9 @@ public:
     /// message is the one they care about least.
     void Show(const char* text);
 
+    /// @brief Hides the current message immediately; used when a sheet opens.
+    void Hide();
+
     void InitVram(const VramContext& vramContext) override;
     void Update() override;
     void Draw(GraphicsContext& graphicsContext) override;
