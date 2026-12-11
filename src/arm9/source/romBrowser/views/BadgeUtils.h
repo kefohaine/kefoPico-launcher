@@ -19,8 +19,10 @@ namespace badges
     /// @brief Uploads the four marker sprites into \p offsets (heart, check, star, leaf).
     void Upload(IVramManager& vramManager, u32 offsets[4]);
 
-    /// @brief Draws every marker in one cluster right-aligned at \p rightX.
+    /// @brief Draws every marker in one fixed cluster between \p leftX and
+    ///        \p rightX, compressing the spacing (and overlapping the sprites)
+    ///        when the cell is too narrow for the full stride.
     void Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
         bool favorite, bool completed, bool mostPlayed, bool isNew,
-        int rightX, int y);
+        int leftX, int rightX, int y);
 }

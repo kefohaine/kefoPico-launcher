@@ -37,11 +37,12 @@ void BannerListItemView::InitVram(const VramContext& vramContext)
         dma_ntrCopy32(3, crownIconTiles, objVramManager->GetVramAddress(_crownVram), crownIconTilesLen);
 }
 
-void BannerListItemView::DrawBadges(GraphicsContext& graphicsContext, int rightX, int y) const
+void BannerListItemView::DrawBadges(GraphicsContext& graphicsContext,
+    int leftX, int rightX, int y) const
 {
     badges::Draw(graphicsContext, _badgeVram,
         _viewModel->IsFavorite(), _viewModel->IsCompleted(),
-        _viewModel->IsMostPlayed(), _viewModel->IsNew(), rightX, y);
+        _viewModel->IsMostPlayed(), _viewModel->IsNew(), leftX, rightX, y);
 }
 
 void BannerListItemView::DrawCrown(GraphicsContext& graphicsContext, int rightX, int bottomY) const

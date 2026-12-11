@@ -104,7 +104,7 @@ protected:
     u32 _badgeVram[4] = {};
     u32 _crownVram = 0;
 
-    void DrawBadges(GraphicsContext& graphicsContext, int rightX, int y) const;
+    void DrawBadges(GraphicsContext& graphicsContext, int leftX, int rightX, int y) const;
     void DrawCrown(GraphicsContext& graphicsContext, int rightX, int bottomY) const;
 
     BannerListItemView(std::unique_ptr<IRomBrowserItemViewModel> viewModel, SharedPtr<LabelView> firstLine,

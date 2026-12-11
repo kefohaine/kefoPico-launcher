@@ -68,7 +68,8 @@ static Rgb<8, 8, 8> edgeOf(const Rgb<8, 8, 8>& tint)
 }
 
 void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
-    bool favorite, bool completed, bool mostPlayed, bool isNew, int rightX, int y)
+    bool favorite, bool completed, bool mostPlayed, bool isNew,
+    int leftX, int rightX, int y)
 {
     struct Marker
     {
@@ -85,7 +86,17 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
     const Marker heart = { mostPlayed, offsets[0], edgeOf(kFavoriteRed), kFavoriteRed };
     const Marker markers[4] = { leaf, check, star, heart };
 
-    int x = rightX - (SPRITE_SIZE + 3 * STRIDE);
+    // Shrink the stride only as far as needed to keep the four slots inside
+    // the cell; overlapping sprites beat badges hanging off the frame.
+    int available = rightX - leftX;
+    int stride = STRIDE;
+    if (available > 0)
+    {
+        int maxStride = (available - SPRITE_SIZE) / 3;
+        if (maxStride < stride)
+            stride = maxStride > 0 ? maxStride : 1;
+    }
+    int x = rightX - (SPRITE_SIZE + 3 * stride);
     for (int i = 0; i < 4; i++)
     {
         if (markers[i].show)
@@ -98,6 +109,6 @@ void badges::Draw(GraphicsContext& graphicsContext, const u32 offsets[4],
                 .WithPriority(graphicsContext.GetPriority())
                 .Build(oams[0]);
         }
-        x += STRIDE;
+        x += stride;
     }
 }

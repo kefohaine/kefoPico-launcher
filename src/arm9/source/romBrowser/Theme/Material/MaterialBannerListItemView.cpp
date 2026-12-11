@@ -123,7 +123,7 @@ void MaterialBannerListItemView::Draw(GraphicsContext& graphicsContext)
         _icon->Draw(graphicsContext, frontColor);
     }
 
-    DrawBadges(graphicsContext, _position.x + 203, _position.y - 2);
+    DrawBadges(graphicsContext, _position.x - 2, _position.x + 203, _position.y - 2);
     DrawCrown(graphicsContext, _position.x + 203, _position.y + 44);
 }
 

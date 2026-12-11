@@ -36,11 +36,12 @@ void IconGridItemView::Update()
     }
 }
 
-void IconGridItemView::DrawBadges(GraphicsContext& graphicsContext, int rightX, int y) const
+void IconGridItemView::DrawBadges(GraphicsContext& graphicsContext,
+    int leftX, int rightX, int y) const
 {
     badges::Draw(graphicsContext, _badgeVram,
         _viewModel->IsFavorite(), _viewModel->IsCompleted(),
-        _viewModel->IsMostPlayed(), _viewModel->IsNew(), rightX, y);
+        _viewModel->IsMostPlayed(), _viewModel->IsNew(), leftX, rightX, y);
 }
 
 void IconGridItemView::DrawCrown(GraphicsContext& graphicsContext, int rightX, int bottomY) const

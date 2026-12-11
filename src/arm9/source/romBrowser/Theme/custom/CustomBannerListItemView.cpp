@@ -123,6 +123,7 @@ void CustomBannerListItemView::Draw(GraphicsContext& graphicsContext)
         _icon->Draw(graphicsContext, _customThemeInfo->bannerListIconInfo.GetBlendColor());
     }
 
-    DrawBadges(graphicsContext, _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET);
+    DrawBadges(graphicsContext, _position.x + X_OFFSET,
+        _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET);
     DrawCrown(graphicsContext, _position.x + X_OFFSET + WIDTH, _position.y + Y_OFFSET + HEIGHT);
 }
