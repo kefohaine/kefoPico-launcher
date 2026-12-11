@@ -106,7 +106,7 @@ heart for the most-launched game.
 
 - **Default** — the persistent next-to-ROM save, for personal progression.
 - **Temporary** — a separate slot at `/_pico/temporary.sav`, deleted at every
-  boot. Useful for speedrunning, testing and debugging. Only one game can have
+  boot. Useful for speedrunning, sharing and debugging. Only one game can have
   it selected at a time.
 
 Plain text above the choices describes the selected option, and a second line
