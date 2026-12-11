@@ -24,8 +24,8 @@ AttributesBottomSheetView::AttributesBottomSheetView(
 
     const auto* entry = _romBrowserController->GetGameDataService()->GetEntry(
         _romBrowserController->GetTriggerFileInfo().GetFileName());
-    _favorite = _initialFavorite = entry && entry->favorite;
-    _completed = _initialCompleted = entry && entry->completed;
+    _favorite = entry && entry->favorite;
+    _completed = entry && entry->completed;
 }
 
 void AttributesBottomSheetView::InitVram(const VramContext& vramContext)
@@ -59,26 +59,20 @@ void AttributesBottomSheetView::Update()
 
 void AttributesBottomSheetView::Activate(int index)
 {
+    const auto& fileInfo = _romBrowserController->GetTriggerFileInfo();
     if (index == ITEM_FAVORITE)
     {
         _favorite = !_favorite;
-        if (_favorite)
-            PlayUiSound(UiSound::Action);
+        _romBrowserController->ToggleFavorite(fileInfo);
     }
     else if (index == ITEM_COMPLETED)
     {
         _completed = !_completed;
-        if (_completed)
-            PlayUiSound(UiSound::Action);
+        _romBrowserController->ToggleCompleted(fileInfo);
     }
 }
 
 void AttributesBottomSheetView::Close()
 {
-    const auto& fileInfo = _romBrowserController->GetTriggerFileInfo();
-    if (_favorite != _initialFavorite)
-        _romBrowserController->ToggleFavorite(fileInfo, nullptr, false);
-    if (_completed != _initialCompleted)
-        _romBrowserController->ToggleCompleted(fileInfo, nullptr, false);
     _romBrowserController->HideAttributes();
 }

@@ -99,9 +99,8 @@ heart for the most-launched game.
 **A** on a game opens the **Actions** sheet with **Save** and
 **Attributes**.
 
-**Attributes** holds **Favorite** and **Completed**, each with its icon at the
-left and **Yes** or **No** at the right. Picking one flips its state; the change
-is applied when the sheet closes.
+**Attributes** holds **Favorite** and **Completed** toggles with **Yes** or
+**No** at the right. Picking one flips its state and applies immediately.
 
 **Save** opens the sheet with two mutually exclusive choices:
 

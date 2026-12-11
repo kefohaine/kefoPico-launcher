@@ -31,8 +31,6 @@ private:
     IRomBrowserController* _romBrowserController;
     bool _favorite;
     bool _completed;
-    bool _initialFavorite;
-    bool _initialCompleted;
     u32 _checkedIconVram = 0;
     u32 _uncheckedIconVram = 0;
 
