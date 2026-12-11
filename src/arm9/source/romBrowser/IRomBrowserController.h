@@ -60,6 +60,7 @@ public:
     virtual void HideGameActions() = 0;
     virtual void ShowSpeedrun(const FileInfo& fileInfo) = 0;
     virtual void HideSpeedrun() = 0;
+    virtual void LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void ShowAccessibility() = 0;

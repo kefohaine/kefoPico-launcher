@@ -44,6 +44,7 @@ public:
     void HideGameActions() override;
     void ShowSpeedrun(const FileInfo& fileInfo) override;
     void HideSpeedrun() override;
+    void LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode = nullptr) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void ShowAccessibility() override;
@@ -150,6 +151,8 @@ private:
     QueueTask<void> _launchCheckTask;
     /// @brief The answer, written by the task before it completes.
     volatile LaunchRefusal _launchRefusal = LaunchRefusal::None;
+    /// @brief Empty for a normal launch, otherwise the loader's save path.
+    char _launchSavePath[256] = {};
     char _launchRefusedText[64] = "";
     bool _saveSettingsPending = false;
     std::unique_ptr<CoverRepository> _coverRepository;
@@ -168,6 +171,7 @@ private:
     const FileInfo* GetSelectedGame() const;
     /// @brief The game code of an entry of the folder, when its file info is loaded.
     const char* FindGameCode(int index) const;
+    void LaunchWithSave(const FileInfo& fileInfo, const char* gameCode, const char* savePath);
     /// @brief On a DS or DS Lite, an nds file may be a DSi-only game that can't run there.
     bool IsDsiOnlyCheckNeeded() const;
     /// @brief Records the launch and hands the game to the loader.

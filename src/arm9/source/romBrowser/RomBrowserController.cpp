@@ -42,9 +42,23 @@ void RomBrowserController::NavigateToPath(const TCHAR* name)
 
 void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* gameCode)
 {
+    LaunchWithSave(fileInfo, gameCode, nullptr);
+}
+
+void RomBrowserController::LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode)
+{
+    LaunchWithSave(fileInfo, gameCode, "/_pico/speedrun.sav");
+}
+
+void RomBrowserController::LaunchWithSave(const FileInfo& fileInfo, const char* gameCode,
+    const char* savePath)
+{
     _triggerFileInfo = FileInfo(fileInfo);
     StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
         sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
+    _launchSavePath[0] = 0;
+    if (savePath)
+        StringUtil::Copy(_launchSavePath, savePath, sizeof(_launchSavePath));
     _launchHoldFrames = LAUNCH_HOLD_FRAMES;
     _launchReady = false;
     PlayUiSound(UiSound::Launch);
@@ -791,7 +805,14 @@ void RomBrowserController::SetPicoLoaderParams() const
     loadParams->argumentsLength = 0;
     if (_triggerFileInfo.GetFileType()->TrySetLaunchParameters(loadParams, _navigatePath))
     {
-        // An empty savePath lets the loader keep the save next to the ROM.
+        // An empty savePath keeps the save next to the ROM; speedrun points it
+        // at the shared speedrun slot instead.
+        if (_launchSavePath[0] != 0)
+        {
+            f_mkdir("/_pico");
+            StringUtil::Copy(loadParams->savePath, _launchSavePath,
+                sizeof(loadParams->savePath));
+        }
         gProcessManager.Goto<PicoLoaderProcess>();
     }
     else

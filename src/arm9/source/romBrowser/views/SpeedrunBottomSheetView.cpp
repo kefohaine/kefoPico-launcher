@@ -28,8 +28,15 @@ SpeedrunBottomSheetView::SpeedrunBottomSheetView(
 
 void SpeedrunBottomSheetView::Activate(int index)
 {
-    // Visual only: the speedrun backend is disabled for now.
-    (void)index;
+    if (index == ITEM_NO)
+    {
+        _romBrowserController->HideSpeedrun();
+    }
+    else if (index == ITEM_YES)
+    {
+        _romBrowserController->LaunchSpeedrun(
+            _romBrowserController->GetTriggerFileInfo());
+    }
 }
 
 SharedPtr<View> SpeedrunBottomSheetView::MoveFocus(const SharedPtr<View>& currentFocus,
