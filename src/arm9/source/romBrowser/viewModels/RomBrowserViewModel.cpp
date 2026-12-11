@@ -41,13 +41,15 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
             break;
         }
     }
-    filterSortParams.favoritesFilter = romBrowserController->IsFavoritesFilterEnabled();
-    filterSortParams.completedFilter = romBrowserController->IsCompletedFilterEnabled();
-    filterSortParams.newFilter = romBrowserController->IsNewFilterEnabled();
-    filterSortParams.hideEmptyFolders = romBrowserController->GetRomBrowserDisplaySettings().hideEmptyFolders;
-    filterSortParams.hideSavesFolders = true;
-    filterSortParams.hideSystemEntries = romBrowserController->IsAtRoot();
-    filterSortParams.includeUnknownFiles = romBrowserController->IsPickingCheat();
+    bool pickingCheat = romBrowserController->IsPickingCheat();
+    filterSortParams.favoritesFilter = !pickingCheat && romBrowserController->IsFavoritesFilterEnabled();
+    filterSortParams.completedFilter = !pickingCheat && romBrowserController->IsCompletedFilterEnabled();
+    filterSortParams.newFilter = !pickingCheat && romBrowserController->IsNewFilterEnabled();
+    filterSortParams.hideEmptyFolders = !pickingCheat &&
+        romBrowserController->GetRomBrowserDisplaySettings().hideEmptyFolders;
+    filterSortParams.hideSavesFolders = !pickingCheat;
+    filterSortParams.hideSystemEntries = !pickingCheat && romBrowserController->IsAtRoot();
+    filterSortParams.includeUnknownFiles = pickingCheat;
     filterSortParams.gameDataService = romBrowserController->GetGameDataService();
     u64 startTick = gTickCounter.GetValue();
     const auto& sdFolder = romBrowserController->GetSdFolder();
