@@ -32,6 +32,8 @@ private:
     int _languageIndex = 0;
     bool _languageChanged = false;
 
+    void SaveLanguage();
+
     AdvancedBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);

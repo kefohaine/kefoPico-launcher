@@ -90,23 +90,29 @@ void AdvancedBottomSheetView::Activate(int index)
     }
     else if (index == ITEM_CUSTOM_CHEATS)
     {
+        SaveLanguage();
         _romBrowserController->ShowCustomCheatPicker(
             _romBrowserController->GetTriggerFileInfo());
     }
 }
 
+void AdvancedBottomSheetView::SaveLanguage()
+{
+    if (!_languageChanged)
+        return;
+    _languageChanged = false;
+    const char* setting = _languageIndex == 0
+        ? "system" : I18n::LanguageSetting((Language)(_languageIndex - 1));
+    if (_romBrowserController->GetGameDataService()->SetCustomLanguage(
+        _romBrowserController->GetTriggerFileInfo().GetFileName(), setting))
+    {
+        _romBrowserController->GetGameDataService()->SaveAsync(
+            _romBrowserController->GetIoTaskQueue());
+    }
+}
+
 void AdvancedBottomSheetView::Close()
 {
-    if (_languageChanged)
-    {
-        const char* setting = _languageIndex == 0
-            ? "system" : I18n::LanguageSetting((Language)(_languageIndex - 1));
-        if (_romBrowserController->GetGameDataService()->SetCustomLanguage(
-            _romBrowserController->GetTriggerFileInfo().GetFileName(), setting))
-        {
-            _romBrowserController->GetGameDataService()->SaveAsync(
-                _romBrowserController->GetIoTaskQueue());
-        }
-    }
+    SaveLanguage();
     _romBrowserController->HideAdvanced();
 }
