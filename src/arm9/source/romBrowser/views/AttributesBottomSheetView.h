@@ -13,6 +13,7 @@ class AttributesBottomSheetView : public MenuSheetView
     SHARED_ONLY(AttributesBottomSheetView)
 
 public:
+    void InitVram(const VramContext& vramContext) override;
     void Update() override;
     void Activate(int index) override;
 
@@ -32,6 +33,8 @@ private:
     bool _completed;
     bool _initialFavorite;
     bool _initialCompleted;
+    u32 _checkedIconVram = 0;
+    u32 _uncheckedIconVram = 0;
 
     AttributesBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,

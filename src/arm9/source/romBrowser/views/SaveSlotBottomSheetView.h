@@ -34,6 +34,7 @@ private:
 
     IRomBrowserController* _romBrowserController;
     bool _temporary;
+    const char* _lastDescription = nullptr;
     u32 _checkedIconVram = 0;
     u32 _uncheckedIconVram = 0;
 

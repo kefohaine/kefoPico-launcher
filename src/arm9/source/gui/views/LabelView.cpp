@@ -58,12 +58,24 @@ void LabelView::Update()
 
 void LabelView::SetTextBuffer(const char* text)
 {
+    // Re-setting the same text must not restart the marquee, or a caller that
+    // refreshes state text every frame would pin the label to its start.
+    if (text && strcmp(_textBuffer.get(), text) == 0)
+        return;
     StringUtil::Copy(_textBuffer.get(), text, _maxStringLength + 1);
     RestartMarquee();
 }
 
 void LabelView::SetTextBuffer(const char16_t* text)
 {
+    if (text)
+    {
+        u32 i = 0;
+        while (text[i] && _textBuffer[i] == text[i])
+            i++;
+        if (text[i] == 0 && _textBuffer[i] == 0)
+            return;
+    }
     StringUtil::Copy(_textBuffer.get(), text, _maxStringLength + 1);
     RestartMarquee();
 }
@@ -71,6 +83,20 @@ void LabelView::SetTextBuffer(const char16_t* text)
 void LabelView::SetTextBuffer(const char16_t* text, u32 length)
 {
     u32 copyLength = std::min(length, _maxStringLength);
+    bool same = _textBuffer[copyLength] == 0;
+    if (same)
+    {
+        for (u32 i = 0; i < copyLength; i++)
+        {
+            if (_textBuffer[i] != text[i])
+            {
+                same = false;
+                break;
+            }
+        }
+    }
+    if (same)
+        return;
     if (copyLength > 0)
         memcpy(_textBuffer.get(), text, copyLength * 2);
     _textBuffer[copyLength] = 0;

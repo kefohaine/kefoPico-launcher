@@ -54,8 +54,13 @@ void SaveSlotBottomSheetView::Update()
 {
     MenuSheetView::Update();
 
-    GetItem(ITEM_DESCRIPTION)->SetNameText(I18n::Get(
-        _temporary ? Str::TemporarySlotDescription : Str::MainSlotDescription));
+    const char* description = I18n::Get(
+        _temporary ? Str::TemporarySlotDescription : Str::MainSlotDescription);
+    if (description != _lastDescription)
+    {
+        _lastDescription = description;
+        GetItem(ITEM_DESCRIPTION)->SetNameText(description);
+    }
     GetItem(ITEM_MAIN)->SetIconVramOffset(
         _temporary ? _uncheckedIconVram : _checkedIconVram);
     GetItem(ITEM_TEMPORARY)->SetIconVramOffset(
