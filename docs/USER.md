@@ -101,8 +101,9 @@ heart for the most-launched game.
 one flips its state, and the change is applied when the sheet closes.
 
 **Speedrun** opens a confirmation sheet with an explanation and Yes/No rows.
-**Yes** launches the selected game on `/_pico/speedrun.sav`; **No** closes the
-sheet. The normal next-to-ROM save is left untouched.
+**Yes** shows the selected game in the browser, then runs the normal launch
+sequence on `/_pico/speedrun.sav`; **No** closes the sheet. The normal
+next-to-ROM save is left untouched.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.

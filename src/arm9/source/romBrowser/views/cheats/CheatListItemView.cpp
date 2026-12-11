@@ -20,7 +20,7 @@ CheatListItemView::CheatListItemView(SharedPtr<CheatsViewModel> viewModel, const
     , _vramOffsets(vramOffsets)
     , _materialColorScheme(materialColorScheme)
 {
-    _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+    _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     AddChildTail(_nameLabel.GetPointer());
 }
 
@@ -39,7 +39,7 @@ void CheatListItemView::Update()
     }
     else
     {
-        _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+        _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     }
     ViewContainer::Update();
 }

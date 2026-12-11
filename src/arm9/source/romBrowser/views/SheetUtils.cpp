@@ -13,7 +13,7 @@ SharedPtr<Label2DView> sheet::AddLabel(ViewContainer& parent,
         fontRepository->GetFont(fontType));
     label->SetHorizontalAlignment(alignment);
     if (ellipsis)
-        label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+        label->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     label->SetText(text);
     parent.AddChildTail(label.GetPointer());
     return label;

@@ -372,9 +372,23 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
             // refused one comes back to the browser, and the sheet must not
             // stay up over it
             auto previousState = _romBrowserController.GetStateMachine().GetPreviousState();
-            if (previousState == RomBrowserState::Filters ||
-                previousState == RomBrowserState::Speedrun)
+            if (previousState == RomBrowserState::Filters)
+            {
                 _dialogPresenter.CloseDialog();
+            }
+            else if (previousState == RomBrowserState::Speedrun)
+            {
+                // The launch cue already played; close silently, show the game
+                // the launch is for, and let the Launching state hold input.
+                auto& viewModel = _romBrowserController.GetRomBrowserViewModel();
+                if (viewModel.IsValid())
+                {
+                    int selectedItem = viewModel->GetSelectedItem();
+                    if (selectedItem >= 0)
+                        _romBrowserBottomScreenView->SelectItem(selectedItem);
+                }
+                _dialogPresenter.CloseDialog(false);
+            }
             break;
         }
         case RomBrowserStateTrigger::LaunchRefused:

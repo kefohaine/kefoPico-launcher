@@ -50,7 +50,7 @@ MenuItemView::MenuItemView(IMenuItemHost* sheet, int index, int width, const cha
     int nameWidth = width - _nameX - 4 - trailing;
     // 24 holds a save's name, which is up to 20 characters
     _nameLabel = Label2DView::CreateShared(nameWidth, 16, 24, fontRepository->GetFont(FontType::Regular10));
-    _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+    _nameLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     _nameLabel->SetText(name);
     AddChildTail(_nameLabel.GetPointer());
     if (stateText)

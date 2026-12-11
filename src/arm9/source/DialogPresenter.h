@@ -18,7 +18,7 @@ public:
     void ShowDialog(SharedPtr<DialogView> dialog);
 
     /// @brief Closes the current dialog.
-    void CloseDialog();
+    void CloseDialog(bool playCue = true);
 
     /// @brief Updates the dialog presenter.
     void Update();

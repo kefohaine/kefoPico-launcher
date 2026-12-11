@@ -77,7 +77,7 @@ protected:
     Rgb<8, 8, 8> _backgroundColor;
     Rgb<8, 8, 8> _foregroundColor;
     int _paletteRow = -1;
-    EllipsisStyle _ellipsisStyle = EllipsisStyle::None;
+    EllipsisStyle _ellipsisStyle = EllipsisStyle::Marquee;
     bool _a5i3;
     /// @brief Renders of this label in progress; Update leaves a label a task thread is rendering alone.
     volatile u8 _rendering = 0;

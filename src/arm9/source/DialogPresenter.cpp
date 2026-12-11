@@ -35,12 +35,13 @@ void DialogPresenter::ShowDialog(SharedPtr<DialogView> dialog)
     }
 }
 
-void DialogPresenter::CloseDialog()
+void DialogPresenter::CloseDialog(bool playCue)
 {
     if (!_currentDialog || _curState != State::BottomSheetVisible)
         return;
 
-    PlayUiSound(UiSound::Cancel);
+    if (playCue)
+        PlayUiSound(UiSound::Cancel);
     _newState = State::BottomSheetClosing;
 }
 

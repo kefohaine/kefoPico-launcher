@@ -72,7 +72,7 @@ CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewMode
 {
     _titleLabel->SetText(I18n::Get(Str::Cheats));
     _secondaryLabel->SetText(I18n::Get(Str::NoCheatFound));
-    _secondaryLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+    _secondaryLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     _descriptionLabel->SetEllipsisStyle(LabelView::EllipsisStyle::Marquee);
     _descriptionLabel->SetText("");
     _promptsLabel->SetText(I18n::Get(Str::AllOff));

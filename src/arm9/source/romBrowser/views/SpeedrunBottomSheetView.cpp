@@ -1,29 +1,55 @@
 #include "common.h"
 #include "themes/material/MaterialColorScheme.h"
+#include "themes/IFontRepository.h"
+#include "gui/materialDesign.h"
 #include "gui/FocusManager.h"
 #include "i18n/I18n.h"
 #include "SpeedrunBottomSheetView.h"
+
+namespace
+{
+    MenuSheetView::Geometry ParagraphGeometry()
+    {
+        auto geometry = MenuSheetView::DefaultGeometry();
+        geometry.itemsY += 3 * sheet::RowHeight + sheet::Spacing;
+        return geometry;
+    }
+}
 
 SpeedrunBottomSheetView::SpeedrunBottomSheetView(
     IRomBrowserController* romBrowserController,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
     : MenuSheetView(I18n::Get(Str::Speedrun), materialColorScheme, fontRepository,
-        DefaultGeometry())
+        ParagraphGeometry())
     , _romBrowserController(romBrowserController)
 {
-    // The explanation uses ordinary rows, the same widgets every working sheet
-    // draws; they are disabled so they never act.
-    static const Str kLines[3] =
+    AddItem(I18n::Get(Str::Yes), nullptr, MenuItemView::Layout::MenuIconRight);
+    AddItem(I18n::Get(Str::No), nullptr, MenuItemView::Layout::MenuIconRight);
+
+    static const Str kLineStrings[kLineCount] =
     {
         Str::SpeedrunLine1, Str::SpeedrunLine2, Str::SpeedrunLine3
     };
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < kLineCount; i++)
     {
-        AddItem(I18n::Get(kLines[i]), nullptr, MenuItemView::Layout::MenuIconRight);
-        GetItem(i)->SetEnabled(false);
+        _lines[i] = Label2DView::CreateShared(sheet::ContentWidth, sheet::RowHeight, 64,
+            fontRepository->GetFont(FontType::Regular10));
+        _lines[i]->SetText(I18n::Get(kLineStrings[i]));
+        _lines[i]->SetBackgroundColor(materialColorScheme->GetColor(
+            md::sys::color::surfaceContainerLow));
+        _lines[i]->SetForegroundColor(materialColorScheme->onSurfaceVariant);
+        AddChildTail(_lines[i].GetPointer());
     }
-    AddItem(I18n::Get(Str::Yes), nullptr, MenuItemView::Layout::MenuIconRight);
-    AddItem(I18n::Get(Str::No), nullptr, MenuItemView::Layout::MenuIconRight);
+}
+
+void SpeedrunBottomSheetView::Update()
+{
+    MenuSheetView::Update();
+    for (int i = 0; i < kLineCount; i++)
+    {
+        _lines[i]->SetPosition(sheet::TitleX,
+            _position.y + DefaultGeometry().itemsY + i * sheet::RowHeight);
+    }
 }
 
 void SpeedrunBottomSheetView::Activate(int index)
