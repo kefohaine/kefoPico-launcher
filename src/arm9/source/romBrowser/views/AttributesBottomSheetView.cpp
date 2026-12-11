@@ -4,6 +4,7 @@
 #include "starMarker.h"
 #include "checkMarker.h"
 #include "services/gamedata/IGameDataService.h"
+#include "romBrowser/FileInfo.h"
 #include "audio/UiSoundService.h"
 #include "i18n/I18n.h"
 #include "AttributesBottomSheetView.h"
