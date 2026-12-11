@@ -98,7 +98,6 @@ private:
     /// @param width A cell of the sheet.
     /// @param stateText Text at the end of the item, or nullptr for none.
     MenuItemView(IMenuItemHost* sheet, int index, int width, const char* name,
-        const char* stateText, const Rgb<8, 8, 8>& activeColor,
-        const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository,
-        Layout layout = Layout::Menu);
+        const char* stateText, const MaterialColorScheme* materialColorScheme,
+        const IFontRepository* fontRepository, Layout layout = Layout::Menu);
 };
