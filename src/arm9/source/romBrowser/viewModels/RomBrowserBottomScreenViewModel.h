@@ -20,6 +20,7 @@ public:
         return state == RomBrowserState::Browser
             || state == RomBrowserState::GameInfo
             || state == RomBrowserState::GameActions
+            || state == RomBrowserState::Speedrun
             || state == RomBrowserState::DisplaySettings
             || state == RomBrowserState::Accessibility
             || state == RomBrowserState::Display
