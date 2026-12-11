@@ -1,10 +1,7 @@
 #include "common.h"
-#include "core/mini-printf.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "gui/materialDesign.h"
-#include "gui/views/ToastView.h"
-#include "audio/UiSoundService.h"
 #include "i18n/I18n.h"
 #include "SpeedrunBottomSheetView.h"
 
@@ -19,20 +16,12 @@ namespace
 }
 
 SpeedrunBottomSheetView::SpeedrunBottomSheetView(
-    IRomBrowserController* romBrowserController, bool manage,
+    IRomBrowserController* romBrowserController,
     const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository)
-    : MenuSheetView(I18n::Get(manage ? Str::ManageSpeedrun : Str::Speedrun),
-        materialColorScheme, fontRepository,
-        manage ? DefaultGeometry() : ConfirmGeometry())
+    : MenuSheetView(I18n::Get(Str::Speedrun), materialColorScheme, fontRepository,
+        ConfirmGeometry())
     , _romBrowserController(romBrowserController)
-    , _manage(manage)
 {
-    if (_manage)
-    {
-        AddItem(I18n::Get(Str::EraseSave), nullptr, MenuItemView::Layout::MenuIconRight);
-        return;
-    }
-
     AddItem(I18n::Get(Str::Yes), nullptr, MenuItemView::Layout::MenuIconRight);
     AddItem(I18n::Get(Str::No), nullptr, MenuItemView::Layout::MenuIconRight);
 
@@ -57,8 +46,6 @@ void SpeedrunBottomSheetView::Update()
 {
     MenuSheetView::Update();
 
-    if (_manage)
-        return;
     for (int i = 0; i < kLineCount; i++)
     {
         _lines[i]->SetPosition(sheet::TitleX,
@@ -68,33 +55,8 @@ void SpeedrunBottomSheetView::Update()
 
 void SpeedrunBottomSheetView::Activate(int index)
 {
-    if (_manage)
-    {
-        if (index == MANAGE_ERASE)
-            _romBrowserController->EraseSpeedrun();
-        return;
-    }
-
-    if (index == CONFIRM_NO)
-    {
-        _romBrowserController->HideSpeedrun();
-        return;
-    }
-    if (index != CONFIRM_YES)
-        return;
-
-    const auto& fileInfo = _romBrowserController->GetTriggerFileInfo();
-    if (!_romBrowserController->ClaimSpeedrun(fileInfo))
-    {
-        char message[96];
-        mini_snprintf(message, sizeof(message), "%s%s",
-            I18n::Get(Str::ErrorPrefix), I18n::Get(Str::SpeedrunSlotTaken));
-        if (gToastView)
-            gToastView->Show(message);
-        PlayUiSound(UiSound::Cancel);
-        return;
-    }
-    _romBrowserController->LaunchSpeedrun(fileInfo);
+    // Visual only: the speedrun backend is disabled for now.
+    (void)index;
 }
 
 void SpeedrunBottomSheetView::Close()

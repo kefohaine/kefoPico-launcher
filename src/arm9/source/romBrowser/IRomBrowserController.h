@@ -59,13 +59,7 @@ public:
     virtual void ShowGameActions(const FileInfo& fileInfo) = 0;
     virtual void HideGameActions() = 0;
     virtual void ShowSpeedrun(const FileInfo& fileInfo) = 0;
-    virtual void ShowManageSpeedrun(const FileInfo& fileInfo) = 0;
     virtual void HideSpeedrun() = 0;
-    virtual void LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode = nullptr) = 0;
-    virtual bool ClaimSpeedrun(const FileInfo& fileInfo) = 0;
-    virtual void EraseSpeedrun() = 0;
-    virtual const char* GetSpeedrunGame() const = 0;
-    virtual bool IsSpeedrunManageSheet() const = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void ShowAccessibility() = 0;

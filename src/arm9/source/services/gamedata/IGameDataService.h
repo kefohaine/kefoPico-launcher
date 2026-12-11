@@ -49,11 +49,6 @@ public:
     virtual u32 GetEntryCount() const = 0;
     virtual const GameDataEntry& GetEntryByIndex(u32 index) const = 0;
 
-    /// @brief The game that owns /_pico/speedrun.sav, or an empty string.
-    virtual const char* GetSpeedrunGame() const = 0;
-    /// @brief Records the speedrun owner; an empty or null name clears it.
-    virtual void SetSpeedrunGame(const char* fileName) = 0;
-
     /// @brief Incremented on every mutation; cheap to poll for UI refresh.
     virtual u32 GetVersion() const = 0;
 

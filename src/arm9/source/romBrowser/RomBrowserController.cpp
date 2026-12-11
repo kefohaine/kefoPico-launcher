@@ -21,7 +21,6 @@
 #include "services/gamedata/IGameDataService.h"
 
 static constexpr u16 LAUNCH_HOLD_FRAMES = 60; // one second between the cue and the game
-static constexpr const char* SPEEDRUN_SAVE_PATH = "/_pico/speedrun.sav";
 #include "RomBrowserController.h"
 
 RomBrowserController::RomBrowserController(
@@ -33,19 +32,6 @@ RomBrowserController::RomBrowserController(
     , _ioTaskQueue(ioTaskQueue), _bgTaskQueue(bgTaskQueue)
     , _fileTypeProvider(appSettingsService->GetAppSettings())
 {
-    // Ownership follows the save file: if it disappeared, forget the owner.
-    _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
-    {
-        f_mkdir("/_pico");
-        FILINFO info;
-        if (_gameDataService->GetSpeedrunGame()[0] != 0 &&
-            f_stat(SPEEDRUN_SAVE_PATH, &info) != FR_OK)
-        {
-            _gameDataService->SetSpeedrunGame("");
-            _gameDataService->SaveAsync(_ioTaskQueue);
-        }
-        return TaskResult<void>::Completed();
-    });
 }
 
 void RomBrowserController::NavigateToPath(const TCHAR* name)
@@ -56,23 +42,9 @@ void RomBrowserController::NavigateToPath(const TCHAR* name)
 
 void RomBrowserController::LaunchFile(const FileInfo& fileInfo, const char* gameCode)
 {
-    LaunchWithSave(fileInfo, gameCode, nullptr);
-}
-
-void RomBrowserController::LaunchSpeedrun(const FileInfo& fileInfo, const char* gameCode)
-{
-    LaunchWithSave(fileInfo, gameCode, SPEEDRUN_SAVE_PATH);
-}
-
-void RomBrowserController::LaunchWithSave(const FileInfo& fileInfo, const char* gameCode,
-    const char* savePath)
-{
     _triggerFileInfo = FileInfo(fileInfo);
     StringUtil::Copy(_triggerGameCode, gameCode ? gameCode : "",
         sizeof(_triggerGameCode) / sizeof(_triggerGameCode[0]));
-    _launchSavePath[0] = 0;
-    if (savePath)
-        StringUtil::Copy(_launchSavePath, savePath, sizeof(_launchSavePath));
     _launchHoldFrames = LAUNCH_HOLD_FRAMES;
     _launchReady = false;
     PlayUiSound(UiSound::Launch);
@@ -233,15 +205,6 @@ void RomBrowserController::HideGameActions()
 void RomBrowserController::ShowSpeedrun(const FileInfo& fileInfo)
 {
     _triggerFileInfo = FileInfo(fileInfo);
-    _speedrunManage = false;
-    PlayUiSound(UiSound::Action);
-    _stateMachine.Fire(RomBrowserStateTrigger::ShowSpeedrun);
-}
-
-void RomBrowserController::ShowManageSpeedrun(const FileInfo& fileInfo)
-{
-    _triggerFileInfo = FileInfo(fileInfo);
-    _speedrunManage = true;
     PlayUiSound(UiSound::Action);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowSpeedrun);
 }
@@ -249,34 +212,6 @@ void RomBrowserController::ShowManageSpeedrun(const FileInfo& fileInfo)
 void RomBrowserController::HideSpeedrun()
 {
     _stateMachine.Fire(RomBrowserStateTrigger::HideSpeedrun);
-}
-
-const char* RomBrowserController::GetSpeedrunGame() const
-{
-    return _gameDataService->GetSpeedrunGame();
-}
-
-bool RomBrowserController::ClaimSpeedrun(const FileInfo& fileInfo)
-{
-    const char* owner = _gameDataService->GetSpeedrunGame();
-    if (owner[0] != 0)
-        return strcmp(owner, fileInfo.GetFileName()) == 0;
-    _gameDataService->SetSpeedrunGame(fileInfo.GetFileName());
-    _gameDataService->SaveAsync(_ioTaskQueue);
-    return true;
-}
-
-void RomBrowserController::EraseSpeedrun()
-{
-    _gameDataService->SetSpeedrunGame("");
-    _gameDataService->SaveAsync(_ioTaskQueue);
-    _ioTaskQueue->Enqueue([] (const vu8& cancelRequested)
-    {
-        f_unlink(SPEEDRUN_SAVE_PATH);
-        return TaskResult<void>::Completed();
-    });
-    PlayUiSound(UiSound::Action);
-    HideSpeedrun();
 }
 
 void RomBrowserController::ShowDisplaySettings()
@@ -856,11 +791,7 @@ void RomBrowserController::SetPicoLoaderParams() const
     loadParams->argumentsLength = 0;
     if (_triggerFileInfo.GetFileType()->TrySetLaunchParameters(loadParams, _navigatePath))
     {
-        // An empty savePath lets the loader keep the save next to the ROM;
-        // speedrun mode points it at the shared speedrun save instead.
-        if (_launchSavePath[0] != 0)
-            StringUtil::Copy(loadParams->savePath, _launchSavePath,
-                sizeof(loadParams->savePath));
+        // An empty savePath lets the loader keep the save next to the ROM.
         gProcessManager.Goto<PicoLoaderProcess>();
     }
     else

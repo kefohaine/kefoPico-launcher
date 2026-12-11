@@ -7,9 +7,8 @@
 class MaterialColorScheme;
 class IFontRepository;
 
-/// @brief Speedrun confirmation, or the owner's Manage Speedrun sheet. The
-///        confirmation explains the separate save and offers Yes/No; Manage
-///        offers Erase Save.
+/// @brief The Speedrun confirmation. The text and buttons are visual only:
+///        its backend was removed, so Yes/No do nothing.
 class SpeedrunBottomSheetView : public MenuSheetView
 {
     SHARED_ONLY(SpeedrunBottomSheetView)
@@ -28,18 +27,12 @@ private:
         CONFIRM_NO,
     };
 
-    enum ManageItem
-    {
-        MANAGE_ERASE = 0,
-    };
-
     static constexpr int kLineCount = 3;
 
     IRomBrowserController* _romBrowserController;
-    bool _manage;
     std::array<SharedPtr<Label2DView>, kLineCount> _lines;
 
-    SpeedrunBottomSheetView(IRomBrowserController* romBrowserController, bool manage,
+    SpeedrunBottomSheetView(IRomBrowserController* romBrowserController,
         const MaterialColorScheme* materialColorScheme,
         const IFontRepository* fontRepository);
 };

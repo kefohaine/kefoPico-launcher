@@ -16,8 +16,6 @@ public:
     bool HasUnpathedFlaggedEntry() const override;
     void RecordLaunch(const char* fileName, const char* gameCode,
         const char* fullPath, const char* lastPlayedDateTime) override;
-    const char* GetSpeedrunGame() const override { return _speedrunGame.GetString(); }
-    void SetSpeedrunGame(const char* fileName) override;
     u32 GetEntryCount() const override { return _entryCount; }
     const GameDataEntry& GetEntryByIndex(u32 index) const override { return _entries[index]; }
     u32 GetVersion() const override { return _version; }
@@ -27,7 +25,6 @@ private:
     std::unique_ptr<GameDataEntry[]> _entries;
     u32 _entryCount = 0;
     u32 _entryCapacity = 0;
-    String<char, FF_LFN_BUF> _speedrunGame;
     u32 _version = 0;
     /// @brief Set when the data file was present at boot but could not be read
     ///        or parsed. Saving is then refused: writing out an empty or partial

@@ -553,8 +553,8 @@ void App::HandleHideGameActionsTrigger()
 void App::HandleShowSpeedrunTrigger()
 {
     auto speedrunDialog = SpeedrunBottomSheetView::CreateShared(
-        &_romBrowserController, _romBrowserController.IsSpeedrunManageSheet(),
-        &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+        &_romBrowserController, &_theme->GetMaterialColorScheme(),
+        _theme->GetFontRepository());
     _dialogPresenter.ShowDialog(std::move(speedrunDialog));
 }
 
@@ -1028,7 +1028,7 @@ void App::HandleInput()
     const bool actionSound = gUiSoundService &&
         gUiSoundService->GetPlayCount() != soundsBefore;
     auto focus = _focusManager.GetCurrentFocus();
-    const bool opensSheet = focus && focus->OpensSheet();
-    if (opensSheet && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
+    const bool playsNavigationCue = focus && focus->PlaysNavigationCue();
+    if (playsNavigationCue && !actionSound && _focusManager.GetVersion() != focusVersionBefore)
         PlayUiSound(UiSound::Action);
 }

@@ -27,16 +27,7 @@ QuickActionsBottomSheetView::QuickActionsBottomSheetView(
     AddItem(I18n::Get(Str::Completed), "", MenuItemView::Layout::MenuIconRight, nullptr);
     static const Icon kSpeedrunIcon = { hourglassIconTiles, hourglassIconTilesLen };
     AddItem(I18n::Get(Str::Speedrun), nullptr, MenuItemView::Layout::Menu, &kSpeedrunIcon);
-    GetItem(ITEM_SPEEDRUN)->SetOpensSheet(true);
-
-    const char* speedrunGame = _romBrowserController->GetSpeedrunGame();
-    if (speedrunGame[0] != 0 && strcmp(speedrunGame,
-        _romBrowserController->GetTriggerFileInfo().GetFileName()) == 0)
-    {
-        AddItem(I18n::Get(Str::ManageSpeedrun), nullptr, MenuItemView::Layout::MenuIconRight);
-        GetItem(ITEM_MANAGE)->SetOpensSheet(true);
-        _hasManage = true;
-    }
+    GetItem(ITEM_SPEEDRUN)->SetPlaysNavigationCue(true);
 
     const auto* entry = _romBrowserController->GetGameDataService()->GetEntry(
         _romBrowserController->GetTriggerFileInfo().GetFileName());
@@ -91,12 +82,6 @@ void QuickActionsBottomSheetView::Activate(int index)
     {
         ApplyPending();
         _romBrowserController->ShowSpeedrun(_romBrowserController->GetTriggerFileInfo());
-    }
-    else if (index == ITEM_MANAGE && _hasManage)
-    {
-        ApplyPending();
-        _romBrowserController->ShowManageSpeedrun(
-            _romBrowserController->GetTriggerFileInfo());
     }
 }
 

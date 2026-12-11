@@ -24,9 +24,9 @@ public:
         _buttons[button]->SetAction(action, arg);
     }
 
-    void SetButtonOpensSheet(int button, bool opensSheet)
+    void SetButtonPlaysNavigationCue(int button, bool playsNavigationCue)
     {
-        _buttons[button]->SetOpensSheet(opensSheet);
+        _buttons[button]->SetPlaysNavigationCue(playsNavigationCue);
     }
 
     void SetButtonLongAction(int button, IconButtonView::button_action_t longAction)

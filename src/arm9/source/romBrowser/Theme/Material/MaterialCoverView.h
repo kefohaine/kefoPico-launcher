@@ -26,6 +26,8 @@ public:
     void HandlePenMove(const Point& touchPoint, FocusManager& focusManager) override;
     void HandlePenUp(const Point& lastTouchPoint, FocusManager& focusManager) override;
 
+    bool PlaysNavigationCue() const override { return true; }
+
     Rectangle GetBounds() const override
     {
         return Rectangle(_position.x, _position.y, COVER_WIDTH, COVER_HEIGHT);

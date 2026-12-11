@@ -46,8 +46,8 @@ public:
         _longAction = longAction;
     }
 
-    bool OpensSheet() const override { return _opensSheet; }
-    void SetOpensSheet(bool opens) { _opensSheet = opens; }
+    bool PlaysNavigationCue() const override { return _playsNavigationCue; }
+    void SetPlaysNavigationCue(bool opens) { _playsNavigationCue = opens; }
 
     void SetState(State state)
     {
@@ -116,7 +116,7 @@ protected:
     Rgb<8, 8, 8> _iconColorOverride;
     bool _hasIconColorOverride = false;
     bool _enabled = true;
-    bool _opensSheet = false;
+    bool _playsNavigationCue = false;
     bool _visible = true;
 
     /// @brief Icon tint: the override when set, the scheme role otherwise.

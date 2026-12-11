@@ -25,6 +25,7 @@ public:
 
     void InitVram(const VramContext& vramContext) override;
     void Update() override;
+    bool PlaysNavigationCue() const override { return true; }
 
     bool HandleInput(const InputProvider& inputProvider, FocusManager& focusManager) override;
     void HandlePenDown(const Point& touchPoint, FocusManager& focusManager) override;

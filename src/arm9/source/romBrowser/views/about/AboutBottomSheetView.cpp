@@ -76,7 +76,7 @@ AboutBottomSheetView::AboutBottomSheetView(SharedPtr<AboutViewModel> viewModel,
     AddItem(I18n::Get(Str::Settings), nullptr, MenuItemView::Layout::Menu, &kIcons[0]);
     AddItem(I18n::Get(Str::Cheats), nullptr, MenuItemView::Layout::Menu, &kIcons[1]);
     for (int i = 0; i < ITEM_COUNT; i++)
-        GetItem(i)->SetOpensSheet(true);
+        GetItem(i)->SetPlaysNavigationCue(true);
 }
 
 void AboutBottomSheetView::InitVram(const VramContext& vramContext)

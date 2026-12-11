@@ -52,11 +52,8 @@ Saves are left to Pico Loader's stock behavior: the launcher sets no
 `savePath`, so the game's save stays next to its ROM (`<game name>.sav`).
 kefoPico does not copy, mirror, synchronize or delete save files.
 
-Speedrun mode is the one exception. Its launch sets `savePath` to
-`/_pico/speedrun.sav`, and `stats.json` stores the owning game's file name in
-the top-level `speedrunSlot` key. Claiming the slot fails when another game owns
-it. Manage Speedrun erases the file and the key; boot clears the key when the
-file is missing.
+The Speedrun sheet is a visual placeholder: it has no save-path override,
+owner record, or launch action yet.
 
 ## Game data
 

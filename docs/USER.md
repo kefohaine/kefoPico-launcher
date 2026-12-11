@@ -100,14 +100,8 @@ heart for the most-launched game.
 **Completed** each show **Yes** or **No** with a checkbox at the right; picking
 one flips its state, and the change is applied when the sheet closes.
 
-**Speedrun** opens a confirmation sheet. It explains that the game runs on a
-separate save and leaves the normal save untouched. **Yes** starts the game on
-`/_pico/speedrun.sav`; **No** closes the sheet without launching. Only one game
-can own that save: starting another game's speedrun is refused with an error
-until the owner's **Manage Speedrun** sheet erases it. The owner also gets a
-**Manage Speedrun** row in Actions, whose **Erase Save** button deletes the
-save and its record. Ownership is dropped automatically if `speedrun.sav`
-disappears.
+**Speedrun** opens a confirmation sheet with an explanation and Yes/No rows.
+It is a visual placeholder for now: the buttons do not launch anything.
 
 Launches record a count and date unless `launchTracking` is `false`; turning it
 off keeps existing records.
