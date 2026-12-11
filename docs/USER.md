@@ -110,7 +110,7 @@ heart for the most-launched game.
   it selected at a time.
 
 Plain text above the choices describes the selected option, and a second line
-under them says “Can only be selected for one game.” when Temporary is active.
+under them says “Can only be selected by one game at a time.” when Temporary is active.
 The choice applies when the sheet closes and is kept in memory only; temporary
 slots are never recorded in `stats.json`.
 

@@ -43,7 +43,7 @@ namespace
         { Str::Attributes, { "Attributes", "Attributs", "Attribute", "Attributi", "Atributos" } },
         { Str::Save, { "Save", "Sauvegarde", "Speicherstand", "Salvataggio", "Guardado" } },
         { Str::DefaultSlot, { "Default", "Par défaut", "Standard", "Predefinito", "Predeterminada" } },
-        { Str::CanOnlyOneGame, { "Can only be selected for one game.", "Ne peut être sélectionné que pour un jeu.", "Kann nur für ein Spiel gewählt werden.", "Può essere selezionato per un solo gioco.", "Solo se puede seleccionar para un juego." } },
+        { Str::CanOnlyOneGame, { "Can only be selected by one game at a time.", "Ne peut être sélectionné que par un jeu à la fois.", "Kann jeweils nur von einem Spiel gewählt werden.", "Può essere selezionato da un solo gioco alla volta.", "Solo un juego puede seleccionarlo a la vez." } },
         { Str::TemporarySlot, { "Temporary", "Temporaire", "Temporär", "Temporaneo", "Temporal" } },
         { Str::Selected, { "Selected", "Sélectionné", "Ausgewählt", "Selezionato", "Seleccionado" } },
         { Str::DefaultSlotDescription, { "Useful for personal progression. Saves in a persistent slot.", "Utile pour la progression personnelle. Sauvegarde dans un emplacement persistant.", "Für den persönlichen Fortschritt. Speichert in einem dauerhaften Slot.", "Utile per la progressione personale. Salva in uno slot permanente.", "Útil para el progreso personal. Guarda en una ranura permanente." } },
