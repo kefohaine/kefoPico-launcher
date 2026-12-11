@@ -165,12 +165,12 @@ void LabelView::RestartMarquee()
 
 void LabelView::UpdateMarquee()
 {
-    UpdateTileBuffer();
     if (_newStringWidth <= _width)
     {
         _marqueeOffset = 0;
+        return;
     }
-    else
+    UpdateTileBuffer();
     {
         switch (_marqueeState)
         {

@@ -64,7 +64,9 @@ void Label2DView::Draw(GraphicsContext& graphicsContext)
 
 void Label2DView::VBlank()
 {
-    if (_tileBufferUpdated && _vramAddress)
+    // Never copy a buffer the main thread is still rendering; the IRQ can
+    // otherwise catch a half-written marquee frame and blank the text.
+    if (_tileBufferUpdated && _vramAddress && !_rendering)
     {
         memcpy((void*)_vramAddress, _tileBuffer.get(), _tileBufferSize);
         _tileBufferUpdated = false;
