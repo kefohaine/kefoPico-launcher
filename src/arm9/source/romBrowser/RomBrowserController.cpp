@@ -113,13 +113,6 @@ void RomBrowserController::LaunchWithSave(const FileInfo& fileInfo, const char* 
     _stateMachine.Fire(RomBrowserStateTrigger::Launch);
 }
 
-void RomBrowserController::LaunchSelectedGame()
-{
-    const FileInfo* game = GetSelectedGame();
-    if (game)
-        LaunchFile(*game, FindGameCode(_romBrowserViewModel->GetSelectedItem()));
-}
-
 const FileInfo* RomBrowserController::GetSelectedGame() const
 {
     if (!_romBrowserViewModel.IsValid())

@@ -23,6 +23,10 @@ public:
     void Draw(GraphicsContext& graphicsContext) override;
     void VBlank() override;
 
+    /// @brief Restates the cover matrix and window on the main engine while a
+    ///        screenshot mirrors the top screen there.
+    void MirrorToMainEngine() const;
+
     /// @brief Writes the cover's affine matrix and clip window to the MAIN
     ///        engine while the top view needs the main one.
     ///        this screen. Those registers cannot be read back, so they cannot

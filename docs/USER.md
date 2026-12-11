@@ -12,13 +12,13 @@ and the launcher's own `_pico/` folder and `_picoboot.nds` are not listed there.
 
 | Input | Action |
 |---|---|
-| A | Open a folder or another file, or the selected game's actions sheet. |
+| A | Open a folder or another file, or launch the selected game. |
 | B | Close the open sheet; in the browser, go up a folder (not at the drive root). |
 | X | Toggle the selected game's favorite mark. |
-| Y | Coming soon. |
+| Y | Open the selected game's Game Actions. |
 | Arrows | Navigate the menu. |
 | L / R | Jump straight to the next/previous initial's first game in name-sorted folders and toast the initial; with Recent sorting the toast says Unavailable. |
-| START | Launch the selected game. |
+| START | Take a screenshot. |
 | SELECT | Pick a random game, show it, then launch it a second later. |
 
 ## Filter
@@ -100,8 +100,8 @@ a filled teal leaf for a game never
 launched, a green check for completed, a gold star for favorite, and a red
 heart for the most-launched game.
 
-**A** on a game opens the **Actions** sheet with **Save** and
-**Attributes**.
+**Y** on a game opens the **Game Actions** sheet with **Save** and
+**Attributes**; **A** launches it.
 
 **Attributes** holds **Favorite** and **Completed** toggles with **Yes** or
 **No** at the right. Picking one flips its state and applies immediately.
@@ -126,6 +126,11 @@ off keeps existing records.
 Saves stay next to their ROM, exactly as the stock launcher keeps them:
 `/Games/nds/Some Game.nds` uses `/Games/nds/Some Game.sav`. The one exception is
 `/_pico/temporary.sav`, which the launcher deletes at every boot when present.
+
+## Screenshots
+
+**START** saves the current screens as `/_pico/screenshots/shotNNN_bot.bmp` and
+`shotNNN_top.bmp`.
 
 ## Random, music, DSi-only
 

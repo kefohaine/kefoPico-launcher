@@ -30,6 +30,7 @@
 #include "DialogPresenter.h"
 #include "themes/ITheme.h"
 #include "animation/Animator.h"
+#include "Screenshot.h"
 #include "audio/UiSoundService.h"
 #include "gui/views/ToastView.h"
 #include "gui/views/Label2DView.h"
@@ -74,8 +75,11 @@ private:
     TaskQueue<32, sizeof(TaskBase) + 32> _bgTaskQueue;
     u32 _bgTaskThreadStack[2048 / 4];
 
+    Screenshot _screenshot;
     /// Whether the fade the launcher opens with is still running.
     bool _fadeIn = true;
+    /// False until START has been seen up, so a held key cannot fire a shot.
+    bool _screenshotArmed = false;
 
     SharedPtr<ToastView> _toast;
     UiSoundService _uiSounds;
