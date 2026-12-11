@@ -68,7 +68,7 @@ namespace
         { Str::SortOldest, { "Oldest", "Anciennes", "Älteste", "Vecchie", "Antiguas" } },
         { Str::Top, { "Top", "Haut", "Oben", "Alto", "Arriba" } },
         { Str::Bottom, { "Bottom", "Bas", "Unten", "Basso", "Abajo" } },
-        { Str::Unavailable, { "Unavailable", "Indisponible", "Nicht verfügbar", "Non disponibile", "No disponible" } },
+        { Str::Unavailable, { "Cannot Leap Recents", "Saut des récents impossible", "Sprung zu Rezenten nicht möglich", "Salto ai recenti impossibile", "Salto a recientes imposible" } },
 
         { Str::NeedsDsiOr3ds, { "Needs a DSi or 3DS", "Nécessite une DSi ou 3DS", "Braucht DSi oder 3DS", "Richiede DSi o 3DS", "Requiere DSi o 3DS" } },
 
