@@ -14,7 +14,7 @@ class alignas(32) OamManager
 
     gfx_oam_entry_t* AllocOams(u32 count)
     {
-        auto available = _oamPtr - _oamTable.objs;
+        u32 available = (u32)(_oamPtr - _oamTable.objs);
         if (count > available)
             return _overflow;
         _oamPtr -= count;
@@ -37,7 +37,7 @@ private:
     gfx_oam_table_t _oamTable alignas(32);
     /// @brief Safe sink when a frame asks for more oams than exist; those
     ///        sprites are simply not shown instead of corrupting memory.
-    gfx_oam_entry_t _overflow[128];
+    gfx_oam_entry_t _overflow[256];
     gfx_oam_entry_t* _oamPtr;
     u32 _mtxIdx;
 };
